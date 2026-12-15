@@ -67,7 +67,7 @@ body {
   background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 32px 56px;
+  padding-block: 32px 92px; /* room to scroll the reply buttons clear of the music button */
   -webkit-font-smoothing: antialiased;
 }
 /* mood light: a soft wash at the top of the page that takes the color of their tension */
@@ -392,6 +392,19 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 @keyframes breathe { 50% { opacity: .3; } }
 .btn.pressed { transform: scale(.96); box-shadow: 0 0 0 6px color-mix(in srgb, var(--accent) 25%, transparent); }
 
+/* Hints */
+.hintbox {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border-radius: 14px;
+  background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow-sm);
+}
+.hintbox .avatar { width: 38px; height: 38px; font-size: .95rem; color: var(--accent-ink); }
+.hintbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hintbody p { font-size: 1rem; overflow-wrap: anywhere; }
+.hintbody p.thinking { color: var(--muted); }
+.hintclose { flex: none; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--muted); font-size: 1.1rem; line-height: 1; }
+.hintclose:hover { color: var(--ink); }
+.hintlist { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
+
 /* Real-conversation rehearsal */
 .cform { display: flex; flex-direction: column; gap: 16px; }
 .field textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; min-width: 0; }
@@ -666,12 +679,23 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
     <div class="log" id="log" aria-live="polite"></div>
     <div id="endslot"></div>
     <div class="composer" id="composer">
+      <div class="hintbox" id="hintbox" role="status" aria-live="polite" hidden>
+        <div class="avatar hint-av" id="hint-av" aria-hidden="true"></div>
+        <div class="hintbody">
+          <span class="label" id="hint-who"></span>
+          <p id="hint-text"></p>
+        </div>
+        <button class="hintclose" id="hint-close" type="button" aria-label="Hide hint">×</button>
+      </div>
       <label for="say" class="sr">What you say</label>
       <div class="inputcard">
         <textarea id="say" rows="3" placeholder="Say something… Enter to send, Shift+Enter for a new line."></textarea>
         <div class="inputbar">
           <span class="label" id="turns"></span>
-          <button class="btn" id="send">Say it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-2-6-7-1Z"/></svg></button>
+          <div class="row">
+            <button class="btn ghost" id="hintbtn" type="button">Hint</button>
+            <button class="btn" id="send">Say it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-2-6-7-1Z"/></svg></button>
+          </div>
         </div>
       </div>
       <span id="talk-err" class="error" aria-live="polite"></span>
@@ -1295,7 +1319,27 @@ window.HYG_OFFLINE = (() => {
     };
   }
 
-  return { newScenario, demoScenario, createEngine, respond, grade, count: LIB.length };
+  // A coaching nudge from what the user has and hasn't tried so far. Used offline, and as the
+  // fallback when Claude isn't available. lines: the user's own replies, oldest first.
+  function hint(sc, lines, tension, revealed) {
+    const kw = sc && sc.offline ? byId(sc.libId).kw : [];
+    const c = {};
+    for (const k of SIGNALS) c[k] = 0;
+    let last = null;
+    for (const t of lines) { last = analyze(String(t), kw); for (const k of SIGNALS) if (last[k]) c[k]++; }
+    if (last && (last.insult || last.dismiss || last.blame))
+      return "That last line landed hard. Repair it first: acknowledge how it came across, then name what they're feeling.";
+    if (tension >= 75 && !c.empathy)
+      return "They're too heated to hear solutions yet. Slow down and show you understand why they're this upset.";
+    if (!c.empathy) return "Before explaining anything, show them you understand how they feel.";
+    if (!c.apology && !c.boundary) return "If any of this is on you, own it in one plain sentence. It makes it easier for them to soften.";
+    if (!revealed && c.question < 2) return "Get curious. Ask an open question about what's really going on for them. There's usually a reason underneath.";
+    if (!c.solution) return "They feel heard now. Offer something specific that fixes the actual problem.";
+    if (tension > 28) return "You've offered a fix, but they're not sold yet. Ask whether it works for them, and adjust it to what they need.";
+    return "You're close. Sum up what you've agreed on and check that they're happy with it.";
+  }
+
+  return { newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length };
 })();
 </script>
 <script>
@@ -1679,7 +1723,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup") renderHistory(); // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
-    if (screen !== "talk") stopSpeaking();
+    if (screen !== "talk") { stopSpeaking(); hideHint(); } // a hint still on its way belongs to the screen being left
     if (screen === "title") setMood("var(--hot)", 0.12);
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
@@ -1878,6 +1922,8 @@ Reply with only this JSON:
     S.tensionHistory = [sc.startTension];
     S.ended = null; S.report = null;
     S.eng = sc.offline ? OFF.createEngine() : null;
+    S.hints = []; S.hintCoach = any(COACHES).name; // a coach on call for this round
+    hideHint();
     renderedCount = 0;
     setStageHeader();
     $("endslot").replaceChildren();
@@ -1935,6 +1981,7 @@ Reply with only this JSON:
     $("send").disabled = locked; $("say").disabled = locked;
     $("composer").hidden = !!S.ended;
     $("endbtn").hidden = !!S.ended;
+    renderHintBtn();
     renderTtsToggle();
     const last = log.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
@@ -1950,6 +1997,7 @@ Reply with only this JSON:
     if (!text || busy || S.ended) return;
     busy = true;
     stopSpeaking();
+    hideHint(); // the hint was for this reply; a pending one would be out of date
     $("talk-err").textContent = "";
     S.turns.push({ who: "you", text });
     $("say").value = "";
@@ -2027,6 +2075,108 @@ Reply with only this JSON:
     }
   }
 
+  // ---------- hints: a nudge from this round's coach, at a small cost to the score ----------
+  const HINT_COST = 3, HINT_MAX = 5;
+  let hintBusy = false, hintToken = 0;
+  const hintCoach = () => COACHES.find((c) => c.name === S.hintCoach) || COACHES[0];
+  const hintsUsed = () => (S.hints || []).length;
+  const repliesSoFar = () => S.turns.filter((t) => t.who === "you").length;
+  // one hint per reply: once you have it, the button just shows it again, free
+  const hintForNow = () => (S.hints || []).find((h) => h.at === repliesSoFar());
+
+  function renderHintBtn() {
+    const b = $("hintbtn"), used = hintsUsed(), left = HINT_MAX - used, have = hintForNow();
+    b.hidden = !!S.tutorial;
+    if (have) {
+      b.disabled = busy || !!S.ended || !$("hintbox").hidden;
+      b.textContent = "Show hint";
+      b.title = "You already have a hint for this reply. Showing it again is free.";
+      return;
+    }
+    b.disabled = busy || hintBusy || !!S.ended || left <= 0;
+    // the cost and what's left are in the label itself: touch screens never show the title
+    b.textContent = hintBusy ? "Thinking…" : left <= 0 ? "No hints left" : `Hint −${HINT_COST}` + (used ? ` · ${left} left` : "");
+    b.title = left > 0 ? `Ask your coach for a nudge. Each hint takes ${HINT_COST} points off your score (${left} left this round, one per reply).` : "No hints left this round.";
+  }
+  function hideHint() {
+    hintToken++; // any hint still on its way is now out of date
+    hintBusy = false;
+    $("hintbox").hidden = true;
+  }
+  function showHint(coach, text, state) {
+    const av = $("hint-av");
+    av.textContent = coach.initial; av.style.background = coach.bg;
+    $("hint-who").textContent = `${coach.name} · ${coach.title}`;
+    const p = $("hint-text");
+    p.textContent = text;
+    p.className = state === "thinking" ? "thinking" : state === "error" ? "error" : "";
+    $("hintbox").hidden = false;
+  }
+
+  async function getHint() {
+    if (busy || hintBusy || S.ended || S.tutorial) return;
+    const sc = S.scenario, c = sc.character, coach = hintCoach();
+    const hadFocus = document.activeElement === $("hintbtn");
+    const have = hintForNow();
+    if (have) { showHint(coach, have.text); renderHintBtn(); if (hadFocus) $("say").focus(); return; } // already paid for this reply
+    if (hintsUsed() >= HINT_MAX) return;
+    const my = ++hintToken, turnsAt = S.turns.length;
+    const lines = S.turns.filter((t) => t.who === "you").map((t) => t.text);
+    const offlineHint = () => OFF.hint(sc, lines, S.tension, !!(S.eng && S.eng.revealed));
+    hintBusy = true; renderHintBtn();
+    showHint(coach, `${coach.name.split(" ").pop()} is thinking…`, "thinking");
+    let text = null, failure = null;
+    try {
+      if (sc.offline || sampleDead) {
+        await wait(reduceMotion ? 0 : 600);
+        text = offlineHint();
+      } else {
+        const prompt =
+`You are ${coach.name}, a ${coach.title.toLowerCase()}, watching someone practise a difficult conversation. Give them ONE short hint for their next reply.
+How you talk (a sample of your voice): "${coach.lines.intro()}"
+
+SCENE
+Setting: ${sc.setting}
+The user is: ${sc.yourRole}
+What happened: ${sc.situation}
+The user's goal: ${sc.goal}
+${c.name}: ${c.role}. Wants: ${c.wants}. Hidden need, which you must NOT reveal or name: ${c.hiddenNeed}
+Current tension (0 calm - 100 furious): ${S.tension}
+
+CONVERSATION SO FAR
+${transcript()}
+
+Rules:
+- 1-2 sentences, in your own voice, speaking to the user as "you".
+- A nudge about what to try next, based on the latest exchange: for example acknowledge a feeling, ask an open question, own a mistake, offer something specific, or set a calm boundary.
+- Do NOT write their reply for them or give a full line to copy.
+- Do not reveal the hidden need; at most, nudge them to get curious.
+
+Reply with only this JSON: {"hint":"..."}`;
+        const s = await getSample();
+        if (!s) throw { code: "not_granted" };
+        const r = await s.json(prompt, { cache: false, modelTier: "quick" });
+        text = r && typeof r.hint === "string" ? r.hint.trim() : "";
+        if (!text) throw { code: "invalid_json" };
+      }
+    } catch (e) {
+      failure = e;
+    }
+    if (my !== hintToken) return; // hidden, sent past, or a new round started meanwhile
+    hintBusy = false;
+    if (failure) {
+      const msg = errCopy(failure); // may switch the page to Offline mode
+      if (sampleDead) text = offlineHint();
+      else { showHint(coach, "Couldn't get a hint right now. " + msg, "error"); renderHintBtn(); if (hadFocus) $("say").focus(); return; }
+    }
+    if (S.ended || S.turns.length !== turnsAt) { $("hintbox").hidden = true; renderHintBtn(); return; }
+    (S.hints ||= []).push({ at: lines.length, text }); // a round restored from before hints existed has no list yet
+    showHint(coach, text);
+    renderHintBtn();
+    if (hadFocus) $("say").focus(); // the button just disabled itself; keep keyboard users in the reply box
+    if (autoRead && canSpeak()) speakVoice(text, "coach:" + coach.name, 5, () => {}, coach.voice);
+  }
+
   let endArmed = false, endTimer = null;
   function endClicked() {
     if (busy || S.ended) return;
@@ -2090,13 +2240,18 @@ overall is 0-100.`;
       }
       if (!g || !Array.isArray(g.factors)) throw { code: "invalid_json" };
       g.overall = Math.round(clamp(g.overall, 0, 100));
+      // hints cost points; the grade the coach gave is kept for the report card
+      g.hintsUsed = hintsUsed();
+      g.hintPenalty = Math.min(g.overall, g.hintsUsed * HINT_COST);
+      g.rawOverall = g.overall;
+      g.overall -= g.hintPenalty;
       g.letter = letterFor(g.overall);
       S.report = g;
       if (!S.tutorial) {
         const hist = store.get("hyg.history", []);
         hist.unshift({
           title: sc.title, name: c.name, intensity: sc.intensity || S.intensity, overall: g.overall, letter: g.letter, date: Date.now(), scenario: sc,
-          factors: factorMap(g), engine: sc.offline ? "offline" : "claude", real: !!sc.real, drill: sc.drill || null, outcome: S.ended.outcome,
+          factors: factorMap(g), engine: sc.offline ? "offline" : "claude", real: !!sc.real, drill: sc.drill || null, outcome: S.ended.outcome, hints: g.hintsUsed,
         });
         store.set("hyg.history", hist.slice(0, HISTORY_MAX));
         if (S.endless) scoreEndlessRound(g);
@@ -2186,6 +2341,7 @@ overall is 0-100.`;
     pill.style.color = S.ended.outcome === "resolved" ? "var(--calm)" : S.ended.outcome === "partial" ? "var(--warn)" : "var(--hot)";
     const pr = el("div", "row"); pr.append(el("h2", null, `${g.overall} out of 100`), pill);
     sum.append(pr, el("p", null, g.summary || ""));
+    if (g.hintsUsed) sum.append(el("p", "muted", `${g.hintsUsed} hint${g.hintsUsed === 1 ? "" : "s"} used: ${g.rawOverall} − ${g.hintPenalty} points.`));
     score.append(scoreRing(g.overall, g.letter, colorFor(g.overall)), sum);
     box.append(score);
 
@@ -2252,6 +2408,13 @@ overall is 0-100.`;
       box.append(t);
     }
     if (sc.real && g.realPlan && typeof g.realPlan === "object") box.append(realPlanCard(g.realPlan, c.name));
+    if (Array.isArray(S.hints) && S.hints.length) {
+      const t = el("div", "sect");
+      const ol = el("ol", "hintlist");
+      S.hints.forEach((h) => ol.append(el("li", null, `Before reply ${h.at + 1}: ${h.text}`)));
+      t.append(el("span", "label", `Hints from ${hintCoach().name}`), ol);
+      box.append(t);
+    }
 
     const det = el("details"); det.append(el("summary", null, "Read the full conversation"));
     const log = el("div", "log"); S.turns.forEach((t, i) => log.append(renderLine(t, c.name, i, false, false))); det.append(log);
@@ -3422,6 +3585,7 @@ Reply with only this JSON:
       if (ENGINES.some((t) => t.id === prefs.engine)) S.engine = prefs.engine;
     }
     if (saved && saved.screen) S = Object.assign(S, saved);
+    if (!Array.isArray(S.hints)) S.hints = []; // state saved before hints existed
     if (sampleDead) S.engine = "builtin";
     buildChoices();
     renderHistory();
@@ -3466,6 +3630,8 @@ Reply with only this JSON:
     document.addEventListener("keydown", firstGesture, { once: true, capture: true });
     $("start").onclick = startTalk;
     $("send").onclick = send;
+    $("hintbtn").onclick = getHint;
+    $("hint-close").onclick = () => { hideHint(); renderHintBtn(); $("say").focus(); }; // also cancels one still on its way
     $("endbtn").onclick = endClicked;
     $("ttsbtn").onclick = () => {
       autoRead = !autoRead; store.set("hyg.tts", autoRead); renderTtsToggle();
