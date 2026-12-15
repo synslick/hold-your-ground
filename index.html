@@ -405,6 +405,11 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 .hintclose:hover { color: var(--ink); }
 .hintlist { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 
+/* Rewind and retry */
+.rewindnote { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size: .95rem; }
+.rewindnote q { font-family: var(--script); }
+.line .head .rewind { margin-inline-start: 6px; padding: 4px 10px; font-size: .8rem; }
+
 /* Real-conversation rehearsal */
 .cform { display: flex; flex-direction: column; gap: 16px; }
 .field textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); resize: vertical; min-width: 0; }
@@ -679,6 +684,7 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
     <div class="log" id="log" aria-live="polite"></div>
     <div id="endslot"></div>
     <div class="composer" id="composer">
+      <p class="rewindnote" id="rewindnote" role="status" hidden></p>
       <div class="hintbox" id="hintbox" role="status" aria-live="polite" hidden>
         <div class="avatar hint-av" id="hint-av" aria-hidden="true"></div>
         <div class="hintbody">
@@ -1923,7 +1929,8 @@ Reply with only this JSON:
     S.ended = null; S.report = null;
     S.eng = sc.offline ? OFF.createEngine() : null;
     S.hints = []; S.hintCoach = any(COACHES).name; // a coach on call for this round
-    hideHint();
+    S.engSnaps = []; S.rewound = null;
+    hideHint(); hideRewindNote();
     renderedCount = 0;
     setStageHeader();
     $("endslot").replaceChildren();
@@ -1998,6 +2005,7 @@ Reply with only this JSON:
     busy = true;
     stopSpeaking();
     hideHint(); // the hint was for this reply; a pending one would be out of date
+    hideRewindNote();
     $("talk-err").textContent = "";
     S.turns.push({ who: "you", text });
     $("say").value = "";
@@ -2046,6 +2054,8 @@ Reply with only this JSON:
       let r;
       if (sc.offline) {
         await new Promise((res) => setTimeout(res, Math.min(2200, 700 + text.length * 10)));
+        // remember the offline partner's memory as it was before this reply, so a rewind can restore it
+        (S.engSnaps ||= [])[used - 1] = JSON.parse(JSON.stringify(S.eng));
         r = OFF.respond(S.eng, sc, text, S.tension, used, MAX_TURNS);
       } else {
         const s = await getSample();
@@ -2177,6 +2187,45 @@ Reply with only this JSON: {"hint":"..."}`;
     if (autoRead && canSpeak()) speakVoice(text, "coach:" + coach.name, 5, () => {}, coach.voice);
   }
 
+  // ---------- rewind and retry: jump back to one of your lines and say something different ----------
+  function hideRewindNote() { $("rewindnote").hidden = true; }
+  // an offline round can only rewind to a point whose partner memory was saved
+  // (a round carried over from before rewind existed may be missing early snapshots)
+  const canRewindTo = (k) => !S.scenario.offline || !!(S.engSnaps && S.engSnaps[k]);
+  function showRewindNote() {
+    const n = $("rewindnote");
+    // only until the first reply of the second take
+    if (!S.rewound || repliesSoFar() !== S.rewound.reply - 1) { n.hidden = true; return; }
+    n.replaceChildren(document.createTextNode(`Second take from your reply ${S.rewound.reply}. Last time you said `), el("q", null, S.rewound.said), document.createTextNode(" Try something different."));
+    n.hidden = false;
+  }
+  // i: index in S.turns of one of the user's lines; everything from it onward is dropped
+  function rewindTo(i) {
+    const t = S.turns[i];
+    if (!t || t.who !== "you" || S.endless || S.tutorial || busy) return;
+    const k = S.turns.slice(0, i).filter((x) => x.who === "you").length; // replies before this one
+    if (!canRewindTo(k)) return;
+    S.rewound = { reply: k + 1, said: t.text, prev: S.report ? S.report.overall : null };
+    S.turns = S.turns.slice(0, i);
+    S.tensionHistory = S.tensionHistory.slice(0, k + 1);
+    S.tension = Number.isFinite(S.tensionHistory[k]) ? S.tensionHistory[k] : S.scenario.startTension;
+    if (S.scenario.offline) {
+      const snap = S.engSnaps && S.engSnaps[k];
+      S.eng = snap ? JSON.parse(JSON.stringify(snap)) : OFF.createEngine();
+    }
+    S.engSnaps = (S.engSnaps || []).slice(0, k + 1);
+    S.hints = (S.hints || []).filter((h) => h.at < k); // hints for the replies being redone weren't used in this take
+    S.ended = null; S.report = null;
+    renderedCount = S.turns.length;
+    $("endslot").replaceChildren();
+    $("talk-err").textContent = "";
+    $("say").value = "";
+    hideHint();
+    renderTalk(); show("talk");
+    showRewindNote();
+    setTimeout(() => $("say").focus(), 60);
+  }
+
   let endArmed = false, endTimer = null;
   function endClicked() {
     if (busy || S.ended) return;
@@ -2252,6 +2301,7 @@ overall is 0-100.`;
         hist.unshift({
           title: sc.title, name: c.name, intensity: sc.intensity || S.intensity, overall: g.overall, letter: g.letter, date: Date.now(), scenario: sc,
           factors: factorMap(g), engine: sc.offline ? "offline" : "claude", real: !!sc.real, drill: sc.drill || null, outcome: S.ended.outcome, hints: g.hintsUsed,
+          rewound: S.rewound ? S.rewound.reply : null,
         });
         store.set("hyg.history", hist.slice(0, HISTORY_MAX));
         if (S.endless) scoreEndlessRound(g);
@@ -2346,6 +2396,15 @@ overall is 0-100.`;
     box.append(score);
 
     // a drilled skill: compare this round with the average of earlier rounds
+    // a second take: compare with the attempt it rewound from
+    if (S.rewound && Number.isFinite(S.rewound.prev)) {
+      const d = g.overall - S.rewound.prev;
+      const rc = el("div", "focuscard");
+      rc.append(el("span", "label", `Second take from reply ${S.rewound.reply}`),
+        el("strong", null, `${S.rewound.prev} → ${g.overall}`),
+        el("span", "muted", d > 0 ? `That's ${d} points better than last time.` : d < 0 ? `That's ${-d} points lower than last time. Try rewinding again.` : "Same score as last time."));
+      box.append(rc);
+    }
     if (sc.drill && !S.tutorial) {
       const mine = factorMap(g)[sc.drill];
       const earlier = store.get("hyg.history", []).slice(1).map((h) => h.factors && h.factors[sc.drill]).filter(Number.isFinite);
@@ -2416,8 +2475,24 @@ overall is 0-100.`;
       box.append(t);
     }
 
-    const det = el("details"); det.append(el("summary", null, "Read the full conversation"));
-    const log = el("div", "log"); S.turns.forEach((t, i) => log.append(renderLine(t, c.name, i, false, false))); det.append(log);
+    const canRewind = !S.endless && !S.tutorial;
+    const det = el("details");
+    det.append(el("summary", null, canRewind ? "Read the full conversation, or rewind to one of your lines" : "Read the full conversation"));
+    const log = el("div", "log");
+    let replyNo = 0;
+    S.turns.forEach((t, i) => {
+      const line = renderLine(t, c.name, i, false, false);
+      if (t.who === "you") replyNo++;
+      if (canRewind && t.who === "you" && canRewindTo(replyNo - 1)) {
+        const b = el("button", "btn ghost sm rewind", "Rewind here");
+        b.type = "button";
+        b.setAttribute("aria-label", `Rewind to your reply ${replyNo} and say something different`);
+        b.onclick = () => rewindTo(i);
+        line.querySelector(".head").append(b);
+      }
+      log.append(line);
+    });
+    det.append(log);
     box.append(det);
 
     const actions = el("div", "row");
@@ -3644,7 +3719,7 @@ Reply with only this JSON:
     if (S.screen === "brief" && S.scenario) { renderBrief(); show("brief"); }
     else if (S.screen === "talk" && S.scenario) {
       setStageHeader(); renderedCount = S.turns.length;
-      renderTalk(); show("talk");
+      renderTalk(); show("talk"); showRewindNote();
       if (S.ended && !S.report) finish();
     } else if (S.screen === "results" && S.report) { renderResults(); show("results"); }
     else if (S.screen === "progress" && saved && saved.screen) openProgress();
