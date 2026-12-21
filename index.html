@@ -405,6 +405,12 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 .hintclose:hover { color: var(--ink); }
 .hintlist { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: 6px; }
 
+/* Voice input */
+.mic[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.mic[aria-pressed="true"] svg { animation: breathe 1.4s ease-in-out infinite; }
+.autosend { font-size: .85rem; color: var(--muted); }
+.inputcard textarea[readonly] { color: var(--muted); }
+
 /* Rewind and retry */
 .rewindnote { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size: .95rem; }
 .rewindnote q { font-family: var(--script); }
@@ -699,6 +705,11 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
         <div class="inputbar">
           <span class="label" id="turns"></span>
           <div class="row">
+            <label class="check autosend" for="autosend" id="autosend-wrap" hidden><input type="checkbox" id="autosend"> Send when I stop</label>
+            <button class="btn ghost mic" id="micbtn" type="button" aria-pressed="false" hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <span class="lbl">Speak</span>
+            </button>
             <button class="btn ghost" id="hintbtn" type="button">Hint</button>
             <button class="btn" id="send">Say it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-2-6-7-1Z"/></svg></button>
           </div>
@@ -1661,7 +1672,7 @@ window.HYG_OFFLINE = (() => {
     $("t-avatar").classList.toggle("speaking", speakingIdx >= 0);
   }
   function speakLine(idx) {
-    if (!canSpeak() || !S.turns[idx]) return;
+    if (!canSpeak() || !S.turns[idx] || VoiceIn.listening) return; // the mic would type what it hears
     speakVoice(S.turns[idx].text, S.scenario.character.name, S.tension, (on) => { speakingIdx = on ? idx : -1; markSpeaking(); Music.duck(on); }, charVoice());
   }
   const charVoice = () => ({ ...(S.scenario.character.voice || {}), age: S.scenario.character.age });
@@ -1729,7 +1740,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup") renderHistory(); // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
-    if (screen !== "talk") { stopSpeaking(); hideHint(); } // a hint still on its way belongs to the screen being left
+    if (screen !== "talk") { stopSpeaking(); hideHint(); micStop(); } // a hint or the mic belongs to the screen being left
     if (screen === "title") setMood("var(--hot)", 0.12);
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
@@ -1989,6 +2000,7 @@ Reply with only this JSON:
     $("composer").hidden = !!S.ended;
     $("endbtn").hidden = !!S.ended;
     renderHintBtn();
+    renderMic();
     renderTtsToggle();
     const last = log.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
@@ -2000,6 +2012,8 @@ Reply with only this JSON:
   }
 
   async function send() {
+    // still listening: let the last words arrive, then send (the mic's end handler calls back here)
+    if (VoiceIn.listening) { micAutoSend = true; micStop(); return; }
     const text = $("say").value.trim();
     if (!text || busy || S.ended) return;
     busy = true;
@@ -2184,8 +2198,131 @@ Reply with only this JSON: {"hint":"..."}`;
     showHint(coach, text);
     renderHintBtn();
     if (hadFocus) $("say").focus(); // the button just disabled itself; keep keyboard users in the reply box
-    if (autoRead && canSpeak()) speakVoice(text, "coach:" + coach.name, 5, () => {}, coach.voice);
+    if (autoRead && canSpeak() && !VoiceIn.listening) speakVoice(text, "coach:" + coach.name, 5, () => {}, coach.voice); // the mic would type what it hears
   }
+
+  // ---------- voice input: claude.ai's dictation on claude.ai, the browser's own speech recognition elsewhere ----------
+  const VoiceIn = (() => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let dict = null, rec = null, lastErr = null, listening = false, pending = false;
+    let kind = STANDALONE && SR ? "browser" : null;
+    const handlers = {};
+    const emit = (name, arg) => { if (handlers[name]) handlers[name](arg); };
+    if (!STANDALONE && window.claude && window.claude.use) {
+      window.claude.use("dictation").then((d) => {
+        if (!d) return;
+        dict = d; kind = "dictation";
+        d.onPartial(({ text }) => emit("partial", text));
+        d.onFinal(({ text }) => emit("final", text));
+        d.onState(({ state, reason }) => { pending = false; listening = state !== "idle"; emit("state", { on: listening, reason }); });
+        emit("ready");
+      }).catch(() => {});
+    }
+    function startBrowser() {
+      rec = new SR();
+      rec.continuous = true; rec.interimResults = true; rec.lang = navigator.language || "en-US";
+      rec.onresult = (e) => {
+        let partial = "";
+        for (let i = e.resultIndex; i < e.results.length; i++) {
+          const r = e.results[i];
+          if (r.isFinal) emit("final", r[0].transcript); else partial += r[0].transcript;
+        }
+        emit("partial", partial);
+      };
+      rec.onerror = (e) => { lastErr = e.error; };
+      rec.onend = () => {
+        listening = false; rec = null;
+        const reason = !lastErr || lastErr === "aborted" || lastErr === "no-speech" ? "stopped"
+          : lastErr === "not-allowed" || lastErr === "service-not-allowed" ? "not_granted"
+          : lastErr === "audio-capture" ? "no_mic" : lastErr === "network" ? "network" : "upstream_error";
+        lastErr = null;
+        emit("state", { on: false, reason });
+      };
+      try { rec.start(); listening = true; emit("state", { on: true }); }
+      catch { rec = null; listening = false; emit("state", { on: false, reason: "upstream_error" }); }
+    }
+    return {
+      get kind() { return kind; },
+      get listening() { return listening || pending; }, // pending: clicked, but dictation hasn't reported yet
+      on(name, fn) { handlers[name] = fn; },
+      // must run straight from the viewer's click: both kinds refuse to start otherwise
+      start() {
+        if (kind === "dictation") { pending = true; dict.start().catch((e) => { pending = false; emit("error", e && e.code); }); }
+        else if (kind === "browser") startBrowser();
+      },
+      stop() {
+        if (kind === "dictation" && dict) { pending = false; return dict.stop().catch(() => {}); }
+        if (rec) { try { rec.stop(); } catch {} }
+        return Promise.resolve();
+      },
+      disable() { kind = null; },
+    };
+  })();
+
+  const MIC_MSG = {
+    not_granted: "Microphone access is off for this page, so voice input isn't available. You can keep typing.",
+    unavailable: "Voice input isn't available here. You can keep typing.",
+    no_mic: "No microphone was found. Check that one is connected, or keep typing.",
+    network: "The speech service couldn't be reached. Your network may block it. You can keep typing.",
+    rate_limited: "Voice input is busy right now. Try again in a moment.",
+    upstream_error: "Voice input stopped because of an error. Try again, or keep typing.",
+  };
+  let micBase = "", micFinal = "", micSilence = null, micAutoSend = false;
+  let autoSend = store.get("hyg.autosend", false);
+  const joinText = (a, b) => (!a ? b.trimStart() : !b ? a : /^\s/.test(b) || /\s$/.test(a) ? a + b : a + " " + b);
+
+  function renderMic() {
+    const b = $("micbtn"), show = !!VoiceIn.kind && !S.tutorial;
+    b.hidden = !show; $("autosend-wrap").hidden = !show;
+    $("autosend").checked = autoSend;
+    if (!show) return;
+    const on = VoiceIn.listening;
+    b.setAttribute("aria-pressed", String(on));
+    b.querySelector(".lbl").textContent = on ? "Listening… tap to stop" : "Speak";
+    b.disabled = !on && (busy || !!S.ended);
+    $("say").readOnly = on; // what you say lands here; edit it once you stop
+  }
+  function micToggle() {
+    if (VoiceIn.listening) { micStop(); return; }
+    if (busy || S.ended || !VoiceIn.kind) return;
+    stopSpeaking(); // so the mic doesn't hear the other person's voice
+    clearTimeout(micSilence);
+    micBase = $("say").value.replace(/\s+$/, ""); micFinal = "";
+    $("talk-err").textContent = "";
+    VoiceIn.start();
+    renderMic();
+  }
+  function micStop() { clearTimeout(micSilence); return VoiceIn.stop(); }
+  // with "Send when I stop" on, a short pause after some words stops listening and sends
+  function armSilence() {
+    clearTimeout(micSilence);
+    if (!autoSend || !VoiceIn.listening || !micFinal.trim()) return;
+    micSilence = setTimeout(() => { if (VoiceIn.listening) { micAutoSend = true; micStop(); } }, 1600);
+  }
+  VoiceIn.on("partial", (t) => {
+    if (!VoiceIn.listening) return;
+    $("say").value = joinText(joinText(micBase, micFinal), t || "");
+    armSilence();
+  });
+  VoiceIn.on("final", (t) => {
+    micFinal = joinText(micFinal, t || "");
+    $("say").value = joinText(micBase, micFinal);
+    armSilence();
+  });
+  VoiceIn.on("state", ({ on, reason }) => {
+    Music.duck(on);
+    renderMic();
+    if (on) return;
+    clearTimeout(micSilence);
+    $("say").value = joinText(micBase, micFinal); // drop any guess that never settled
+    if (reason === "unavailable") { VoiceIn.disable(); renderMic(); }
+    if (MIC_MSG[reason]) $("talk-err").textContent = MIC_MSG[reason];
+    const sendNow = micAutoSend; micAutoSend = false;
+    if (sendNow && $("say").value.trim() && S.screen === "talk") send();
+    else if (S.screen === "talk") $("say").focus();
+  });
+  VoiceIn.on("error", (code) => { if (code === "unavailable") VoiceIn.disable(); if (MIC_MSG[code]) $("talk-err").textContent = MIC_MSG[code]; renderMic(); });
+  VoiceIn.on("ready", () => renderMic());
 
   // ---------- rewind and retry: jump back to one of your lines and say something different ----------
   function hideRewindNote() { $("rewindnote").hidden = true; }
@@ -2237,6 +2374,7 @@ Reply with only this JSON: {"hint":"..."}`;
       return;
     }
     clearTimeout(endTimer); endArmed = false; $("endbtn").textContent = "End conversation";
+    micStop(); // the reply box (and its mic button) is about to disappear
     S.ended = { reason: "You ended the conversation", outcome: "walked_away", byUser: true };
     renderTalk(); finish();
   }
@@ -3706,6 +3844,8 @@ Reply with only this JSON:
     $("start").onclick = startTalk;
     $("send").onclick = send;
     $("hintbtn").onclick = getHint;
+    $("micbtn").onclick = micToggle; // starts synchronously inside the click, as both speech services require
+    $("autosend").onchange = () => { autoSend = $("autosend").checked; store.set("hyg.autosend", autoSend); if (autoSend) armSilence(); else clearTimeout(micSilence); };
     $("hint-close").onclick = () => { hideHint(); renderHintBtn(); $("say").focus(); }; // also cancels one still on its way
     $("endbtn").onclick = endClicked;
     $("ttsbtn").onclick = () => {
