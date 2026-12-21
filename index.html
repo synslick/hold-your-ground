@@ -545,6 +545,27 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 @keyframes eggIn { 0% { opacity: 0; translate: -50% 12px; } 10%, 85% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -6px; } }
 .breath { position: fixed; inset: 0; display: grid; place-items: center; z-index: 34; pointer-events: none; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-shadow: 0 2px 24px color-mix(in srgb, var(--bg) 85%, transparent); transition: opacity .8s; }
 
+/* Seasonal events */
+.seasonchip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font-size: .9rem; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.seasonchip:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.seasonchip svg, .chip.seasonal svg, .seasonbanner .bicon svg, .eventcard .label svg, .badge .bicon svg { width: 1.1em; height: 1.1em; flex: none; }
+.seasonchip span { color: var(--muted); font-family: var(--mono); font-size: .78rem; }
+[data-season="winter"] { --season: #4aa3e8; } [data-season="summer"] { --season: #f2795a; } [data-season="school"] { --season: #2fae86; }
+.seasonchip, .seasonbanner, .eventcard, .chip.seasonal span, .badge { border-color: color-mix(in srgb, var(--season, var(--accent)) 70%, var(--line)) !important; }
+.seasonchip svg, .seasonbanner .bicon, .eventcard .label svg, .chip.seasonal svg, .badge .bicon { color: var(--season, var(--accent)); }
+.chip.seasonal span { display: inline-flex; align-items: center; gap: 6px; background: color-mix(in srgb, var(--season, var(--accent)) 12%, var(--surface)); }
+.seasonbanner { display: grid; grid-template-columns: auto 1fr auto; gap: 14px; align-items: center; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(120deg, color-mix(in srgb, var(--season, var(--accent)) 16%, var(--surface)), var(--surface)); }
+.seasonbanner .bicon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: color-mix(in srgb, var(--season, var(--accent)) 18%, transparent); font-size: 1.4rem; }
+.seasonbanner .btxt p { margin: 4px 0 8px; }
+.bprog { display: grid; gap: 6px; }
+.evbar { height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
+.evbar i { display: block; height: 100%; border-radius: 999px; background: var(--season, var(--accent)); transition: width .8s var(--ease); }
+.eventcard .label { display: inline-flex; align-items: center; gap: 6px; }
+.badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+.badge { display: grid; justify-items: center; gap: 4px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--season, var(--accent)) 10%, var(--surface)); text-align: center; min-width: 120px; }
+.badge .bicon { font-size: 1.8rem; }
+@media (max-width: 560px) { .seasonbanner { grid-template-columns: auto 1fr; } .seasonbanner .btn { grid-column: 1 / -1; justify-self: start; } }
+
 /* Rewind and retry */
 .rewindnote { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size: .95rem; }
 .rewindnote q { font-family: var(--script); }
@@ -665,6 +686,7 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
     <canvas id="pulse" aria-hidden="true"></canvas>
     <div class="title-inner">
       <span class="label eyebrow"><span class="dot"></span>Confrontation rehearsal</span>
+      <button class="seasonchip" id="seasonchip" type="button" hidden></button>
       <h1 class="mega"><span>Hold</span> <span>Your</span> <span>Ground</span></h1>
       <p class="tagline" id="tagline">Someone is upset with you. Talk your way through it.</p>
       <div class="row titlebtns">
@@ -696,6 +718,7 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
   <!-- SETUP -->
   <section id="scr-setup" class="wrap" style="gap:24px" hidden>
     <div class="panel">
+      <div class="seasonbanner" id="seasonbanner" hidden></div>
       <fieldset>
         <legend class="label">Where it happens · <span id="cat-count"></span></legend>
         <label class="search" for="cat-search">
@@ -729,6 +752,11 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
             <label class="check" for="el-use" id="el-use-wrap" hidden><input type="checkbox" id="el-use" checked> Use ElevenLabs voices for read aloud</label>
           </div>
         </details>
+      </fieldset>
+      <fieldset>
+        <legend class="label">Seasonal events</legend>
+        <div class="chips" id="seasons"></div>
+        <p class="muted" id="season-note" style="margin-top:10px;font-size:.88rem"></p>
       </fieldset>
       <div class="row">
         <button class="btn" id="gen">Generate a scenario <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
@@ -1248,7 +1276,315 @@ window.HYG_OFFLINE = (() => {
       reveal: "We're going through a divorce. Soccer's the only thing my kid's been excited about in months. Today crushed that.",
       accept: "Okay. If you'll talk to my kid about what they need to do, that would mean a lot.", storm: "Maybe we'll find another team." },
   ];
-  const byId = (id) => LIB.find((s) => s.id === id) || LIB[0];
+  // ---------- seasonal scenarios: only offered while their event is on (or previewed) ----------
+  const SEASON_LIB = [
+    // ---- Winter holidays ----
+    { id: "x-gift", cat: "Winter holidays", season: "winter", arche: "wounded", ages: [26, 44], title: "The Regifted Gift", role: "Your close friend from college",
+      setting: "Your friend's kitchen, during their holiday party.", you: "A guest who brought a wrapped gift to the exchange.",
+      situation: "Your gift to the exchange was a candle set your friend gave you last year, and they recognized it the moment it was unwrapped. They pulled you into the kitchen.",
+      goal: "Own the regift honestly and keep the friendship warm.", need: "They spent weeks choosing that gift and feel like nothing they do for you registers.",
+      kw: ["gift", "candle", "regift", "present", "party", "exchange", "wrap", "last year"],
+      opening: "That candle set. That's the one I gave you last Christmas, isn't it?",
+      complaints: ["I drove to three stores to find that scent for you.", "You didn't even take the card out of the box. My handwriting was in there.", "Everyone was watching me when it got opened."],
+      demand: "I want you to admit you never even opened it.",
+      reveal: "*quietly* I always put so much thought into what I give you, and I never know if any of it lands. This just felt like proof.",
+      accept: "Okay. Thank you for being honest. Just... tell me if something isn't your thing next time. Deal?", storm: "You know what, enjoy the party. I need some air." },
+    { id: "x-host", cat: "Winter holidays", season: "winter", arche: "proud", ages: [48, 70], title: "Whose Turn to Host", role: "Your older sibling",
+      setting: "A phone call two weeks before the family holiday dinner.", you: "The sibling who hosted last year and doesn't want to again.",
+      situation: "You told the family group chat you can't host the holiday dinner this year. Your sibling, who hosted three years in a row before you, called right away.",
+      goal: "Be clear about what you can do and agree on a fair plan for the dinner.", need: "Their back has been bad all year and they're afraid of admitting they can't do it either.",
+      kw: ["host", "dinner", "holiday", "family", "house", "cook", "turn", "chat"],
+      opening: "So you just announce in the group chat that you're out? Two weeks before?",
+      complaints: ["I hosted three years straight and never once complained.", "Mom is already asking me what's going on.", "You only ever say no by text so nobody can argue."],
+      demand: "You're hosting. You can figure out the rest.",
+      reveal: "*sighs* My back's been a mess since the spring. I can't stand in a kitchen for ten hours. I didn't want to say it in front of everyone.",
+      accept: "Fine. Potluck at my place, you bring the main dish and come early to set up. That I can do.", storm: "Then there's no dinner this year. You can explain that to Mom." },
+    { id: "x-lights", cat: "Winter holidays", season: "winter", arche: "blunt", ages: [35, 62], title: "Too Many Lights", role: "Your next-door neighbor",
+      setting: "Your front porch, 10 p.m. on a weeknight.", you: "A homeowner with a big holiday light display and music.",
+      situation: "Your light display flashes in time with music until 11 every night, and the lights point straight into your neighbor's bedroom window. They knocked in a bathrobe.",
+      goal: "Find a schedule and setup that keeps the display without wrecking their sleep.", need: "They work early shifts at the hospital and haven't slept properly in a week.",
+      kw: ["lights", "music", "window", "night", "sleep", "timer", "bedroom", "display"],
+      opening: "Your lights are flashing into my bedroom like a nightclub. It's ten o'clock.",
+      complaints: ["The music plays the same four songs on repeat.", "Cars slow down out front every five minutes to look.", "I asked nicely last week and nothing changed."],
+      demand: "Turn the whole thing off by eight. Every night.",
+      reveal: "I'm on the 5 a.m. shift at the hospital. I haven't had a full night's sleep since you put this up. I'm running on fumes.",
+      accept: "Okay. Music off at eight, lights angled away from my side, everything off by nine. I can live with that.", storm: "I'm calling the city about the noise. Good night." },
+    { id: "x-return", cat: "Winter holidays", season: "winter", arche: "blunt", ages: [22, 40], title: "Return Desk Rush", role: "The returns clerk at a department store",
+      setting: "The returns counter, December 26, with a line out the door.", you: "A shopper returning a gift without a receipt.",
+      situation: "You're trying to return a sweater without a receipt. The clerk offered store credit at the sale price, you pushed for a full cash refund, and the line behind you is groaning.",
+      goal: "Get a fair outcome without taking it out on the clerk.", need: "They've been yelled at all morning and their manager will write them up for breaking policy.",
+      kw: ["return", "receipt", "refund", "credit", "sweater", "gift", "policy", "manager", "price"],
+      opening: "I already told you. No receipt, it's store credit at today's price. That's it.",
+      complaints: ["You're the fourth person this morning to tell me I'm being unreasonable.", "I don't make the policy.", "There are thirty people behind you."],
+      demand: "Take the credit or step aside, please.",
+      reveal: "*lowers voice* If I break policy, my manager writes me up. I've been here since six and I've been yelled at all morning.",
+      accept: "Look, I can do a gift receipt lookup if you know who bought it. If it's there, full price. Fair?", storm: "Next customer, please." },
+    { id: "x-inlaws", cat: "Winter holidays", season: "winter", arche: "wounded", ages: [55, 74], title: "Not Coming This Year", role: "Your partner's mother",
+      setting: "A video call the first week of December.", you: "Half of a couple spending the holidays with your own family this year.",
+      situation: "You and your partner decided to spend the holidays with your family this year. Your partner's mother just found out, and she called you rather than her own child.",
+      goal: "Hold the decision kindly and offer real time together another way.", need: "It's her first holiday season since her husband died, and she's terrified of the empty house.",
+      kw: ["holiday", "christmas", "visit", "family", "year", "house", "come", "together"],
+      opening: "I heard you two aren't coming for the holidays. I wanted to hear it from you.",
+      complaints: ["You've known about our traditions for years.", "I already bought the ornaments with both your names on them.", "It feels like you decided this without thinking about me at all."],
+      demand: "I'd like you to reconsider. Just come for Christmas Eve.",
+      reveal: "*voice catching* It's the first year without him. I don't know if I can sit in that house alone on Christmas.",
+      accept: "If you mean it about New Year's, and a call on Christmas morning... all right. I can hold on to that.", storm: "I see. Well. Enjoy your holiday." },
+    { id: "x-party", cat: "Winter holidays", season: "winter", arche: "proud", ages: [30, 55], title: "The Office Party Toast", role: "Your manager",
+      setting: "The coat check outside the office holiday party.", you: "An employee who gave a joking toast at the party.",
+      situation: "At the holiday party you gave a toast that joked about the missed product launch. People laughed, but your manager went red and followed you to the coat check.",
+      goal: "Take responsibility for the joke and protect the working relationship.", need: "Their boss was at the party, and the launch delay is already putting their job at risk.",
+      kw: ["toast", "joke", "launch", "party", "boss", "team", "funny", "laugh"],
+      opening: "Got a second? That toast. What was that?",
+      complaints: ["The launch is not a punchline.", "My director was standing right next to me.", "You made the whole team look like a joke."],
+      demand: "I want you to send an apology to the team tomorrow.",
+      reveal: "My director's been asking whether the launch delay is on me. And then my own team jokes about it in front of her.",
+      accept: "Okay. A short note to the team, and you come with me to brief my director on the plan. That'd help.", storm: "Let's discuss it in your review." },
+    { id: "x-secret", cat: "Winter holidays", season: "winter", arche: "blunt", ages: [24, 40], title: "Secret Santa Snub", role: "A coworker in your department",
+      setting: "The break room, the morning after the gift swap.", you: "An employee who forgot to bring a Secret Santa gift.",
+      situation: "You drew this coworker's name for Secret Santa and forgot to bring anything. They were the only one who opened nothing.",
+      goal: "Own it and make it right in a way that actually lands.", need: "They're new and already feel invisible in the department.",
+      kw: ["secret santa", "gift", "forgot", "swap", "name", "office", "nothing"],
+      opening: "Hey, so. I found out it was you who had my name.",
+      complaints: ["I stood there with my hands empty while everyone opened stuff.", "People kept asking me what I got.", "I spent an hour picking a gift for someone I barely know."],
+      demand: "Just own it so I stop looking like I wasn't included.",
+      reveal: "I've been here six weeks and nobody remembers my name. Yesterday kind of confirmed it.",
+      accept: "Okay. Lunch on you this week, and you introduce me to the design folks. Then we're square.", storm: "Don't worry about it. I'm used to it here." },
+    { id: "x-travel", cat: "Winter holidays", season: "winter", arche: "blunt", ages: [35, 60], title: "Snowed-In Rebooking", role: "An airline gate agent",
+      setting: "Gate B12 after a snowstorm grounded every flight, December 23.", you: "A traveler trying to get home for the holidays.",
+      situation: "Your flight was canceled by the storm, and the next open seat is December 26. You told the gate agent that was unacceptable, loudly.",
+      goal: "Get the best realistic option while treating the agent decently.", need: "They've had their own holiday plans canceled and have been on shift fourteen hours.",
+      kw: ["flight", "cancel", "storm", "seat", "rebook", "standby", "home", "holiday"],
+      opening: "I heard you. The storm grounded everything. The 26th is what I have.",
+      complaints: ["Everyone in this line is trying to get home.", "I don't control the weather.", "Raising your voice won't open a seat."],
+      demand: "I can put you on the 26th, or you can step aside.",
+      reveal: "I've been on since five this morning. I was supposed to be on a flight to my mom's tonight too.",
+      accept: "Okay. I'll put you on standby for tomorrow's first two flights and confirm the 26th as backup. And a meal voucher.", storm: "Please step aside so I can help the next passenger." },
+    { id: "x-cards", cat: "Winter holidays", season: "winter", arche: "wounded", ages: [28, 50], title: "Left Off the Card List", role: "Your cousin",
+      setting: "A text that turned into a phone call in mid-December.", you: "The cousin who sends the family holiday card.",
+      situation: "Your family holiday card went to every relative except this cousin. They saw it on Grandma's fridge.",
+      goal: "Explain honestly, apologize, and reconnect.", need: "After their divorce, they feel like the family quietly dropped them.",
+      kw: ["card", "list", "holiday", "family", "address", "fridge", "forgot", "divorce"],
+      opening: "I saw your card on Grandma's fridge. Mine must've gotten lost, huh?",
+      complaints: ["Everybody got one. I asked around.", "We used to be close.", "It's not about the card. It's that nobody noticed I wasn't there."],
+      demand: "Just tell me straight if you meant to leave me off.",
+      reveal: "Since the divorce, I keep getting left out of things. I thought I was imagining it. Then the card.",
+      accept: "Okay. If you mean the dinner, I'll come. And I'll send you my new address. Thanks for calling me back.", storm: "Never mind. Happy holidays." },
+    { id: "x-volunteer", cat: "Winter holidays", season: "winter", arche: "proud", ages: [45, 68], title: "Food Drive Takeover", role: "The longtime food drive organizer",
+      setting: "The community center loading dock, during the holiday food drive.", you: "A newer volunteer who reorganized the sorting system.",
+      situation: "You reorganized the food drive's sorting tables overnight to speed things up. The organizer, who has run the drive for twelve years, found out this morning.",
+      goal: "Keep your improvement alive without steamrolling them.", need: "They're stepping down after this year and are afraid of being erased from something they built.",
+      kw: ["food drive", "sort", "tables", "volunteer", "system", "organize", "years"],
+      opening: "Who moved my tables? Twelve years, and somebody moves my tables overnight.",
+      complaints: ["Nobody asked me.", "The volunteers are confused now.", "There's a reason it was set up that way."],
+      demand: "Put it back the way it was before the trucks get here.",
+      reveal: "This is my last year running it. I guess I wanted it to still feel like mine for one more year.",
+      accept: "All right. Keep your setup for the cans, my way for fresh food, and you help me train next year's lead. Fair?", storm: "Fine. Run it yourself, then." },
+
+    // ---- Summer travel ----
+    { id: "v-recline", cat: "Summer travel", season: "summer", arche: "blunt", ages: [28, 58], title: "Red-Eye Recline", role: "The passenger behind you",
+      setting: "Row 23 on an overnight flight, two hours in.", you: "A passenger who reclined your seat all the way back.",
+      situation: "You reclined fully to sleep on a red-eye. The passenger behind you, who's working on a laptop, has been kneeing your seat and finally tapped your shoulder.",
+      goal: "Find a compromise that lets you both get through the flight.", need: "They have a job interview the moment they land and must finish their presentation.",
+      kw: ["seat", "recline", "laptop", "knee", "flight", "sleep", "space", "back"],
+      opening: "Can you put your seat up? My laptop's literally in my chest.",
+      complaints: ["I can't even open the screen.", "You slammed it back without looking.", "It's a six-hour flight. We both have to sit here."],
+      demand: "Seat up. Just until the meal service is over.",
+      reveal: "I've got a final interview two hours after we land and my slides aren't done. I'm panicking a bit.",
+      accept: "Okay, halfway back for the next hour while I finish, then recline all you want. Thanks.", storm: "Fine. I'm calling the flight attendant." },
+    { id: "v-rental", cat: "Summer travel", season: "summer", arche: "proud", ages: [40, 66], title: "Vacation Rental Damage", role: "The owner of the vacation rental",
+      setting: "The rental's front porch at checkout.", you: "A guest checking out after a week at the beach house.",
+      situation: "During your stay, a stain ended up on the white couch. The owner is doing the checkout walkthrough and just found it.",
+      goal: "Be honest about the stain and agree on a fair fix.", need: "The house was their late parents' and the couch was their mother's.",
+      kw: ["couch", "stain", "deposit", "damage", "clean", "house", "rental", "review"],
+      opening: "What happened to the couch? That's... that's a wine stain.",
+      complaints: ["The listing says no red wine in the living room.", "You didn't say a word about it at checkout.", "That fabric can't just be thrown in a wash."],
+      demand: "I'm keeping the whole deposit.",
+      reveal: "That couch was my mother's. This was my parents' house. I know it sounds silly, but I can't replace it.",
+      accept: "If you cover the upholstery cleaner and leave an honest review, we'll call it even. Thank you for owning it.", storm: "I'll be filing a claim with the platform." },
+    { id: "v-lost", cat: "Summer travel", season: "summer", arche: "blunt", ages: [25, 50], title: "Lost Luggage, Day Three", role: "The airline baggage agent",
+      setting: "The baggage service office at a resort-town airport.", you: "A traveler whose suitcase has been missing for three days.",
+      situation: "Your bag has been missing for three days of your week-long trip. This is your third visit to the baggage office, and you opened with a sarcastic comment.",
+      goal: "Get real progress on the bag and the costs you've had.", need: "They're the only agent on duty and get blamed for a system they can't fix.",
+      kw: ["bag", "luggage", "lost", "claim", "track", "reimburse", "clothes", "receipt"],
+      opening: "Back again? I told you yesterday, we'll call when it turns up.",
+      complaints: ["I'm the only agent here for three airlines.", "The tracking system isn't mine.", "Being sarcastic doesn't make the bag appear."],
+      demand: "Please just wait for the call.",
+      reveal: "I'm covering for two people who quit this month. Everyone who walks in here hates me before they say hello.",
+      accept: "Let me escalate it to the hub and start your interim expense claim now. Keep your receipts. I'll call you by noon.", storm: "There's a number on your claim form. Call that." },
+    { id: "v-roadtrip", cat: "Summer travel", season: "summer", arche: "wounded", ages: [22, 34], title: "Road Trip Gas Money", role: "Your friend on the road trip",
+      setting: "A gas station halfway through a five-day road trip.", you: "A friend who's skipped paying for gas twice.",
+      situation: "On this road trip you've skipped your share at two fill-ups. Your friend, who's driving their car, just asked you to cover this tank.",
+      goal: "Square up fairly and save the trip's mood.", need: "They're secretly broke after a layoff and agreed to the trip so they wouldn't have to admit it.",
+      kw: ["gas", "money", "pay", "share", "tank", "car", "trip", "split", "venmo"],
+      opening: "Can you get this one? I've covered the last three.",
+      complaints: ["You said we'd split everything.", "It's my car, my tires, my oil change.", "I keep waiting for you to offer."],
+      demand: "Pay me back for the last two tanks. Today.",
+      reveal: "I got laid off last month. I didn't tell anyone. I almost didn't come, and every fill-up is scaring me.",
+      accept: "Okay. You cover gas the rest of the way and I'll do the snacks. Thanks for not making it weird.", storm: "Forget it. Let's just get home." },
+    { id: "v-pool", cat: "Summer travel", season: "summer", arche: "proud", ages: [38, 64], title: "Sunrise Towel Wars", role: "Another guest at the resort",
+      setting: "The resort pool at 9 a.m.", you: "A guest who put towels on four loungers at 6 a.m.",
+      situation: "You saved four poolside loungers with towels at dawn and went to breakfast. Another guest moved your towels so their elderly parents could sit, and you confronted them.",
+      goal: "Settle the loungers fairly without wrecking both families' day.", need: "Their father uses a walker and these are the only loungers near the shade and the ramp.",
+      kw: ["towel", "lounger", "chair", "pool", "save", "breakfast", "shade", "rule"],
+      opening: "They were empty for three hours. The sign says no saving chairs.",
+      complaints: ["You took the only shaded seats near the ramp.", "Everyone here does the six a.m. towel thing and it's ridiculous.", "My parents stood around for twenty minutes."],
+      demand: "We're keeping these two. You can have the other pair.",
+      reveal: "My dad's on a walker since his surgery. These are the only seats he can get to without the stairs.",
+      accept: "Okay. My parents keep the two by the ramp, your family gets the cabana I booked this afternoon. Deal?", storm: "Go ahead and call the manager, then." },
+    { id: "v-guide", cat: "Summer travel", season: "summer", arche: "wounded", ages: [24, 45], title: "One-Star Tour Guide", role: "The tour guide from yesterday's tour",
+      setting: "The hotel lobby, where the guide is meeting a new group.", you: "A tourist who left a harsh online review.",
+      situation: "You left a one-star review of yesterday's walking tour, calling the guide 'clueless and rude.' The guide recognized you in the lobby.",
+      goal: "Own what was unfair in the review and keep what was valid.", need: "Their contract depends on ratings, and one more bad review means losing the route.",
+      kw: ["review", "tour", "star", "rude", "guide", "rating", "late", "online"],
+      opening: "Hi. You left the review yesterday, didn't you? 'Clueless and rude'?",
+      complaints: ["I was twenty minutes late because the bridge was closed, and I apologized.", "You didn't say a word to me on the tour.", "Clueless? I've been doing this for six years."],
+      demand: "I'd like you to take it down.",
+      reveal: "The company drops guides under four-point-five. One more review like that and I lose my route.",
+      accept: "If you edit it to what actually happened, the late start and all, I can live with that. Thank you.", storm: "Okay. Enjoy the rest of your trip." },
+    { id: "v-hostel", cat: "Summer travel", season: "summer", arche: "blunt", ages: [19, 30], title: "Hostel Night Owl", role: "A traveler in your hostel dorm",
+      setting: "A six-bed hostel dorm at 1 a.m.", you: "A traveler who came back late and turned on the overhead light.",
+      situation: "You came back to the dorm at 1 a.m., flicked on the main light, and started packing loudly. A bunkmate sat up and snapped at you.",
+      goal: "Apologize and agree on how to share the room for the rest of the week.", need: "They have a 5 a.m. bus to a once-in-a-lifetime hike they've saved two years for.",
+      kw: ["light", "noise", "late", "sleep", "pack", "bus", "bunk", "room"],
+      opening: "Seriously? Light off. It's one in the morning.",
+      complaints: ["There's a red night light for exactly this.", "You were zipping bags for ten minutes last night too.", "Six people are trying to sleep."],
+      demand: "Do your packing in the hallway.",
+      reveal: "My bus leaves at five for the trek. I've been saving for this for two years and I'm going to be wrecked.",
+      accept: "Okay. Phone light and hallway packing from now on, and I'll stop glaring. Good luck with... whatever you're up to.", storm: "Unbelievable. I'm getting the night staff." },
+    { id: "v-camp", cat: "Summer travel", season: "summer", arche: "proud", ages: [35, 60], title: "Campsite Generator", role: "The camper at the next site",
+      setting: "A campground at dusk, between two sites.", you: "A camper running a generator for your RV.",
+      situation: "You've been running your RV generator all evening. The tent camper next door walked over with a printout of the campground's quiet-hours rules.",
+      goal: "Work out power and quiet hours you can both live with.", need: "They brought their kids camping to get away from noise after a rough year, and this was the trip they'd promised them.",
+      kw: ["generator", "noise", "quiet hours", "rv", "tent", "power", "kids", "rules"],
+      opening: "Evening. Quiet hours start at eight. It's eight-forty. And that thing's been running since four.",
+      complaints: ["We drove six hours to hear birds, not engines.", "My kids can't sleep with it rattling.", "The fumes drift right into our tent."],
+      demand: "Shut it off for the night. Now.",
+      reveal: "This trip was a promise to my kids after a really hard year. I wanted one weekend of quiet for them.",
+      accept: "Okay. Off at nine, on after seven, and you point the exhaust the other way. Thanks for hearing me.", storm: "I'll let the camp host sort it out." },
+    { id: "v-wedding", cat: "Summer travel", season: "summer", arche: "wounded", ages: [26, 40], title: "Skipping the Destination Wedding", role: "Your childhood best friend",
+      setting: "A coffee shop near both your apartments.", you: "A friend who just declined a destination wedding invite.",
+      situation: "You declined your best friend's destination wedding in Portugal because of the cost. They asked to meet in person after seeing your RSVP.",
+      goal: "Be honest about money and show how much the friendship matters.", need: "They picked Portugal because of their grandmother and feel judged for an expensive choice they didn't fully want.",
+      kw: ["wedding", "portugal", "cost", "money", "rsvp", "flight", "friend", "decline"],
+      opening: "I saw your RSVP. Just a 'no.' No call, nothing?",
+      complaints: ["You're supposed to be my maid of honor, best person, whatever. You.", "You had a year's notice.", "Other people found a way."],
+      demand: "I need you to find a way to be there.",
+      reveal: "We only picked Portugal because it's where my grandmother lives and she can't fly. I hate that it's expensive. I feel judged by everyone.",
+      accept: "Okay. Help me with the planning here, come to the party we're doing back home, and give a toast by video. I can live with that.", storm: "I guess I know where I rank." },
+    { id: "v-ride", cat: "Summer travel", season: "summer", arche: "blunt", ages: [30, 58], title: "Airport Pickup Surcharge", role: "Your rideshare driver",
+      setting: "The airport arrivals curb in a summer heat wave.", you: "A rider who added three extra stops and a cooler to the trip.",
+      situation: "You booked a ride from the airport, then added two stops and a huge cooler. The driver asked you to update the trip in the app, and you said they were being greedy.",
+      goal: "Agree on a fair fare and get where you're going.", need: "They pay their own fuel and the app takes nearly half of every fare.",
+      kw: ["ride", "stop", "fare", "app", "cooler", "trip", "driver", "tip"],
+      opening: "I'm not being greedy. Three stops and a cooler is not the ride you booked.",
+      complaints: ["You called me greedy in front of everyone at the curb.", "My trunk barely closes.", "The app pays me by the original route."],
+      demand: "Update the trip in the app or I'll drop you at the first stop.",
+      reveal: "The app takes almost half. Gas is on me. A ride like this, I'd lose money. I've got rent due Friday.",
+      accept: "Okay. Add the stops in the app and we're good. I'll even help with the cooler.", storm: "First stop, then. That's where we're going." },
+
+    // ---- Back to school ----
+    { id: "s-carpool", cat: "Back to school", season: "school", arche: "blunt", ages: [32, 50], title: "Carpool No-Show", role: "Another parent in your carpool",
+      setting: "The school pickup line, 3:20 p.m.", you: "A parent who missed your carpool morning twice this week.",
+      situation: "You missed your carpool mornings twice this week without much warning, and this parent drove both times and was late to work.",
+      goal: "Own the misses and fix the carpool plan.", need: "Their boss already warned them about lateness, and their job feels shaky.",
+      kw: ["carpool", "drive", "morning", "late", "text", "schedule", "kids", "work"],
+      opening: "Can I grab you a sec? Two mornings this week. I covered both.",
+      complaints: ["You texted me at 7:40. Pickup's 7:45.", "I was late to work both days.", "My kid's asking why your kid is always at our house."],
+      demand: "Either you're in the carpool or you're out.",
+      reveal: "My boss wrote me up for being late last month. If it happens again I don't know what happens to my job.",
+      accept: "Okay. Text by eight the night before, and you take Fridays to even it out. We're fine.", storm: "Find another carpool." },
+    { id: "s-grade", cat: "Back to school", season: "school", arche: "proud", ages: [38, 55], title: "The First Bad Grade", role: "A parent of one of your students",
+      setting: "Your classroom after the bell, first week of October.", you: "A teacher who gave the first test of the year.",
+      situation: "You gave a student a 54 on the first test. Their parent showed up without an appointment and asked to see the grading.",
+      goal: "Stand by fair grading and build a plan with the parent.", need: "Their older kid struggled in school, and they're terrified it's starting again.",
+      kw: ["grade", "test", "score", "study", "student", "fail", "plan", "help"],
+      opening: "A fifty-four. On the first test. I'd like to understand how that happens.",
+      complaints: ["My kid studied all weekend.", "Nobody told us the test was coming.", "Other parents are saying the test was unfair."],
+      demand: "I want the test regraded or a retake.",
+      reveal: "My older one fell behind in seventh grade and never really caught up. I can't watch it happen again.",
+      accept: "Okay. A test-correction retake and a weekly check-in email. That's a plan I can get behind.", storm: "I'll be talking to the principal." },
+    { id: "s-roommate", cat: "Back to school", season: "school", arche: "blunt", ages: [18, 21], title: "Move-In Day Side of the Room", role: "Your new dorm roommate",
+      setting: "Your new dorm room on move-in day.", you: "A first-year who arrived early and picked the bed by the window.",
+      situation: "You arrived first, took the bed by the window, and filled most of the closet. Your roommate just arrived with their parents and three suitcases.",
+      goal: "Start the year on fair terms.", need: "They're anxious about being away from home and wanted the window because it's their only quiet spot.",
+      kw: ["bed", "window", "closet", "side", "room", "space", "share", "first"],
+      opening: "Oh. So you already took the window. And the closet, looks like.",
+      complaints: ["We were supposed to decide together.", "There's no room for my stuff.", "My parents are standing right there."],
+      demand: "Switch beds, or give me half the closet. Now.",
+      reveal: "*quietly* I've never lived away from home. I was kind of counting on having one spot that felt like mine.",
+      accept: "Okay. Half the closet, swap beds at winter break, and let's make a room agreement. Cool.", storm: "I'm going to ask the RA about switching rooms." },
+    { id: "s-coach", cat: "Back to school", season: "school", arche: "proud", ages: [36, 56], title: "Benched Opening Game", role: "A player's parent",
+      setting: "The bleachers after the season-opening game.", you: "The volunteer coach of a middle school team.",
+      situation: "You kept a player on the bench for the whole opening game. Their parent climbed down the bleachers and stopped you before you could leave.",
+      goal: "Explain your reasons fairly and agree on a path for the player.", need: "Their kid cried the whole way home last season and they feel helpless watching it happen again.",
+      kw: ["bench", "play", "game", "minutes", "coach", "team", "practice", "kid"],
+      opening: "Zero minutes. My kid sat the whole game. Want to explain that?",
+      complaints: ["Everyone else got in.", "They've been at every practice.", "You haven't told us a thing about why."],
+      demand: "They start the next game.",
+      reveal: "Last season they came home crying every week. I just can't watch that again and say nothing.",
+      accept: "Okay. Tell them what to work on, and give them real minutes when they show it. That's all I'm asking.", storm: "I'll be at the next board meeting about this." },
+    { id: "s-supply", cat: "Back to school", season: "school", arche: "wounded", ages: [28, 45], title: "Supply List Sticker Shock", role: "A parent at the school's welcome night",
+      setting: "The school gym at back-to-school night.", you: "The PTA volunteer who put together the class supply list.",
+      situation: "You wrote this year's supply list, including brand-name items and a $40 'classroom fee.' A parent came over to your table looking upset.",
+      goal: "Listen, explain, and find a way to make it work for every family.", need: "They're a single parent who just started a new job and can't cover it this month.",
+      kw: ["supply", "list", "fee", "cost", "brand", "money", "pay", "school"],
+      opening: "Who decided every kid needs brand-name markers and a forty-dollar fee?",
+      complaints: ["That list is over a hundred dollars.", "It says 'required' in bold.", "Nobody asked parents."],
+      demand: "Take the fee off the list.",
+      reveal: "*quietly* I just started a new job. Payday's not until the end of the month. I didn't want to tell anyone.",
+      accept: "Okay. If there's a fund and nobody has to know, I'd be grateful. And maybe 'suggested' instead of 'required'?", storm: "Never mind. My kid will just go without." },
+    { id: "s-group", cat: "Back to school", season: "school", arche: "blunt", ages: [19, 24], title: "First Group Project", role: "Your group project partner",
+      setting: "The campus library, week three of the semester.", you: "A student who missed the first two group meetings.",
+      situation: "You missed both group meetings for the semester project. Your partner found you in the library and the first deadline is Friday.",
+      goal: "Own the misses and agree on a fair split of work.", need: "They're on a scholarship that requires a 3.5, and group grades scare them.",
+      kw: ["project", "meeting", "group", "deadline", "work", "split", "grade", "part"],
+      opening: "Oh good, you exist. Two meetings, no reply in the group chat.",
+      complaints: ["I've done the outline alone.", "Our professor asked where you were.", "Friday is three days away."],
+      demand: "You're doing the whole slide deck. Alone.",
+      reveal: "My scholarship needs a 3.5. One bad group grade and I'm in real trouble.",
+      accept: "Okay. Slides are yours, research is mine, we meet Wednesday at four. Don't flake.", storm: "I'm emailing the professor tonight." },
+    { id: "s-bus", cat: "Back to school", season: "school", arche: "proud", ages: [45, 65], title: "Bus Stop Complaint", role: "The school bus driver",
+      setting: "The bus stop on the first Monday of the year.", you: "A parent who reported the bus driver for being late.",
+      situation: "You complained to the district that the bus was 15 minutes late three days in a row. The driver heard about it and waited to speak with you.",
+      goal: "Keep your kid's ride reliable while treating the driver fairly.", need: "They're covering two routes because the district is short on drivers, and got written up because of your complaint.",
+      kw: ["bus", "late", "route", "district", "complaint", "stop", "time", "driver"],
+      opening: "You're the one who called the district on me.",
+      complaints: ["I've driven this route for eleven years without a complaint.", "Nobody asked me what's going on.", "Now there's a note in my file."],
+      demand: "Call them back and take it back.",
+      reveal: "They've got me doing two routes since two drivers quit. I'm doing the best I can and now I'm the problem.",
+      accept: "If you tell the district it's the staffing, not me, I'll text the parents' group when I'm running behind. Deal.", storm: "Take it up with the district, then." },
+    { id: "s-teacher", cat: "Back to school", season: "school", arche: "wounded", ages: [26, 40], title: "Phones in the Bin", role: "A first-year teacher",
+      setting: "An empty classroom during lunch.", you: "A parent who emailed the principal about the class phone policy.",
+      situation: "You emailed the principal saying the new teacher's 'phones in the bin' rule was unsafe and that they seemed in over their head. The teacher asked you to come talk.",
+      goal: "Raise your concern fairly and repair the relationship.", need: "It's their first year, they're on probation, and the principal now questions their judgment.",
+      kw: ["phone", "bin", "policy", "safety", "principal", "email", "class", "contact"],
+      opening: "Thanks for coming in. I read your email to the principal. 'In over their head'?",
+      complaints: ["You never talked to me first.", "The rule came from the school handbook.", "Now I'm getting observed every week."],
+      demand: "I'd like you to send the principal a correction.",
+      reveal: "I'm on probation this year. One more parent complaint and they may not renew me. I love this job.",
+      accept: "Okay. Students can keep phones on silent in their bags, and you'll email me first next time. Thank you.", storm: "I think we should involve the principal from here." },
+    { id: "s-lunch", cat: "Back to school", season: "school", arche: "blunt", ages: [30, 55], title: "Lunch Line Allergy", role: "The cafeteria manager",
+      setting: "The cafeteria office during first lunch.", you: "A parent whose child was served a lunch with nuts.",
+      situation: "Your child has a nut allergy, and the cafeteria served them a granola bar with almonds. They didn't eat it, but you stormed into the office.",
+      goal: "Make sure it never happens again, without tearing anyone down.", need: "They're new, their allergy list never arrived from the district, and they're scared about what could have happened.",
+      kw: ["allergy", "nut", "almond", "lunch", "list", "label", "safe", "nurse"],
+      opening: "Please lower your voice. There are kids right outside.",
+      complaints: ["Nobody sent me the allergy list. I asked twice.", "You're yelling at me in front of my staff.", "I've been here three weeks."],
+      demand: "Talk to the district, not me.",
+      reveal: "I didn't sleep last night after I heard. If that child had eaten it... I asked for that list twice.",
+      accept: "Okay. A photo card at the register for every allergy kid, and the nurse and I meet tomorrow. Thank you for staying.", storm: "Then go talk to the district." },
+    { id: "s-homework", cat: "Back to school", season: "school", arche: "wounded", ages: [34, 50], title: "Three Hours of Homework", role: "A parent of one of your students",
+      setting: "A video call with a parent, the third week of school.", you: "A middle school teacher who assigns nightly homework.",
+      situation: "A parent asked for a call after their child spent three hours on your homework two nights in a row and ended up in tears.",
+      goal: "Keep the learning goals while making the workload reasonable.", need: "Their child has anxiety and has been begging not to go to school, and the parent feels like they're failing them.",
+      kw: ["homework", "hours", "night", "workload", "tears", "assignment", "time", "stress"],
+      opening: "Thanks for making time. I need to talk about the homework. Three hours, two nights in a row.",
+      complaints: ["They were crying at the kitchen table at ten p.m.", "The other teachers assign homework too. It all adds up.", "Nobody told us it would be like this."],
+      demand: "I'd like your homework cut in half.",
+      reveal: "*voice catching* They've been begging me not to send them to school. They have anxiety, and I feel like I'm failing them.",
+      accept: "Okay. A 40-minute cap, and they can stop and note where they got stuck. That I can work with. Thank you.", storm: "I'll be bringing this to the principal." },
+  ];
+  const byId = (id) => LIB.find((s) => s.id === id) || SEASON_LIB.find((s) => s.id === id) || LIB[0];
 
   const R = {
     insult: /\b(stupid|idiot\w*|dumb|moron|shut up|psycho|loser|pathetic|f+u+c+k\w*|shit\w*|bitch\w*|asshole|bastard|jerk|clown|crybaby|grow up|get a life|screw you|go away)\b/,
@@ -1297,7 +1633,7 @@ window.HYG_OFFLINE = (() => {
     if (age >= 55) Object.assign(voice, { pace: "slow", pitch: voice.pitch === "medium" ? "low" : voice.pitch });
     if (age <= 24 && voice.pitch === "medium") voice.pitch = "high";
     return {
-      offline: true, libId: L.id, title: L.title, category: L.cat, intensity: diff.id, stubborn: diff.stubborn,
+      offline: true, libId: L.id, season: L.season || null, title: L.title, category: L.cat, intensity: diff.id, stubborn: diff.stubborn,
       setting: L.setting, yourRole: L.you, situation: L.situation, goal: L.goal,
       character: { name: L.name || NAMES[Math.floor(Math.random() * NAMES.length)], age, role: L.role, personality: A.personality, speechStyle: A.style, voice },
       openingLine: (start >= 74 ? "*voice already raised* " : "") + L.opening,
@@ -1307,6 +1643,12 @@ window.HYG_OFFLINE = (() => {
   // diff: { id, start: [min, max], stubborn } where stubborn < 1 makes them slower to soften
   // arche (optional): prefer characters with this temperament, used by skill drills
   function newScenario(category, diff, recent, arche) {
+    const seasonal = SEASON_LIB.filter((s) => s.cat === category); // a seasonal group asks only for its own scenarios
+    if (seasonal.length) {
+      const fresh = seasonal.filter((s) => !recent.includes(s.id));
+      const pool = fresh.length ? fresh : seasonal;
+      return build(pool[Math.floor(Math.random() * pool.length)], diff);
+    }
     let pool = LIB.filter((s) => category === "Random" || s.cat === category);
     if (arche) { const typed = LIB.filter((s) => s.arche === arche && (category === "Random" || s.cat === category)); pool = typed.length ? typed : LIB.filter((s) => s.arche === arche); }
     const fresh = pool.filter((s) => !recent.includes(s.id));
@@ -1526,7 +1868,7 @@ window.HYG_OFFLINE = (() => {
     return "You're close. Sum up what you've agreed on and check that they're happy with it.";
   }
 
-  return { newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length };
+  return { newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
 })();
 </script>
 <script>
@@ -1550,7 +1892,63 @@ window.HYG_OFFLINE = (() => {
     "Sports, hobbies & clubs": { cat: "School", items: ["Youth sports parent", "Referee's bad call", "Pickup game foul", "Book club spoiler", "Band practice no-show", "Running club pace", "Slow play on the golf course", "Climbing gym etiquette", "Choir solo dispute", "Theater casting", "Chess club cheating claim", "Fishing spot dispute", "Car meet noise", "Dance class partner"] },
     "Events & weddings": { cat: "Family", items: ["Left out of the wedding party", "Plus-one denied", "Seating chart drama", "Party noise complaint", "Baby shower gift", "Funeral arrangements", "Graduation ticket shortage", "Surprise party leak", "Destination wedding cost", "Catering mistake", "DJ playlist argument", "Venue double-booked", "Toast went too far", "Gift returned"] },
   };
-  const ALL_ITEMS = Object.entries(GROUPS).flatMap(([group, g]) => g.items.map((name) => ({ group, name })));
+  // ---------- seasonal events: switch on by date, can be previewed or turned off ----------
+  const ICON_SEASON = {
+    winter: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 2v20M3.3 7l17.4 10M20.7 7 3.3 17M9 3.5l3 2 3-2M9 20.5l3-2 3 2"/></svg>',
+    summer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+    school: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2zM20 19v3H6a2 2 0 0 1-2-2"/><path d="M9 7h7M9 11h5"/></svg>',
+  };
+  const SEASONS = {
+    winter: {
+      id: "winter", name: "Winter Holidays", group: "Winter holidays", from: [12, 10], to: [1, 6], hue: 205, particles: "snow", badge: "Snowflake",
+      blurb: "Family dinners, gift returns, canceled flights and too many lights. The most wonderful, most stressful time of the year.",
+      prompt: "Set it during the winter holiday season (mid-December to early January): gatherings, gifts, travel crunch, decorations, end-of-year work events. Keep it grounded and inclusive; don't assume one religion unless it fits the people naturally.",
+      items: ["Regifted present", "Whose turn to host", "Holiday lights too bright", "Gift return without a receipt", "Skipping the in-laws", "Office party toast", "Secret Santa mix-up", "Holiday flight canceled", "Left off the card list", "Food drive volunteer clash", "Holiday budget argument", "Kid's wish list too expensive", "Snowed-in houseguests", "New Year's Eve plans fight", "Holiday shift scheduling"],
+      taglines: ["Your sibling wants you to host the holiday dinner.", "Your neighbor says your lights keep them up all night.", "Someone recognized your regifted present.", "The storm canceled every flight home."],
+      tips: ["Holidays raise the stakes on old feelings. Ask what this moment means to them, not just what went wrong.", "When family says 'you always', it's often grief or worry talking. Name the feeling before the facts.", "Offer something concrete you CAN do. 'I can't host, but I'll cook the main dish' beats a flat no.", "Rushed staff in December are people too. Kindness first often gets you the exception.", "If a tradition is at stake, propose a new version of it rather than just skipping it.", "Short on time and patience? Slow your reply down. Holiday fights escalate fastest when everyone's tired."],
+    },
+    summer: {
+      id: "summer", name: "Summer Travel", group: "Summer travel", from: [6, 1], to: [8, 19], hue: 18, particles: "fireflies", badge: "Compass",
+      blurb: "Seat recliners, lost luggage, rental hosts and road-trip money. Keep your cool when the heat is on.",
+      prompt: "Set it during summer travel season: flights, hotels, vacation rentals, road trips, campsites, resorts, tours, travel with friends or family. Heat, crowds and delays make everyone shorter-tempered.",
+      items: ["Seat recline on a red-eye", "Vacation rental damage", "Lost luggage, day three", "Road trip gas money", "Pool lounger saving", "Harsh tour review", "Hostel late-night noise", "Campsite generator", "Destination wedding RSVP", "Rideshare extra stops", "Overbooked beach hotel", "Theme park line cutting", "Shared cabin chores", "Travel buddy always late", "Ruined itinerary blame"],
+      taglines: ["The passenger behind you wants your seat up.", "Your rental host just found a wine stain.", "Day three, and your luggage is still missing.", "Your road-trip friend wants gas money."],
+      tips: ["Travel workers can't fix the system, but they can bend a rule for someone kind.", "Hot, tired and hungry? Say so. Naming the state takes the edge off the argument.", "On trips with friends, money resentment builds quietly. Bring it up early and specifically.", "Offer a trade: 'halfway back for an hour' solves more than 'it's my right'.", "Reviews affect real livelihoods. Say the specific thing that went wrong, not who someone is.", "Shared spaces need shared rules. Propose one out loud before it becomes a fight."],
+    },
+    school: {
+      id: "school", name: "Back to School", group: "Back to school", from: [8, 20], to: [9, 20], hue: 160, particles: "leaves", badge: "Golden Apple",
+      blurb: "Carpools, first grades, new roommates and supply lists. A fresh year, fresh friction.",
+      prompt: "Set it at the start of a school year: parents, teachers, students, coaches, roommates, carpools, school staff, first tests and new routines. Keep any children involved safe and age-appropriate.",
+      items: ["Carpool no-show", "First bad grade", "Dorm move-in space", "Benched at the season opener", "Supply list costs", "Group project no-show", "Late school bus", "Classroom phone policy", "Cafeteria allergy mistake", "Too much homework", "Lunch table exclusion", "Club sign-up fight", "Parking at pickup", "Uniform policy dispute", "Tutor schedule clash"],
+      taglines: ["A parent wants to talk about that first test.", "Your new roommate has three suitcases and no space.", "The carpool parent is done covering for you.", "Your group partner found you in the library."],
+      tips: ["Behind most angry parents is a scared parent. Ask what they're worried about for their kid.", "New routines are fragile. Agree on one small, specific rule, like 'text by 8 p.m.'.", "Teachers, drivers and coaches are often stretched thin. Ask what's making it hard before blaming.", "Start the year as you mean to go on: say what you need clearly, early and kindly.", "Fairness matters a lot at school. Explain your reasons, not just your decision.", "When kids are involved, end with a plan everyone can see: who does what, and when."],
+    },
+  };
+  let SEASON = null;
+  const EVENT_GOAL = 5;
+  const md = (m, d) => m * 100 + d;
+  function seasonForDate(date = new Date()) {
+    const now = md(date.getMonth() + 1, date.getDate());
+    for (const s of Object.values(SEASONS)) {
+      const a = md(...s.from), b = md(...s.to);
+      if (a <= b ? now >= a && now <= b : now >= a || now <= b) return s;
+    }
+    return null;
+  }
+  const seasonPref = () => store.get("hyg.season", "auto"); // "auto" (by date), "off", or a season id to preview
+  function currentSeason() { const p = seasonPref(); return p === "off" ? null : SEASONS[p] || seasonForDate(); }
+  const seasonIsLive = (id) => { const s = seasonForDate(); return !!s && s.id === id && seasonPref() !== "off"; };
+  // which event year a date belongs to (early January counts toward the previous December's event)
+  const seasonKey = (id, date = new Date()) => `${id}-${id === "winter" && date.getMonth() === 0 ? date.getFullYear() - 1 : date.getFullYear()}`;
+  function seasonEndText(s) {
+    if (!seasonIsLive(s.id)) return "Preview";
+    const [m, d] = s.to;
+    return "Until " + new Date(2000, m - 1, d).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+  }
+  const seasonRounds = (id) => store.get("hyg.seasonProg", {})[seasonKey(id)] || 0;
+  let ALL_ITEMS = [];
+  const rebuildItems = () => { ALL_ITEMS = Object.entries(GROUPS).flatMap(([group, g]) => g.items.map((name) => ({ group, name }))); };
+  rebuildItems();
   const INTENSITIES = [
     { id: "Easygoing", note: "Irritated", start: [12, 22], stubborn: 1.25, desc: "politely irritated, but open to talking it through", act: "You soften fairly easily when treated decently." },
     { id: "Mild", note: "Frustrated", start: [28, 40], stubborn: 1.1, desc: "frustrated and annoyed, but reasonable underneath", act: "You soften when you feel heard." },
@@ -1984,6 +2382,18 @@ window.HYG_OFFLINE = (() => {
     const par = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
     let reach = 0, stirX = 0, stirY = 0, show = 0, pulse = 0, breath = 0, breathTarget = 0, lastInput = performance.now(), lastAuto = 0;
     let aurora = !!store.get("hyg.aurora", false);
+    // seasonal particles: snow, fireflies or falling leaves
+    let seasonFx = null, seasonHue = null;
+    const flakes = [];
+    function newFlake(anywhere) {
+      return { x: Math.random() * W, y: anywhere || seasonFx === "fireflies" ? Math.random() * H : -12, s: 0.6 + Math.random() * 1.4, sp: Math.random(), ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4, hue: 8 + Math.random() * 38 };
+    }
+    function seedFlakes() {
+      flakes.length = 0;
+      if (!seasonFx || !W) return;
+      const n = st.quality === "high" ? (seasonFx === "fireflies" ? 34 : 70) : (seasonFx === "fireflies" ? 14 : 26);
+      for (let i = 0; i < n; i++) flakes.push(newFlake(true));
+    }
     const convoScene = () => st.scene === "talk" || st.scene === "brief" || st.scene === "results";
     const musicPulse = () => { try { return Music.pulse(); } catch { return 0; } };
 
@@ -2004,6 +2414,7 @@ window.HYG_OFFLINE = (() => {
       else if (s === "title") { hueTarget = 345; energyTarget = 0.55; }
       else if (s === "progress") { hueTarget = 165; energyTarget = 0.25; }
       else { hueTarget = 228; energyTarget = 0.28; }
+      if (seasonHue != null && !convoScene()) hueTarget = seasonHue; // the event colors the world outside conversations
       if (aurora && !convoScene()) { hueTarget = 160; energyTarget = Math.max(energyTarget, 0.4); } // a secret world
     }
     function isDark() {
@@ -2019,6 +2430,7 @@ window.HYG_OFFLINE = (() => {
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       dark = isDark();
       nebA = null; nebB = null; nebHue = null; sprites.clear();
+      seedFlakes();
       const want = st.quality === "high" ? Math.round(Math.min(90, (W * H) / 14000)) : 22;
       while (motes.length < want) motes.push(newMote(true));
       motes.length = want;
@@ -2171,6 +2583,42 @@ window.HYG_OFFLINE = (() => {
         g.drawImage(sprite(hueShown + m.dh), mx - sz / 2, my - sz / 2, sz, sz);
       }
       g.globalAlpha = 1;
+      // seasonal particles (quieter during a conversation)
+      if (seasonFx && flakes.length) {
+        const dim = convoScene() ? 0.55 : 1;
+        for (const p of flakes) {
+          if (!reduceMotion) {
+            if (seasonFx === "snow") { p.y += (16 + p.sp * 34) * dt; p.x += Math.sin(clock * 0.8 + p.ph) * 14 * dt; }
+            else if (seasonFx === "leaves") { p.y += (24 + p.sp * 30) * dt; p.x += Math.sin(clock * 0.9 + p.ph) * 32 * dt; p.rot += p.vr * dt; }
+            else { p.x += Math.cos(clock * 0.4 + p.ph) * 16 * dt; p.y += Math.sin(clock * 0.33 + p.ph * 1.7) * 12 * dt; }
+            if (reach > 0.01) {
+              const dx = p.x - ptr.sx, dy = p.y - ptr.sy, d = Math.hypot(dx, dy) || 1;
+              if (d < 120) { const k = (1 - d / 120) * reach; p.x += (dx / d) * 160 * k * dt; p.y += (dy / d) * 160 * k * dt; }
+            }
+            if (p.y > H + 14) Object.assign(p, newFlake(false));
+            if (seasonFx === "fireflies") { if (p.x < -20) p.x = W + 10; if (p.x > W + 20) p.x = -10; if (p.y < -20) p.y = H + 10; if (p.y > H + 20) p.y = -10; }
+            else if (p.x < -30 || p.x > W + 30) p.x = Math.random() * W;
+          }
+          const px = p.x - par.x * p.s * 12, py = p.y - par.y * p.s * 12;
+          if (seasonFx === "snow") {
+            g.globalAlpha = (dark ? 0.6 : 0.75) * dim;
+            g.fillStyle = dark ? "#ffffff" : "hsl(210,45%,64%)";
+            g.beginPath(); g.arc(px, py, p.s * 1.7, 0, Math.PI * 2); g.fill();
+          } else if (seasonFx === "leaves") {
+            g.globalAlpha = 0.78 * dim;
+            g.fillStyle = `hsl(${p.hue},78%,${dark ? 56 : 46}%)`;
+            g.save(); g.translate(px, py); g.rotate(p.rot);
+            g.beginPath(); g.ellipse(0, 0, p.s * 3.6, p.s * 1.6, 0, 0, Math.PI * 2); g.fill();
+            g.restore();
+          } else {
+            const blink = Math.max(0, Math.sin(clock * 1.7 + p.ph * 3));
+            g.globalAlpha = blink * (dark ? 0.95 : 0.75) * dim;
+            const sz = p.s * 10;
+            g.drawImage(sprite(52), px - sz / 2, py - sz / 2, sz, sz);
+          }
+        }
+        g.globalAlpha = 1;
+      }
       // ripples and sparks
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i]; r.t += dt;
@@ -2474,6 +2922,7 @@ window.HYG_OFFLINE = (() => {
       letterbox(on) { document.body.classList.toggle("cinema", !!on && !reduceMotion); },
       toggleQuality() { setQuality(st.quality === "high" ? "low" : "high", false); },
       found, toast,
+      season(s) { seasonFx = s ? s.particles : null; seasonHue = s ? s.hue : null; seedFlakes(); sceneTargets(); if (reduceMotion) hueNow = hueTarget; redraw(); },
     };
   })();
 
@@ -2605,6 +3054,7 @@ window.HYG_OFFLINE = (() => {
   // ---------- screens ----------
   function show(screen) {
     S.screen = screen;
+    if ((screen === "setup" || screen === "title") && currentSeason() !== SEASON) { applySeason(); renderGroups(); renderCats(); renderSeasonUI(); } // the date moved past an event boundary
     for (const s of ["title", "setup", "custom", "progress", "brief", "talk", "results"]) {
       const n = $("scr-" + s), on = s === screen;
       if (on && n.hidden) { n.hidden = false; n.classList.remove("enter"); void n.offsetWidth; n.classList.add("enter"); }
@@ -2640,8 +3090,11 @@ window.HYG_OFFLINE = (() => {
 
   function renderGroups() {
     const box = $("groups"); box.replaceChildren();
-    ["Random", ...Object.keys(GROUPS)].forEach((g, i) => {
-      box.append(chip("grp", g, "grp-" + i, g === S.group, g, null, () => { S.group = g; S.category = "Any"; savePrefs(); renderCats(); }).lab);
+    const keys = Object.keys(GROUPS), sg = SEASON && SEASON.group;
+    ["Random", ...(sg ? [sg, ...keys.filter((k) => k !== sg)] : keys)].forEach((g, i) => {
+      const c = chip("grp", g, "grp-" + i, g === S.group, g, null, () => { S.group = g; S.category = "Any"; savePrefs(); renderCats(); renderSeasonUI(); });
+      if (g === sg) { c.lab.classList.add("seasonal"); c.sp.insertAdjacentHTML("afterbegin", ICON_SEASON[SEASON.id]); }
+      box.append(c.lab);
     });
   }
 
@@ -2657,16 +3110,71 @@ window.HYG_OFFLINE = (() => {
     if (!items.length) { box.append(el("p", "empty", "No settings match that. Try another word.")); return; }
     items.forEach((x, i) => {
       const c = chip("cat", x.name, "cat-" + i, S.group === x.group && S.category === x.name, x.name === "Any" ? "Any " + x.group.toLowerCase() : x.name, null, () => {
-        S.group = x.group; S.category = x.name; savePrefs(); renderGroups();
+        S.group = x.group; S.category = x.name; savePrefs(); renderGroups(); renderSeasonUI();
       });
       if (q) c.sp.append(el("span", "grp", x.group));
       box.append(c.lab);
     });
   }
 
-  function buildChoices() {
+  // ---------- seasonal events: groups, title chip, setup banner, settings ----------
+  function applySeason() {
+    for (const x of Object.values(SEASONS)) delete GROUPS[x.group];
+    const s = currentSeason();
+    if (s) GROUPS[s.group] = { cat: s.group, season: s.id, items: s.items };
+    SEASON = s;
+    rebuildItems();
+    if (S.group !== "Random" && !GROUPS[S.group]) { S.group = "Random"; S.category = "Any"; }
+    document.body.dataset.season = s ? s.id : "";
+    FX.season(s);
+    Music.setSeason(s ? s.id : null);
+  }
+  function playSeason() {
+    if (!SEASON) return;
+    $("cat-search").value = ""; S.group = SEASON.group; S.category = "Any"; S.endless = null; savePrefs();
+    renderGroups(); renderCats(); show("setup");
+  }
+  function renderSeasonUI() {
+    const s = SEASON;
     $("cat-count").textContent = `${ALL_ITEMS.length} settings in ${Object.keys(GROUPS).length} groups`;
-    renderGroups(); renderCats();
+    if ($("st-settings")) $("st-settings").textContent = String(ALL_ITEMS.length);
+    const chipEl = $("seasonchip"), ban = $("seasonbanner");
+    chipEl.hidden = ban.hidden = !s;
+    if (s) {
+      const n = seasonRounds(s.id), live = seasonIsLive(s.id), done = n >= EVENT_GOAL;
+      chipEl.innerHTML = ICON_SEASON[s.id];
+      chipEl.append(el("b", null, s.name + " event"), el("span", null, seasonEndText(s) + (live ? ` · ${done ? s.badge + " badge earned" : Math.min(n, EVENT_GOAL) + "/" + EVENT_GOAL}` : "")));
+      chipEl.dataset.season = s.id;
+      chipEl.setAttribute("aria-label", `${s.name} event: ${seasonEndText(s)}. Play event scenarios.`);
+      chipEl.onclick = playSeason;
+      ban.replaceChildren(); ban.dataset.season = s.id;
+      const ic = el("span", "bicon"); ic.innerHTML = ICON_SEASON[s.id];
+      const txt = el("div", "btxt");
+      txt.append(el("span", "label", `${s.name} event · ${seasonEndText(s)}`), el("p", null, s.blurb));
+      const prog = el("div", "bprog");
+      if (live) {
+        const bar = el("div", "evbar"); const fi = el("i"); fi.style.width = Math.min(1, n / EVENT_GOAL) * 100 + "%"; bar.append(fi);
+        prog.append(el("span", "muted", done ? `${s.badge} badge earned. Event rounds still welcome.` : `${Math.min(n, EVENT_GOAL)} of ${EVENT_GOAL} event rounds · earn the ${s.badge} badge`), bar);
+      } else prog.append(el("span", "muted", "You're previewing this event. Progress and badges count while it's live."));
+      txt.append(prog);
+      const go = el("button", "btn sm", S.group === s.group ? "Event scenarios selected" : "Play event scenarios");
+      go.type = "button"; go.disabled = S.group === s.group; go.onclick = () => { playSeason(); renderSeasonUI(); const sel = $("groups").querySelector("input:checked"); if (sel) sel.focus(); };
+      ban.append(ic, txt, go);
+    }
+    // settings: automatic, off, or preview any event
+    const box = $("seasons"); box.replaceChildren();
+    const pref = seasonPref(), today = seasonForDate();
+    const opts = [["auto", "Automatic", today ? today.name + " now" : "By date"], ["off", "Off", "No events"], ...Object.values(SEASONS).map((x) => [x.id, x.name, "Preview"])];
+    opts.forEach(([v, label, note], i) => {
+      const c = chip("season", v, "season-" + i, pref === v, label, note, () => { store.set("hyg.season", v); applySeason(); renderGroups(); renderCats(); renderSeasonUI(); const again = $("season-" + i); if (again) again.focus(); });
+      box.append(c.lab);
+    });
+    const dates = Object.values(SEASONS).map((x) => `${x.name} ${new Date(2000, x.from[0] - 1, x.from[1]).toLocaleDateString(undefined, { month: "short", day: "numeric" })}–${new Date(2000, x.to[0] - 1, x.to[1]).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`).join(" · ");
+    $("season-note").textContent = `Events switch on by date: ${dates}. Each has its own scenarios, world, music and a badge for ${EVENT_GOAL} event rounds. Previews let you try one anytime.`;
+  }
+
+  function buildChoices() {
+    renderGroups(); renderCats(); renderSeasonUI();
     $("cat-search").addEventListener("input", renderCats);
     const ints = $("ints");
     INTENSITIES.forEach((t, i) => ints.append(chip("int", t.id, "int-" + i, t.id === S.intensity, t.id, t.note, () => { S.intensity = t.id; savePrefs(); }).lab));
@@ -2690,7 +3198,8 @@ window.HYG_OFFLINE = (() => {
     const recent = store.get("hyg.recentOffline", []);
     const set = pickSetting();
     const drill = S.drill;
-    const sc = OFF.newScenario(drill || set.random ? "Random" : GROUPS[set.group].cat, currentDiff(), recent, drill ? DRILL_ARCHE[drill] : null);
+    const g = GROUPS[set.group];
+    const sc = OFF.newScenario(drill ? "Random" : g && g.season ? g.cat : set.random ? "Random" : g.cat, currentDiff(), recent, drill ? DRILL_ARCHE[drill] : null);
     store.set("hyg.recentOffline", [sc.libId, ...recent].slice(0, 12));
     if (drill) { sc.drill = drill; S.drill = null; }
     S.scenario = sc;
@@ -2745,7 +3254,8 @@ window.HYG_OFFLINE = (() => {
 
 Create ONE new, specific scenario.
 - Area: ${set.group}
-- Specific setting: ${set.item}
+- Specific setting: ${set.item}${GROUPS[set.group] && GROUPS[set.group].season ? `
+- Seasonal event: ${SEASONS[GROUPS[set.group].season].prompt}` : ""}
 - Difficulty: ${diff.id}. The other person starts ${diff.desc}.
 - Variety seed: ${seed} (use it to pick unusual but believable details: names, ages, places, backgrounds; vary gender, culture and age).
 - Do NOT reuse any of these recent premises: ${recent.length ? recent.join("; ") : "(none)"}.${drillF ? `
@@ -2767,6 +3277,7 @@ Reply with only this JSON:
       sc.intensity = diff.id;
       sc.startTension = clamp(sc.startTension, 0, 100);
       sc.category = sc.category || set.item;
+      if (GROUPS[set.group] && GROUPS[set.group].season) sc.season = GROUPS[set.group].season;
       if (drill) { sc.drill = drill; S.drill = null; }
       S.scenario = sc;
       store.set("hyg.recent", [sc.title + " (" + sc.character.role + ")", ...recent].slice(0, 15));
@@ -2813,6 +3324,7 @@ Reply with only this JSON:
   }
 
   function startTalk() {
+    if (S.scenario && S.scenario.season) S.scenario.seasonKey = seasonIsLive(S.scenario.season) ? seasonKey(S.scenario.season) : null; // decided at the start, so midnight on the last day doesn't matter
     const sc = S.scenario;
     stopSpeaking();
     S.turns = [{ who: "them", text: sc.openingLine }];
@@ -3505,6 +4017,16 @@ overall is 0-100.`;
           rewound: S.rewound ? S.rewound.reply : null,
         });
         store.set("hyg.history", hist.slice(0, HISTORY_MAX));
+        S.seasonNote = null;
+        if (sc.seasonKey && SEASONS[sc.season] && !S.rewound) { // live-event rounds count once per conversation
+          const key = sc.seasonKey, prog = store.get("hyg.seasonProg", {});
+          prog[key] = (prog[key] || 0) + 1; store.set("hyg.seasonProg", prog);
+          const badges = store.get("hyg.badges", []);
+          if (prog[key] >= EVENT_GOAL && !badges.some((b) => b.key === key)) {
+            badges.push({ key, season: sc.season, name: SEASONS[sc.season].badge, event: SEASONS[sc.season].name, date: Date.now() });
+            store.set("hyg.badges", badges); S.seasonNote = "badge";
+          }
+        }
         if (S.endless) scoreEndlessRound(g);
       }
       // in the tutorial, Kai decides when to open the report card
@@ -3622,6 +4144,18 @@ overall is 0-100.`;
       box.append(fc);
     }
 
+    if (sc.season && SEASONS[sc.season] && !S.tutorial) { // event card: progress toward the badge, and a seasonal tip
+      const ev = SEASONS[sc.season], live = !!sc.seasonKey, n = live ? store.get("hyg.seasonProg", {})[sc.seasonKey] || 0 : 0;
+      const ec = el("div", "focuscard eventcard"); ec.dataset.season = ev.id;
+      const lab = el("span", "label"); lab.innerHTML = ICON_SEASON[ev.id]; lab.append(" " + ev.name + " event");
+      const head = S.seasonNote === "badge" ? `Badge earned: ${ev.badge}!` : live ? `Event round ${Math.min(n, EVENT_GOAL)} of ${EVENT_GOAL}${n >= EVENT_GOAL ? " · badge earned" : ""}` : "Preview round";
+      ec.append(lab, el("strong", null, head));
+      if (live && n < EVENT_GOAL) { const t = el("div", "evbar"); const fi = el("i"); fi.style.width = (n / EVENT_GOAL) * 100 + "%"; t.append(fi); ec.append(t); }
+      if (!live) ec.append(el("span", "muted", "Event progress counts while the event is live."));
+      ec.append(el("p", "muted", any(ev.tips)));
+      box.append(ec);
+      if (S.seasonNote === "badge") { S.seasonNote = null; setTimeout(() => { if (S.screen === "results") FX.burst(ec, 95); }, 1400); }
+    }
     const bars = el("div", "bars");
     const byName = Object.fromEntries((g.factors || []).map((f) => [String(f.name).toLowerCase(), f]));
     const fills = [];
@@ -3869,6 +4403,19 @@ overall is 0-100.`;
       tile("Practice streak", `${streak} day${streak === 1 ? "" : "s"}`, streak ? "keep it going" : "play today to start one"),
     );
     body.append(tiles);
+    const badges = store.get("hyg.badges", []);
+    if (badges.length) {
+      const bs = el("div", "sect");
+      bs.append(el("span", "label", "Event badges"));
+      const row = el("div", "badges");
+      badges.forEach((b) => {
+        const it = el("div", "badge"); it.dataset.season = b.season;
+        const ic = el("span", "bicon"); ic.innerHTML = ICON_SEASON[b.season] || "";
+        it.append(ic, el("b", null, b.name), el("span", "muted", `${b.event} ${b.key.split("-")[1]}`));
+        row.append(it);
+      });
+      bs.append(row); body.append(bs);
+    }
 
     // overall score over time
     const chrono = list.slice(0, 30).reverse();
@@ -4205,6 +4752,19 @@ Reply with only this JSON:
     const CHORDS = [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]];
     const CHORD_LEN = 8;
     let beats = []; // recent heartbeat times, so the world can pulse with them
+    let season = null;
+    function note(t0, freq, type, vol, decay) {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+      o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + decay + 0.05);
+    }
+    // winter: soft bells; summer: a lazy marimba; back to school: a music box
+    function seasonLayer(t0, ch) {
+      if (season === "winter") [0, 2, 4, 6].forEach((k, i) => { const fq = ch[i % 3] * 4; note(t0 + k, fq, "sine", 0.03, 2.6); note(t0 + k, fq * 2.76, "sine", 0.008, 1.2); });
+      else if (season === "summer") [0, 0.75, 1.5, 3, 3.75, 4.5, 6].forEach((k, i) => note(t0 + k, ch[i % 3] * 2, "triangle", 0.045, 0.45));
+      else if (season === "school") [0, 1, 2, 3, 4, 5, 6, 7].forEach((k, i) => { const fq = ch[[0, 1, 2, 1][i % 4]] * 4; note(t0 + k, fq, "sine", 0.022, 0.9); note(t0 + k, fq * 2, "sine", 0.006, 0.5); });
+    }
     function init() {
       if (!AC) return false;
       ctx = new AC();
@@ -4251,7 +4811,7 @@ Reply with only this JSON:
     }
     function schedule() {
       const now = ctx.currentTime, ahead = now + 0.35;
-      while (nextChord < ahead) { pad(nextChord, CHORDS[chordIdx++ % CHORDS.length]); nextChord += CHORD_LEN; }
+      while (nextChord < ahead) { const ch = CHORDS[chordIdx++ % CHORDS.length]; pad(nextChord, ch); if (season) seasonLayer(nextChord, ch); nextChord += CHORD_LEN; }
       const heart = scene === "talk" || scene === "title";
       const bpm = scene === "talk" ? 54 + tension * 0.75 : 58;
       while (nextBeat < ahead) {
@@ -4289,6 +4849,7 @@ Reply with only this JSON:
       },
       setTension(t) { tension = t; },
       setScene(s) { scene = s; },
+      setSeason(id) { season = id; },
       // 1 right on a heartbeat, fading to 0 before the next
       pulse() {
         if (!ctx || !playing) return 0;
@@ -4329,12 +4890,14 @@ Reply with only this JSON:
   ];
   let tagTimer = null, tagIdx = 0, pulseRaf = 0;
   function startTitleFx() {
+    renderSeasonUI();
     clearInterval(tagTimer);
     const tl = $("tagline");
-    tl.textContent = TAGLINES[tagIdx % TAGLINES.length] + " Talk your way through it.";
+    const tags = () => (SEASON ? [...SEASON.taglines, ...TAGLINES] : TAGLINES);
+    tl.textContent = tags()[tagIdx % tags().length] + " Talk your way through it.";
     if (!reduceMotion) tagTimer = setInterval(() => {
       tl.style.opacity = "0";
-      setTimeout(() => { tagIdx++; tl.textContent = TAGLINES[tagIdx % TAGLINES.length] + " Talk your way through it."; tl.style.opacity = "1"; }, 420);
+      setTimeout(() => { tagIdx++; tl.textContent = tags()[tagIdx % tags().length] + " Talk your way through it."; tl.style.opacity = "1"; }, 420);
     }, 3800);
     const cv = $("pulse"), g = cv.getContext("2d");
     let cols = {};
@@ -4879,6 +5442,7 @@ Reply with only this JSON:
 
   // ---------- wiring ----------
   function boot(saved) {
+    applySeason(); // first, so a saved seasonal group is still valid
     const prefs = store.get("hyg.prefs", null);
     if (prefs) {
       if (prefs.group === "Random" || GROUPS[prefs.group]) S.group = prefs.group;
