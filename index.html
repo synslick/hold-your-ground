@@ -411,6 +411,39 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 .autosend { font-size: .85rem; color: var(--muted); }
 .inputcard textarea[readonly] { color: var(--muted); }
 
+/* Voice-only mode */
+.vo-pick { align-items: flex-start; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); }
+.vo-pick input { margin-top: 3px; }
+.vostage { display: flex; flex-direction: column; align-items: center; gap: 16px; padding-block: 28px 12px; text-align: center; }
+.vo-ring { --ring: var(--mood); position: relative; display: grid; place-items: center; width: 168px; height: 168px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--mood) 22%, transparent), transparent 70%); transition: background .8s var(--ease); }
+.vo-ring::before { content: ""; position: absolute; inset: 8px; border-radius: 50%; border: 3px solid var(--mood); opacity: .55; transition: border-color .8s var(--ease); }
+.vo-ring.them::before { animation: voPulse 1.1s ease-in-out infinite; opacity: .9; }
+.vo-ring.you::before { border-style: dashed; animation: voSpin 6s linear infinite; }
+@keyframes voPulse { 50% { transform: scale(1.08); opacity: .4; } }
+@keyframes voSpin { to { transform: rotate(360deg); } }
+.vo-av { width: 96px; height: 96px; font-size: 2rem; }
+.vo-status { font-family: var(--display); font-size: 1.3rem; font-weight: 700; }
+.vo-caption { max-width: 52ch; min-height: 3em; font-family: var(--script); font-size: 1.1rem; color: var(--muted); }
+.vo-caption .you { color: var(--ink); }
+.vo-talk { min-width: 200px; min-height: 52px; font-size: 1.05rem; border-radius: 999px; }
+body.vo #log, body.vo #composer { display: none; }
+
+/* Scenario panel */
+.scenpanel {
+  position: fixed; inset: 0; z-index: 45; display: grid; place-items: start center;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 16px max(16px, env(safe-area-inset-left, 0px));
+}
+.scen-backdrop { position: absolute; inset: 0; background: rgb(6 10 16 / .45); }
+.scen-card {
+  position: relative; width: min(560px, 100%); max-height: calc(100dvh - 48px); overflow-y: auto;
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+  padding: 20px; display: flex; flex-direction: column; gap: 12px; animation: rise .3s var(--ease) both;
+}
+.scen-body { display: flex; flex-direction: column; gap: 12px; }
+.scen-body .block { display: flex; flex-direction: column; gap: 3px; }
+#scenbtn[aria-expanded="true"] { background: var(--accent-soft); border-color: var(--accent); }
+
 /* Rewind and retry */
 .rewindnote { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size: .95rem; }
 .rewindnote q { font-family: var(--script); }
@@ -500,6 +533,19 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
       <button class="btn ghost sm" id="coach-skip" type="button">Skip tutorial</button>
       <button class="btn sm" id="coach-next" type="button">Next</button>
     </div>
+  </div>
+</div>
+<!-- the briefing, available any time during a conversation. It lives outside the screens: their
+     entrance animation transforms them, which would pin a fixed overlay to the screen instead of the window -->
+<div class="scenpanel" id="scenpanel" hidden>
+  <div class="scen-backdrop" id="scen-backdrop"></div>
+  <div class="scen-card" role="dialog" aria-modal="false" aria-labelledby="scen-title">
+    <div class="row" style="justify-content:space-between">
+      <span class="label" id="scen-meta"></span>
+      <button class="hintclose" id="scen-close" type="button" aria-label="Close the scenario">×</button>
+    </div>
+    <h2 id="scen-title"></h2>
+    <div class="scen-body" id="scen-body"></div>
   </div>
 </div>
 <div class="wrap">
@@ -657,6 +703,7 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
         <p id="b-person" class="muted"></p>
       </div>
     </div>
+    <label class="check vo-pick" for="vo-toggle" id="vo-wrap" hidden><input type="checkbox" id="vo-toggle"> <span><b>Voice-only mode.</b> Talk out loud like a phone call: no chat, they speak and you answer.</span></label>
     <div class="row">
       <button class="btn" id="start">Start the conversation</button>
       <button class="btn ghost" id="reroll">Different scenario</button>
@@ -674,6 +721,10 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
           <div class="stagename" id="t-who"></div>
         </div>
         <div class="stagectl">
+          <button class="toggle" id="scenbtn" type="button" aria-expanded="false" aria-controls="scenpanel" title="Look back at the scenario">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 12h7M9 16h7"/></svg>
+            <span class="lbl-text">Scenario</span>
+          </button>
           <button class="toggle" id="ttsbtn" type="button" aria-pressed="false" title="Read their replies aloud">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
             <span class="lbl-text">Read aloud</span><span class="sw" aria-hidden="true"></span>
@@ -688,6 +739,14 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
       </div>
     </div>
     <div class="log" id="log" aria-live="polite"></div>
+    <!-- voice-only mode: replaces the chat and the reply box -->
+    <div class="vostage" id="vostage" hidden>
+      <div class="vo-ring" id="vo-ring"><div class="avatar vo-av" id="vo-av" aria-hidden="true"></div></div>
+      <p class="vo-status" id="vo-status" role="status" aria-live="polite"></p>
+      <p class="vo-caption" id="vo-caption"></p>
+      <button class="btn vo-talk" id="vo-talk" type="button">Tap to talk</button>
+      <label class="check" for="vo-captions"><input type="checkbox" id="vo-captions" checked> Captions</label>
+    </div>
     <div id="endslot"></div>
     <div class="composer" id="composer">
       <p class="rewindnote" id="rewindnote" role="status" hidden></p>
@@ -1740,7 +1799,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup") renderHistory(); // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
-    if (screen !== "talk") { stopSpeaking(); hideHint(); micStop(); } // a hint or the mic belongs to the screen being left
+    if (screen !== "talk") { VO.end(); stopSpeaking(); hideHint(); micStop(); setScenarioOpen(false); } // a hint or the mic belongs to the screen being left
     if (screen === "title") setMood("var(--hot)", 0.12);
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
@@ -1920,7 +1979,8 @@ Reply with only this JSON:
     $("b-avatar").textContent = initials(c.name);
     $("b-name").textContent = `${c.name}${c.age ? ", " + c.age : ""}`;
     $("b-person").textContent = `${c.role}. ${c.personality} ${c.speechStyle || ""}`.trim();
-    $("reroll").hidden = !!sc.real; // a real rehearsal is rebuilt from its description, not rerolled
+    $("reroll").hidden = !!sc.real;
+    renderVoPick(); // a real rehearsal is rebuilt from its description, not rerolled
   }
 
   // ---------- conversation ----------
@@ -1948,7 +2008,9 @@ Reply with only this JSON:
     $("talk-err").textContent = "";
     $("say").value = "";
     renderTalk(); show("talk");
-    if (autoRead && !S.tutorial) speakLine(0);
+    S.voiceOnly = voPref && voAvailable();
+    if (S.voiceOnly) VO.begin(); // still inside the Start click, so the mic may open
+    else if (autoRead && !S.tutorial) speakLine(0);
     setTimeout(() => $("say").focus(), 60);
   }
 
@@ -2001,6 +2063,7 @@ Reply with only this JSON:
     $("endbtn").hidden = !!S.ended;
     renderHintBtn();
     renderMic();
+    if (VO.active) VO.render();
     renderTtsToggle();
     const last = log.lastElementChild;
     if (last) last.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
@@ -2013,7 +2076,7 @@ Reply with only this JSON:
 
   async function send() {
     // still listening: let the last words arrive, then send (the mic's end handler calls back here)
-    if (VoiceIn.listening) { micAutoSend = true; micStop(); return; }
+    if (VoiceIn.listening && !VO.active) { micAutoSend = true; micStop(); return; }
     const text = $("say").value.trim();
     if (!text || busy || S.ended) return;
     busy = true;
@@ -2093,7 +2156,8 @@ Reply with only this JSON:
     } finally {
       busy = false;
       renderTalk();
-      if (spoke && autoRead && !S.tutorial) speakLine(S.turns.length - 1);
+      if (VO.active) VO.replied(spoke);
+      else if (spoke && autoRead && !S.tutorial) speakLine(S.turns.length - 1);
       if (S.ended) finish();
       else $("say").focus();
     }
@@ -2300,17 +2364,20 @@ Reply with only this JSON: {"hint":"..."}`;
     micSilence = setTimeout(() => { if (VoiceIn.listening) { micAutoSend = true; micStop(); } }, 1600);
   }
   VoiceIn.on("partial", (t) => {
+    if (VO.active) { VO.heard(t || "", false); return; }
     if (!VoiceIn.listening) return;
     $("say").value = joinText(joinText(micBase, micFinal), t || "");
     armSilence();
   });
   VoiceIn.on("final", (t) => {
+    if (VO.active) { VO.heard(t || "", true); return; }
     micFinal = joinText(micFinal, t || "");
     $("say").value = joinText(micBase, micFinal);
     armSilence();
   });
   VoiceIn.on("state", ({ on, reason }) => {
     Music.duck(on);
+    if (VO.active) { VO.micState(on, reason); return; }
     renderMic();
     if (on) return;
     clearTimeout(micSilence);
@@ -2321,8 +2388,172 @@ Reply with only this JSON: {"hint":"..."}`;
     if (sendNow && $("say").value.trim() && S.screen === "talk") send();
     else if (S.screen === "talk") $("say").focus();
   });
-  VoiceIn.on("error", (code) => { if (code === "unavailable") VoiceIn.disable(); if (MIC_MSG[code]) $("talk-err").textContent = MIC_MSG[code]; renderMic(); });
-  VoiceIn.on("ready", () => renderMic());
+  VoiceIn.on("error", (code) => {
+    if (code === "unavailable") VoiceIn.disable();
+    if (VO.active) { VO.micState(false, code); return; }
+    if (MIC_MSG[code]) $("talk-err").textContent = MIC_MSG[code];
+    renderMic();
+  });
+  VoiceIn.on("ready", () => { renderMic(); renderVoPick(); });
+
+  // ---------- voice-only mode: a spoken back-and-forth, like a phone call ----------
+  // The mic opens once, from the Start click (claude.ai dictation only starts from a click), and stays on.
+  // While the other person speaks or Claude thinks, whatever it hears is ignored; then it's your turn,
+  // and a pause after your words (or Done talking) sends them.
+  let voPref = store.get("hyg.voiceonly", false);
+  const voAvailable = () => !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless;
+  function renderVoPick() {
+    const ok = !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless;
+    $("vo-wrap").hidden = !ok;
+    $("vo-toggle").checked = voPref;
+  }
+  const VO = (() => {
+    let active = false, phase = "off", heardText = "", guess = "", silence = null, token = 0;
+    let sawPartial = false, errMsg = "", closing = null;
+    const firstName = () => S.scenario.character.name.split(" ")[0];
+    function render() {
+      const ring = $("vo-ring");
+      ring.classList.toggle("them", phase === "them");
+      ring.classList.toggle("you", phase === "you");
+      const listening = VoiceIn.listening;
+      $("vo-status").textContent = errMsg ? errMsg
+        : phase === "them" ? `${firstName()} is speaking…`
+        : phase === "thinking" ? `${firstName()} is thinking…`
+        : !listening ? "The mic is off"
+        : heardText || guess ? "Listening… pause when you're done"
+        : "Your turn. Speak now.";
+      const b = $("vo-talk");
+      const said = phase === "you" && !!joinText(heardText, guess).trim(); // settled or still settling
+      b.textContent = !listening ? "Tap to talk" : said ? "Done talking" : "Listening…";
+      b.disabled = listening && !said;
+      const cap = $("vo-caption");
+      cap.hidden = !$("vo-captions").checked;
+      if (phase === "you") { cap.replaceChildren(el("span", "you", joinText(heardText, guess) || " ")); }
+      else {
+        const last = [...S.turns].reverse().find((t) => t.who === "them");
+        cap.textContent = last ? String(last.text).replace(/\*[^*]+\*/g, "").trim() : "";
+      }
+    }
+    function setPhase(p) {
+      phase = p; clearTimeout(silence); errMsg = "";
+      if (p === "you") { heardText = ""; guess = ""; sawPartial = false; }
+      render();
+    }
+    // the other person's latest line, spoken; then it's the user's turn
+    async function speakTheirs() {
+      const my = ++token;
+      setPhase("them");
+      const idx = S.turns.length - 1;
+      if (S.turns[idx] && S.turns[idx].who === "them") await speakLineAndWait(idx);
+      if (my !== token || !active || S.ended) return;
+      setPhase("you");
+    }
+    function sendNow() {
+      const text = joinText(heardText, guess).trim(); // include words still settling
+      if (!text || phase !== "you" || busy) return;
+      setPhase("thinking");
+      $("say").value = text;
+      send();
+    }
+    return {
+      get active() { return active; },
+      takeClosing() { const c = closing; closing = null; return c; },
+      // called from the Start click, so the mic may open right away
+      begin() {
+        active = true; document.body.classList.add("vo");
+        $("vostage").hidden = false;
+        $("vo-av").textContent = initials(S.scenario.character.name);
+        stopSpeaking();
+        if (!VoiceIn.listening) VoiceIn.start();
+        speakTheirs();
+      },
+      end() {
+        if (!active) return;
+        active = false; token++; clearTimeout(silence); phase = "off";
+        document.body.classList.remove("vo");
+        $("vostage").hidden = true;
+        micStop();
+      },
+      heard(text, settled) {
+        if (phase !== "you") return; // their voice from the speakers, or words while Claude thinks
+        // recognizers settle a phrase after the speaker stops, so the end of their spoken line can
+        // arrive just after the turn passes to you; only phrases you were heard starting count
+        if (settled) { if (!sawPartial) return; heardText = joinText(heardText, text); guess = ""; }
+        else { if (text) sawPartial = true; guess = text; }
+        errMsg = "";
+        render();
+        clearTimeout(silence);
+        if (heardText.trim()) silence = setTimeout(sendNow, 1600);
+      },
+      micState(on, reason) {
+        render();
+        if (on || !active || S.ended) return;
+        // the browser recognizer ends itself after a quiet spell: reopen it quietly
+        if (VoiceIn.kind === "browser" && (reason === "stopped" || !reason)) { try { VoiceIn.start(); } catch {} render(); return; }
+        if (reason === "unavailable" || reason === "not_granted" || reason === "no_mic") {
+          this.end(); S.voiceOnly = false; renderTalk();
+          $("talk-err").textContent = MIC_MSG[reason] + " Voice-only mode is off for this round.";
+        }
+      },
+      // a reply came back (or failed)
+      replied(ok) {
+        if (!active) return;
+        if (S.ended) {
+          setPhase("off");
+          // their closing line still gets spoken; finish() waits for it before grading
+          if (ok) closing = speakLineAndWait(S.turns.length - 1);
+          return;
+        }
+        if (ok) { speakTheirs(); return; }
+        phase = "you"; heardText = $("say").value.trim(); guess = ""; sawPartial = true; // keep what you said
+        errMsg = ($("talk-err").textContent || "That didn't go through.").replace(/\s*Try again\.?$/, "") + " Tap Done talking to send it again.";
+        $("say").value = "";
+        render();
+      },
+      tap() {
+        if (!VoiceIn.listening) { VoiceIn.start(); render(); return; } // a click: allowed to open the mic
+        sendNow();
+      },
+      render,
+    };
+  })();
+
+  // ---------- the scenario panel: the briefing, any time during the conversation ----------
+  function renderScenarioPanel() {
+    const sc = S.scenario, c = sc.character, box = $("scen-body");
+    box.replaceChildren();
+    const row = (label, text) => {
+      if (!text) return;
+      const d = el("div", "block"); d.append(el("span", "label", label), el("p", null, String(text))); box.append(d);
+    };
+    $("scen-title").textContent = sc.title;
+    $("scen-meta").textContent = [sc.category, sc.intensity, sc.offline ? "Offline mode" : "Claude AI"].filter(Boolean).join(" · ");
+    row("Setting", sc.setting);
+    row("You are", sc.yourRole);
+    row("What happened", sc.situation);
+    row("Your goal", sc.goal);
+    row("Who you're facing", `${c.name}${c.age ? ", " + c.age : ""}. ${c.role}. ${c.personality || ""} ${c.speechStyle || ""}`.replace(/\s+/g, " ").trim());
+    if (sc.drill) { const f = FACTORS.find((x) => x.name === sc.drill); row("Drill focus", `${sc.drill}${f ? ": " + f.desc.toLowerCase() : ""}`); }
+    if (sc.real) {
+      const r = store.get("hyg.real", []).find((x) => x.id === sc.realId);
+      if (r) { row("Your description of the real situation", r.situation); row("How you expected them to react", r.expect); }
+    }
+    if (S.rewound) row("Second take", `You rewound to your reply ${S.rewound.reply}.`);
+  }
+  function setScenarioOpen(open, returnFocus) {
+    const p = $("scenpanel");
+    if (open) {
+      renderScenarioPanel();
+      p.hidden = false;
+      $("scenbtn").setAttribute("aria-expanded", "true");
+      $("scen-close").focus();
+    } else {
+      if (p.hidden) return;
+      p.hidden = true;
+      $("scenbtn").setAttribute("aria-expanded", "false");
+      if (returnFocus) $("scenbtn").focus();
+    }
+  }
 
   // ---------- rewind and retry: jump back to one of your lines and say something different ----------
   function hideRewindNote() { $("rewindnote").hidden = true; }
@@ -2360,6 +2591,7 @@ Reply with only this JSON: {"hint":"..."}`;
     hideHint();
     renderTalk(); show("talk");
     showRewindNote();
+    if (S.voiceOnly && voAvailable()) VO.begin();
     setTimeout(() => $("say").focus(), 60);
   }
 
@@ -2381,12 +2613,15 @@ Reply with only this JSON: {"hint":"..."}`;
 
   // ---------- grading ----------
   async function finish() {
+    const closing = VO.takeClosing();
+    VO.end();
     const slot = $("endslot"); slot.replaceChildren();
     const card = el("div", "endcard enter");
     const dots = el("span", "typing"); dots.append(el("i"), el("i"), el("i"));
     card.append(el("span", "label", "Conversation over"), el("strong", null, S.ended.reason), el("span", "muted", "Grading your performance"), dots);
     slot.append(card);
     card.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    if (closing) await closing; // let their last spoken line finish before the report card replaces the screen
     await grade(card);
   }
 
@@ -3298,7 +3533,7 @@ Reply with only this JSON:
       const minRead = Math.max(2500, words * 300);
       const t0 = Date.now();
       const settle = () => setTimeout(res, Math.max(600, minRead - (Date.now() - t0)));
-      if (!(canSpeak() && autoRead)) { settle(); return; }
+      if (!(canSpeak() && (autoRead || VO.active))) { settle(); return; }
       let done = false;
       // some voices never report that they finished, so don't wait forever
       const safety = setTimeout(() => { if (!done) { done = true; if (onState) onState(false); res(); } }, words * 750 + (EL.on && elUse ? 12000 : 5000));
@@ -3312,7 +3547,7 @@ Reply with only this JSON:
   function speakLineAndWait(idx) {
     const t = S.turns[idx];
     if (!t) return Promise.resolve();
-    return speakAndWait(t.text, S.scenario.character.name, S.tension, (on) => { speakingIdx = on ? idx : -1; markSpeaking(); Music.duck(on); }, charVoice());
+    return speakAndWait(t.text, S.scenario.character.name, S.tension, (on) => { speakingIdx = on ? idx : -1; markSpeaking(); Music.duck(on || VO.active); }, charVoice());
   }
   // scroll an element into the middle of the screen and give the scroll time to finish
   async function bringIntoView(node) {
@@ -3844,7 +4079,14 @@ Reply with only this JSON:
     $("start").onclick = startTalk;
     $("send").onclick = send;
     $("hintbtn").onclick = getHint;
-    $("micbtn").onclick = micToggle; // starts synchronously inside the click, as both speech services require
+    $("micbtn").onclick = micToggle;
+    $("vo-toggle").onchange = () => { voPref = $("vo-toggle").checked; store.set("hyg.voiceonly", voPref); };
+    $("vo-captions").onchange = () => VO.render();
+    $("vo-talk").onclick = () => VO.tap();
+    $("scenbtn").onclick = () => setScenarioOpen($("scenpanel").hidden, true);
+    $("scen-close").onclick = () => setScenarioOpen(false, true);
+    $("scen-backdrop").onclick = () => setScenarioOpen(false, true);
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("scenpanel").hidden) { e.preventDefault(); setScenarioOpen(false, true); } }); // starts synchronously inside the click, as both speech services require
     $("autosend").onchange = () => { autoSend = $("autosend").checked; store.set("hyg.autosend", autoSend); if (autoSend) armSilence(); else clearTimeout(micSilence); };
     $("hint-close").onclick = () => { hideHint(); renderHintBtn(); $("say").focus(); }; // also cancels one still on its way
     $("endbtn").onclick = endClicked;
