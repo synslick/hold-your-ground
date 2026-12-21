@@ -309,9 +309,9 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 #pulse { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; }
 .title-inner { position: relative; display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 660px; }
 .mega { font-size: clamp(3.1rem, 14vw, 7.4rem); font-weight: 800; letter-spacing: -0.055em; line-height: .88; }
-.mega span { display: inline-block; animation: rise .9s var(--ease) both; }
-.mega span:nth-child(2) { animation-delay: .1s; }
-.mega span:nth-child(3) { animation-delay: .2s; color: var(--accent); }
+.mega > span { display: inline-block; animation: rise .9s var(--ease) both; }
+.mega > span:nth-child(2) { animation-delay: .1s; }
+.mega > span:nth-child(3) { animation-delay: .2s; color: var(--accent); }
 .tagline { font-family: var(--script); font-style: italic; font-size: clamp(1.1rem, 3vw, 1.4rem); color: var(--muted); min-height: 3em; max-width: 34ch; transition: opacity .4s var(--ease); }
 .titlebtns { justify-content: center; }
 .btn.xl { padding: 14px 22px; font-size: 1.02rem; border-radius: 14px; }
@@ -512,13 +512,38 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 @keyframes iris { from { clip-path: circle(0% at 50% 14%); opacity: .4; } to { clip-path: circle(160% at 50% 14%); opacity: 1; } }
 #scr-brief.enter #b-title { animation: trackIn 1.1s var(--ease) both; }
 @keyframes trackIn { from { letter-spacing: .28em; opacity: 0; filter: blur(8px); } to { letter-spacing: -0.02em; opacity: 1; filter: none; } }
-.deal > * { animation: dealIn .6s var(--ease) both; animation-delay: calc(var(--i, 0) * 70ms); }
+.deal > * { animation: dealIn .6s var(--ease) backwards; animation-delay: calc(var(--i, 0) * 70ms); }
 @keyframes dealIn { from { opacity: 0; transform: translateY(20px) scale(.97); } to { opacity: 1; transform: none; } }
-#scr-setup.enter > .panel { animation: dealIn .55s var(--ease) both; }
+#scr-setup.enter > .panel { animation: dealIn .55s var(--ease) backwards; }
 #scr-setup.enter > .panel:nth-child(2) { animation-delay: 90ms; }
 #scr-setup.enter > .panel:nth-child(3) { animation-delay: 180ms; }
 .line.them.enter .bubble { animation: glowIn 1.2s var(--ease); }
 @keyframes glowIn { from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--mood) 45%, transparent), 0 0 34px -4px var(--mood); } }
+
+/* Interactive world: tilt, spotlight, magnets, pokes, title letters, secrets */
+.pres { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:is(.panel, .focuscard, .moment, .tile, .scen-card).tilting {
+  transform: perspective(1100px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+  transition: transform .45s var(--ease), box-shadow .25s var(--ease), border-color .2s;
+  background-image: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--accent) 11%, transparent), transparent 62%);
+}
+.btn.magnet { transition: translate .25s var(--ease), transform .18s var(--ease), box-shadow .25s var(--ease), background-color .2s, border-color .2s, opacity .2s; }
+.btn.boing { animation: boing .38s var(--ease); }
+@keyframes boing { 0% { scale: .97; } 55% { scale: 1.035; } 100% { scale: 1; } }
+.chip:active:not(:disabled), .toggle:active { scale: .96; }
+.mega .ltr { display: inline-block; transition: translate .35s var(--ease), scale .35s var(--ease); }
+.mega.scatter .ltr { animation: scatter 1.5s var(--ease) both; animation-delay: calc(var(--k) * 18ms); }
+@keyframes scatter { 0% { transform: none; } 38% { transform: translate(var(--sx), var(--sy)) rotate(var(--sr)); } 100% { transform: none; } }
+.bar { position: relative; border-radius: 8px; }
+.bar:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.bar .bd { position: absolute; right: 0; top: -1.3em; font-family: var(--mono); font-size: .75rem; font-variant-numeric: tabular-nums; color: var(--muted); opacity: 0; translate: 0 4px; transition: opacity .2s, translate .2s; pointer-events: none; }
+.bar .bd.up { color: var(--calm); }
+.bar .bd.down { color: var(--hot); }
+.bar:hover .bd, .bar:focus .bd { opacity: 1; translate: 0 0; }
+.floater.say { font-size: 1rem; font-weight: 700; color: var(--ink); white-space: nowrap; text-shadow: 0 2px 12px color-mix(in srgb, var(--bg) 80%, transparent); }
+.eggtoast { position: fixed; left: 50%; bottom: 84px; translate: -50% 0; z-index: 50; padding: 10px 16px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 90%, transparent); border: 1px solid var(--accent); box-shadow: var(--shadow-md); font-weight: 600; pointer-events: none; animation: eggIn 3.2s var(--ease) both; max-width: calc(100vw - 32px); text-align: center; }
+@keyframes eggIn { 0% { opacity: 0; translate: -50% 12px; } 10%, 85% { opacity: 1; translate: -50% 0; } 100% { opacity: 0; translate: -50% -6px; } }
+.breath { position: fixed; inset: 0; display: grid; place-items: center; z-index: 34; pointer-events: none; font-family: var(--display); font-size: clamp(1.6rem, 5vw, 2.6rem); font-weight: 800; letter-spacing: -0.02em; color: var(--ink); text-shadow: 0 2px 24px color-mix(in srgb, var(--bg) 85%, transparent); transition: opacity .8s; }
 
 /* Rewind and retry */
 .rewindnote { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); font-size: .95rem; }
@@ -1758,6 +1783,35 @@ window.HYG_OFFLINE = (() => {
       count: () => voices.length,
     };
   })();
+  // ---------- Claude voices (claude.ai only): natural read aloud with no key ----------
+  const CV = (() => {
+    let t = null, token = 0;
+    const VOICES = ["buttery", "airy", "glassy", "rounded"];
+    if (!STANDALONE) {
+      window.claude.use("tts").then((x) => { t = x || null; try { renderTtsToggle(); if (t) $("voicetip").hidden = true; } catch {} }).catch(() => { t = null; });
+    }
+    const voiceFor = (person) => { let n = 0; for (const ch of String(person || "")) n = (n * 31 + ch.charCodeAt(0)) >>> 0; return VOICES[n % VOICES.length]; };
+    function speak(text, person, tension, cb, hint, onFail) {
+      stop();
+      const my = token;
+      const clean = String(text).replace(/\*[^*]+\*/g, " ").replace(/\s+/g, " ").trim().slice(0, 2000);
+      if (!clean || !t) { cb(false); return; }
+      const heat = Math.max(0, Math.min(100, tension || 0)) / 100;
+      const pace = hint && hint.pace;
+      const rate = Math.max(0.8, Math.min(1.3, 0.95 + heat * 0.2 + (pace === "fast" ? 0.07 : pace === "slow" ? -0.08 : 0)));
+      cb(true);
+      t.speak(clean, { voice: voiceFor(person), rate, language: "en" }).then(
+        () => { if (my === token) cb(false); },
+        (e) => {
+          if (my !== token) return;
+          if (e && e.code === "not_granted") t = null; // they turned it off: browser voices from now on
+          if (e && e.code === "viewer_stopped") { cb(false); return; }
+          if (onFail) onFail(e); else cb(false);
+        });
+    }
+    function stop() { token++; if (t) { try { t.stop(); } catch {} } }
+    return { speak, stop, get on() { return !!t; } };
+  })();
   let elUse = true;
   const EL_MSG = {
     bad_key: "That key didn't work. Check that you copied all of it, then try again.",
@@ -1798,14 +1852,17 @@ window.HYG_OFFLINE = (() => {
     } finally { $("el-connect").disabled = false; }
   }
   // one entry point for read aloud: ElevenLabs when connected, browser voices otherwise
-  const canSpeak = () => !!TTS || (EL.on && elUse);
+  const canSpeak = () => CV.on || !!TTS || (EL.on && elUse);
   function speakVoice(text, person, tension, cb, hint) {
-    if (EL.on && elUse) {
+    stopVoice(); // a fallback line in another engine must never keep talking under the next one
+    if (CV.on) {
+      CV.speak(text, person, tension, cb, hint, () => { if (TTS) TTS.speak(text, person, tension, cb, hint); else cb(false); });
+    } else if (EL.on && elUse) {
       EL.speak(text, person, tension, cb, hint, (e) => { elFailed(e); if (TTS) TTS.speak(text, person, tension, cb, hint); else cb(false); });
     } else if (TTS) TTS.speak(text, person, tension, cb, hint);
     else cb(false);
   }
-  function stopVoice() { EL.stop(); if (TTS) TTS.stop(); }
+  function stopVoice() { CV.stop(); EL.stop(); if (TTS) TTS.stop(); }
 
   function markSpeaking() {
     document.querySelectorAll("#log .line").forEach((n) => {
@@ -1872,6 +1929,38 @@ window.HYG_OFFLINE = (() => {
     r.setProperty("--glow", String(glow));
   }
 
+  // ---------- small interface sounds (only while the music switch is on) ----------
+  const typingNow = () => { const a = document.activeElement; return !!a && (a.tagName === "TEXTAREA" || a.isContentEditable || (a.tagName === "INPUT" && /^(text|search|email|url|password|number)$/i.test(a.type))); };
+  const Sfx = (() => {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null, out = null;
+    const on = () => { try { return Music.on; } catch { return false; } };
+    function ready() {
+      if (!AC || !on()) return null;
+      if (!ctx) { ctx = new AC(); out = ctx.createGain(); out.gain.value = 0.5; out.connect(ctx.destination); }
+      if (ctx.state === "suspended") ctx.resume().catch(() => {});
+      return ctx;
+    }
+    function tone(freq, dur, type, vol, slideTo, delay = 0) {
+      const c = ready(); if (!c) return;
+      const t0 = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t0);
+      if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t0 + dur);
+      g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + dur + 0.03);
+    }
+    const PENT = [523.25, 587.33, 659.25, 783.99, 880, 1046.5];
+    const idx = (hue) => Math.floor((((hue % 360) + 360) % 360) / 60) % PENT.length;
+    return {
+      tap(k = 1) { tone(1500, 0.05, "triangle", 0.03 * k, 950); },
+      chime(hue) { const i = idx(hue); tone(PENT[i], 0.9, "sine", 0.06); tone(PENT[(i + 2) % PENT.length] * 2, 0.6, "sine", 0.022, 0, 0.06); },
+      swell(k) { tone(95, 0.7, "sine", 0.05 + 0.1 * k, 45); [0, 2, 4].forEach((n, j) => tone(PENT[n], 1.1, "sine", 0.045 - j * 0.008, 0, 0.05 + j * 0.07)); },
+      boop(tension) { const fq = 340 - tension * 1.3; tone(fq, 0.18, "sine", 0.07, fq * (tension >= 55 ? 0.7 : 1.5)); },
+    };
+  })();
+  // where the pointer is over the title, and clicks that send a spike down its heartbeat line
+  const tptr = { x: -1, y: -1, on: false, kicks: [] };
+
   // ---------- FX: the living world behind every screen ----------
   // One canvas fills the window: a painted nebula tinted by the scene (and, in a conversation, by
   // their tension), drifting glowing motes, "voice ribbons" that swell when someone speaks, and
@@ -1886,10 +1975,17 @@ window.HYG_OFFLINE = (() => {
       scene: "title", tension: 40, grade: null, voice: 0, voiceOn: false, ema: 1 / 60, slowFor: 0,
     };
     let W = 0, H = 0, dpr = 1, dark = false, raf = 0, last = 0, clock = 0;
-    let hueTarget = 345, hueNow = 345, energyTarget = 0.55, energy = 0.55;
+    let hueShown = 345, hueTarget = 345, hueNow = 345, energyTarget = 0.55, energy = 0.55;
     let nebA = null, nebB = null, nebHue = null, mix = 1, zoom = 1, flash = 0, flashHue = 0, ribbonKick = 0;
     const motes = [], ripples = [], sparks = [];
     const sprites = new Map();
+    // the pointer (smoothed), parallax, stirring, the idle show, the music's pulse, secrets
+    const ptr = { x: -1e4, y: -1e4, sx: -1e4, sy: -1e4, vx: 0, vy: 0, t: 0, on: false, down: 0, downX: 0, downY: 0, charging: false, dragging: false, empty: false };
+    const par = { x: 0, y: 0 }, tilt = { x: 0, y: 0 };
+    let reach = 0, stirX = 0, stirY = 0, show = 0, pulse = 0, breath = 0, breathTarget = 0, lastInput = performance.now(), lastAuto = 0;
+    let aurora = !!store.get("hyg.aurora", false);
+    const convoScene = () => st.scene === "talk" || st.scene === "brief" || st.scene === "results";
+    const musicPulse = () => { try { return Music.pulse(); } catch { return 0; } };
 
     // tension 0-100 → hue: teal (calm) → green → amber → orange → crimson (furious)
     function tensionHue(t) {
@@ -1908,6 +2004,7 @@ window.HYG_OFFLINE = (() => {
       else if (s === "title") { hueTarget = 345; energyTarget = 0.55; }
       else if (s === "progress") { hueTarget = 165; energyTarget = 0.25; }
       else { hueTarget = 228; energyTarget = 0.28; }
+      if (aurora && !convoScene()) { hueTarget = 160; energyTarget = Math.max(energyTarget, 0.4); } // a secret world
     }
     function isDark() {
       const m = getComputedStyle(document.body).backgroundColor.match(/\d+(\.\d+)?/g);
@@ -1986,13 +2083,31 @@ window.HYG_OFFLINE = (() => {
       const dt = Math.min(0.1, Math.max(0, (now - (last || now)) / 1000)); last = now; clock += dt;
       if (!reduceMotion) watch(dt);
       // ease toward the scene's color and energy
+      const wobble = reduceMotion ? 0 : (aurora && !convoScene() ? Math.sin(clock * 0.12) * 50 : 0) + show * Math.sin(clock * 0.09) * 60;
       let dh = hueTarget - hueNow; if (dh > 180) dh -= 360; if (dh < -180) dh += 360;
       hueNow += dh * Math.min(1, dt * 1.6);
+      hueShown = hueNow + wobble; // ribbons, motes and lights drift; the painted nebula stays put
       energy += (energyTarget - energy) * Math.min(1, dt * 1.4);
       st.voice += ((st.voiceOn ? 1 : 0) - st.voice) * Math.min(1, dt * 5);
       zoom += (1 - zoom) * Math.min(1, dt * 2.2);
       flash = Math.max(0, flash - dt * 1.8);
       ribbonKick = Math.max(0, ribbonKick - dt * 0.9);
+      // the pointer, parallax and the rest of the interactive layer
+      const nowMs = performance.now(), live = !reduceMotion && !typingNow();
+      reach += ((ptr.on && live ? 1 : 0) - reach) * Math.min(1, dt * 4);
+      if (ptr.sx < -5000) { ptr.sx = ptr.x; ptr.sy = ptr.y; }
+      ptr.sx += (ptr.x - ptr.sx) * Math.min(1, dt * 9); ptr.sy += (ptr.y - ptr.sy) * Math.min(1, dt * 9);
+      const vdecay = Math.pow(0.02, dt); ptr.vx *= vdecay; ptr.vy *= vdecay;
+      const gx = live && ptr.on ? ptr.x / W * 2 - 1 : live ? tilt.x : 0, gy = live && ptr.on ? ptr.y / H * 2 - 1 : live ? tilt.y : 0;
+      par.x += (clamp(gx, -1, 1) - par.x) * Math.min(1, dt * 2.5); par.y += (clamp(gy, -1, 1) - par.y) * Math.min(1, dt * 2.5);
+      const sdecay = Math.pow(0.25, dt); stirX *= sdecay; stirY *= sdecay;
+      show += ((st.scene === "title" && live && nowMs - lastInput > 20000 ? 1 : 0) - show) * Math.min(1, dt * 0.6);
+      pulse = live ? musicPulse() : 0;
+      breath += (breathTarget - breath) * Math.min(1, dt * 0.55);
+      if (show > 0.3 && nowMs - lastAuto > 2600) { // the idle show sends slow ripples of its own
+        lastAuto = nowMs;
+        ripples.push({ x: W * (0.15 + Math.random() * 0.7), y: H * (0.2 + Math.random() * 0.6), max: 160 + Math.random() * 220, life: 2.4, t: 0, h: hueNow + 30 });
+      }
       // repaint the nebula when the hue has moved, and cross-fade to it
       if (nebHue == null || Math.abs(norm(hueNow) - norm(nebHue)) > 9 && Math.abs(norm(hueNow) - norm(nebHue)) < 351) {
         if (mix >= 1 || !nebB) { nebA = nebB; nebB = paint(hueNow); nebHue = hueNow; mix = nebA ? 0 : 1; }
@@ -2000,7 +2115,7 @@ window.HYG_OFFLINE = (() => {
       mix = Math.min(1, mix + dt * 0.9);
       if (reduceMotion) { mix = 1; nebA = null; } // no animation: show the new colors at once
       draw(dt);
-      drawPresences();
+      drawPresences(dt);
       schedule();
     }
     function draw(dt) {
@@ -2008,37 +2123,52 @@ window.HYG_OFFLINE = (() => {
       g.fillStyle = dark ? "#05070b" : "#eef1f6"; g.fillRect(0, 0, W, H);
       const drift = reduceMotion ? 0 : clock;
       const ox = Math.sin(drift * 0.03) * W * 0.04, oy = Math.cos(drift * 0.023) * H * 0.04;
-      const nw = W * 1.2 * zoom, nh = H * 1.2 * zoom, nx = (W - nw) / 2 + ox, ny = (H - nh) / 2 + oy;
+      const zz = zoom * (1 + pulse * 0.008 + breath * 0.05);
+      const nw = W * 1.2 * zz, nh = H * 1.2 * zz, nx = (W - nw) / 2 + ox - par.x * W * 0.025 + stirX, ny = (H - nh) / 2 + oy - par.y * H * 0.025 + stirY;
       if (nebA && mix < 1) { g.globalAlpha = 1 - mix; g.drawImage(nebA, nx, ny, nw, nh); }
       if (nebB) { g.globalAlpha = nebA ? mix : 1; g.drawImage(nebB, nx, ny, nw, nh); }
       g.globalAlpha = 1;
       // voice ribbons along the lower part of the window
-      const lines = st.quality === "high" ? 3 : 2;
+      const lines = st.quality === "high" ? (aurora && !convoScene() ? 5 : 3) : 2;
+      // ribbons lean toward the pointer when it's near them
+      const bendAt = (x, base) => {
+        if (reach < 0.01) return 0;
+        const near = Math.exp(-Math.pow((ptr.sy - base) / 240, 2));
+        return (ptr.sy - base) * 0.32 * near * reach * Math.exp(-Math.pow((x - ptr.sx) / 150, 2));
+      };
       g.globalCompositeOperation = dark ? "lighter" : "source-over";
       for (let i = 0; i < lines; i++) {
-        const base = H * (0.74 + i * 0.045), amp = 5 + energy * 16 + st.voice * 26 + ribbonKick * 30;
+        const base = H * (0.74 + i * 0.045) - par.y * (6 + i * 4), amp = 5 + energy * 16 + st.voice * 26 + ribbonKick * 30 + pulse * 7 + show * 14;
         const k = 0.006 + energy * 0.006 + i * 0.002, sp = 0.5 + energy * 1.6 + st.voice * 2;
         g.beginPath();
         for (let x = 0; x <= W + 8; x += 8) {
           const env = Math.sin((x / W) * Math.PI);
-          const y = base + env * amp * (Math.sin(x * k + drift * sp + i * 1.7) + 0.45 * Math.sin(x * k * 2.3 - drift * sp * 1.3));
+          const y = base + env * amp * (Math.sin(x * k + drift * sp + i * 1.7) + 0.45 * Math.sin(x * k * 2.3 - drift * sp * 1.3)) + bendAt(x, base);
           x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
         }
-        g.strokeStyle = `hsla(${norm(hueNow + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2})`;
+        g.strokeStyle = `hsla(${norm(hueShown + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2 + (aurora && !convoScene() ? 0.12 : 0)})`;
         g.lineWidth = 1.6 + st.voice * 1.2;
         g.stroke();
       }
       // motes drift upward, faster when they're angrier
       for (const m of motes) {
         if (!reduceMotion) {
-          m.y -= (8 + energy * 34) * m.sp * dt;
+          m.y -= (8 + energy * 34 + show * 10) * m.sp * dt;
           m.x += Math.sin(drift * 0.6 + m.ph) * 9 * dt;
-          if (m.y < -12) Object.assign(m, newMote(false));
+          if (reach > 0.01) { // motes scatter from the pointer and swirl around it; a drag carries them along
+            const dx = m.x - ptr.sx, dy = m.y - ptr.sy, d = Math.hypot(dx, dy) || 1, RR = 130;
+            if (d < RR) {
+              const k = (1 - d / RR) * reach;
+              m.x += ((dx / d) * 150 - (dy / d) * 70) * k * dt + ptr.vx * k * 0.35 * dt;
+              m.y += ((dy / d) * 150 + (dx / d) * 70) * k * dt + ptr.vy * k * 0.35 * dt;
+            }
+          }
+          if (m.y < -12 || m.x < -40 || m.x > W + 40) Object.assign(m, newMote(false));
         }
         const tw = 0.55 + 0.45 * Math.sin(drift * 1.5 + m.ph);
-        g.globalAlpha = (dark ? 0.55 : 0.45) * tw;
-        const sz = m.s * 7;
-        g.drawImage(sprite(hueNow + m.dh), m.x - sz / 2, m.y - sz / 2, sz, sz);
+        g.globalAlpha = Math.min(1, (dark ? 0.55 : 0.45) * tw * (1 + pulse * 0.5));
+        const sz = m.s * 7, mx = m.x - par.x * m.s * 10, my = m.y - par.y * m.s * 10; // bigger motes are nearer, so they shift more
+        g.drawImage(sprite(hueShown + m.dh), mx - sz / 2, my - sz / 2, sz, sz);
       }
       g.globalAlpha = 1;
       // ripples and sparks
@@ -2058,6 +2188,23 @@ window.HYG_OFFLINE = (() => {
         g.drawImage(sprite(s.h), s.x - sz / 2, s.y - sz / 2, sz, sz);
       }
       g.globalAlpha = 1; g.globalCompositeOperation = "source-over";
+      // a soft light that follows the pointer, and the ring of a press being held
+      if (reach > 0.01 && st.quality === "high") {
+        const lg = g.createRadialGradient(ptr.sx, ptr.sy, 0, ptr.sx, ptr.sy, 200);
+        lg.addColorStop(0, `hsla(${norm(hueShown + 20)},90%,${dark ? 70 : 60}%,${(dark ? 0.13 : 0.1) * reach})`);
+        lg.addColorStop(1, `hsla(${norm(hueShown + 20)},90%,60%,0)`);
+        g.globalCompositeOperation = dark ? "lighter" : "source-over";
+        g.fillStyle = lg; g.fillRect(ptr.sx - 200, ptr.sy - 200, 400, 400);
+        g.globalCompositeOperation = "source-over";
+      }
+      if (ptr.charging && !ptr.dragging) {
+        const held = Math.min(1.5, (performance.now() - ptr.down) / 1000);
+        if (held > 0.2) {
+          const k = (held - 0.2) / 1.3;
+          g.beginPath(); g.arc(ptr.downX, ptr.downY, 14 + k * 70 + Math.sin(clock * 18) * 2, 0, Math.PI * 2);
+          g.strokeStyle = `hsla(${norm(hueShown + 25)},90%,${dark ? 66 : 50}%,${0.25 + k * 0.5})`; g.lineWidth = 1.5 + k * 3; g.stroke();
+        }
+      }
       // vignette, and the momentary flash
       const vg = g.createRadialGradient(W / 2, H * 0.45, Math.min(W, H) * 0.3, W / 2, H * 0.45, Math.max(W, H) * 0.8);
       vg.addColorStop(0, "rgba(0,0,0,0)"); vg.addColorStop(1, dark ? "rgba(0,0,0,.55)" : "rgba(20,30,50,.12)");
@@ -2065,7 +2212,7 @@ window.HYG_OFFLINE = (() => {
       if (flash > 0) { g.fillStyle = `hsla(${norm(flashHue)},90%,55%,${flash * 0.22})`; g.fillRect(0, 0, W, H); }
     }
     // each portrait's presence: a breathing, spiking core with counter-rotating rings
-    function drawPresences() {
+    function drawPresences(dt = 0) {
       const tension = st.scene === "talk" || st.scene === "brief" ? st.tension : 30;
       const h = norm(tensionHue(tension)), heat = tension / 100;
       for (const p of pres) {
@@ -2076,6 +2223,17 @@ window.HYG_OFFLINE = (() => {
         if (c.width !== size) { c.width = c.height = size; }
         const q = p.g, R = size / 2, t = reduceMotion ? 0 : clock;
         const voice = c.closest("#vo-ring") || c.closest(".stagehead") ? st.voice : 0;
+        // they watch the pointer, and flinch (angry) or ripple (calm) when poked
+        if (p.lx == null) { p.lx = 0; p.ly = 0; p.pk = 0; }
+        p.pk = Math.max(0, p.pk - dt * 1.6);
+        let tx = 0, ty = 0;
+        if (reach > 0.01) {
+          const r = c.getBoundingClientRect(), dx = ptr.sx - (r.left + r.width / 2), dy = ptr.sy - (r.top + r.height / 2), d = Math.hypot(dx, dy) || 1;
+          const k = Math.min(1, d / 300) * reach * R * 0.07; tx = (dx / d) * k; ty = (dy / d) * k;
+        }
+        p.lx += (tx - p.lx) * Math.min(1, dt * 7); p.ly += (ty - p.ly) * Math.min(1, dt * 7);
+        const pk = reduceMotion ? 0 : p.pk, jit = pk * heat * R * 0.04 * Math.sin(t * 70);
+        const cx = R + p.lx + jit, cy = R + p.ly;
         q.clearRect(0, 0, size, size);
         q.globalCompositeOperation = dark ? "lighter" : "source-over";
         // halo
@@ -2083,14 +2241,14 @@ window.HYG_OFFLINE = (() => {
         halo.addColorStop(0, `hsla(${h},85%,58%,${0.38 + voice * 0.25})`); halo.addColorStop(1, `hsla(${h},85%,58%,0)`);
         q.fillStyle = halo; q.fillRect(0, 0, size, size);
         // the core's edge: calm is round, anger is spiky
-        const base = R * (0.42 + 0.03 * Math.sin(t * (1.2 + heat * 3)) + voice * 0.05);
-        const spikes = 0.015 + heat * heat * 0.13 + voice * 0.05;
+        const base = R * (0.42 + 0.03 * Math.sin(t * (1.2 + heat * 3)) + voice * 0.05) * (1 - pk * 0.12 * heat + pk * 0.06 * (1 - heat));
+        const spikes = 0.015 + heat * heat * 0.13 + voice * 0.05 + pk * heat * 0.12;
         q.beginPath();
         for (let i = 0; i <= 72; i++) {
           const a = (i / 72) * Math.PI * 2;
           const n = Math.sin(a * 5 + t * 2.1) * 0.6 + Math.sin(a * 9 - t * 3.3 * (0.5 + heat)) * 0.4 + Math.sin(a * 3 + t * 0.7) * 0.5;
           const rr = base * (1 + spikes * n);
-          const x = R + Math.cos(a) * rr, y = R + Math.sin(a) * rr;
+          const x = cx + Math.cos(a) * rr, y = cy + Math.sin(a) * rr;
           i ? q.lineTo(x, y) : q.moveTo(x, y);
         }
         q.closePath();
@@ -2100,15 +2258,19 @@ window.HYG_OFFLINE = (() => {
         for (const [k, dir] of [[0.62, 1], [0.74, -1]]) {
           q.beginPath(); q.setLineDash([R * 0.08, R * 0.06]);
           q.lineDashOffset = dir * t * R * (0.15 + heat * 0.6);
-          q.arc(R, R, R * k, 0, Math.PI * 2);
+          q.arc(R + p.lx * 0.5, R + p.ly * 0.5, R * k, 0, Math.PI * 2);
           q.strokeStyle = `hsla(${norm(h + dir * 20)},80%,${dark ? 64 : 52}%,${0.35 + heat * 0.3})`; q.stroke();
         }
         q.setLineDash([]);
+        if (pk > 0.02) { // a poke sends a ring outward
+          q.beginPath(); q.arc(cx, cy, R * (0.45 + (1 - pk) * 0.5), 0, Math.PI * 2);
+          q.strokeStyle = `hsla(${h},90%,${dark ? 70 : 50}%,${pk * (1 - heat * 0.5)})`; q.lineWidth = Math.max(1.5, R * 0.03); q.stroke();
+        }
         // three satellites
         for (let i = 0; i < 3; i++) {
           const a = t * (0.6 + heat) + (i * Math.PI * 2) / 3, rr = R * 0.84;
           q.fillStyle = `hsla(${h},90%,${dark ? 72 : 50}%,.9)`;
-          q.beginPath(); q.arc(R + Math.cos(a) * rr, R + Math.sin(a) * rr, Math.max(1.2, R * 0.025), 0, Math.PI * 2); q.fill();
+          q.beginPath(); q.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, Math.max(1.2, R * 0.025), 0, Math.PI * 2); q.fill();
         }
         q.globalCompositeOperation = "source-over";
       }
@@ -2134,7 +2296,7 @@ window.HYG_OFFLINE = (() => {
       b.title = q === "high" ? "Graphics: High. Click for Low (smoother on slower devices)." : `Graphics: Low${automatic ? " (switched automatically to keep things smooth)" : ""}. Click for High.`;
       resize(); redraw();
     }
-    function redraw() { if (reduceMotion) { sceneTargets(); hueNow = hueTarget; energy = energyTarget; frame(performance.now()); } else schedule(); }
+    function redraw() { if (reduceMotion) { sceneTargets(); hueNow = hueShown = hueTarget; energy = energyTarget; frame(performance.now()); } else schedule(); }
     // film grain: a tile of noise, generated once
     (() => {
       const c = document.createElement("canvas"); c.width = c.height = 180;
@@ -2154,6 +2316,122 @@ window.HYG_OFFLINE = (() => {
     document.addEventListener("visibilitychange", () => { last = 0; schedule(); });
     new MutationObserver(() => { const d = isDark(); if (d !== dark) { resize(); redraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(() => { resize(); redraw(); }, 50)); } catch {}
+
+    // ----- the interactive layer: pointer, touch, tilt, pokes, secrets -----
+    const NOT_WORLD = "button, a, input, textarea, select, label, summary, [role=button], [contenteditable], [tabindex], .pres, #coach, #scenpanel, .fab";
+    const isEmpty = (t) => t === document.body || t === document.documentElement || t.matches(".wrap, section, .title, .title-inner, .stats, .row");
+    const SECRETS = { aurora: "Aurora world", breathe: "Breathing space", poke: "Personal space", scatter: "Letter storm" };
+    function toast(text) { const t = el("div", "eggtoast", text); t.setAttribute("role", "status"); document.body.append(t); setTimeout(() => t.remove(), 3300); }
+    function found(id) { // true the first time a secret is found
+      const have = store.get("hyg.eggs", []);
+      if (have.includes(id)) return false;
+      have.push(id); store.set("hyg.eggs", have);
+      toast(`Secret found: ${SECRETS[id]} (${have.length} of ${Object.keys(SECRETS).length})`);
+      return true;
+    }
+    function say(x, y, text) {
+      const f = el("div", "floater say", text);
+      f.style.left = clamp(x, 90, window.innerWidth - 90) + "px"; f.style.top = Math.max(24, y) + "px";
+      $("floaters").append(f); setTimeout(() => f.remove(), 1400);
+    }
+    function poke(node) {
+      const p = pres.find((q) => node.contains(q.c));
+      if (!p) return;
+      const now = performance.now();
+      p.pk = 1; p.hits = (p.hits || []).filter((t) => now - t < 5000); p.hits.push(now);
+      Sfx.boop(st.tension);
+      if (p.hits.length >= 6) {
+        p.hits = [];
+        const r = node.getBoundingClientRect();
+        say(r.left + r.width / 2, r.top - 4, st.tension >= 55 ? "Hey! Personal space." : "Hehe. That tickles.");
+        found("poke");
+      }
+    }
+    const sleepMs = (ms) => new Promise((r) => setTimeout(r, ms));
+    let breathing = false;
+    async function breathe() { // type "breathe" anywhere: three slow breaths, and the world breathes with you
+      if (breathing) return;
+      breathing = true; found("breathe");
+      const box = el("div", "breath"); box.setAttribute("role", "status"); document.body.append(box);
+      for (let i = 0; i < 3; i++) {
+        box.textContent = "Breathe in…"; breathTarget = 1; await sleepMs(4000);
+        box.textContent = "Hold…"; await sleepMs(2000);
+        box.textContent = "Breathe out…"; breathTarget = 0; await sleepMs(5000);
+      }
+      box.textContent = "Nice. Ready when you are."; await sleepMs(1800);
+      box.style.opacity = "0"; setTimeout(() => box.remove(), 800);
+      breathing = false;
+    }
+    window.addEventListener("pointermove", (e) => {
+      const now = performance.now();
+      if (ptr.t && now - ptr.t < 200) { const k = Math.max(8, now - ptr.t) / 1000; ptr.vx = (e.clientX - ptr.x) / k; ptr.vy = (e.clientY - ptr.y) / k; }
+      if (ptr.charging && Math.hypot(e.clientX - ptr.downX, e.clientY - ptr.downY) > 12) ptr.dragging = true;
+      if (ptr.dragging && !reduceMotion) { // dragging across the background stirs the nebula
+        const lim = W * 0.03;
+        stirX = clamp(stirX + (e.clientX - ptr.x) * 0.12, -lim, lim); stirY = clamp(stirY + (e.clientY - ptr.y) * 0.12, -lim, lim);
+      }
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = now; ptr.on = e.pointerType !== "touch" || !!ptr.down; lastInput = now;
+    }, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { ptr.on = false; });
+    window.addEventListener("blur", () => { ptr.on = false; ptr.charging = false; });
+    window.addEventListener("pointerdown", (e) => {
+      lastInput = performance.now();
+      ptr.x = e.clientX; ptr.y = e.clientY; ptr.t = lastInput;
+      if (ptr.sx < -5000) { ptr.sx = ptr.x; ptr.sy = ptr.y; }
+      if (e.pointerType === "touch") ptr.on = true;
+      ptr.down = lastInput; ptr.downX = e.clientX; ptr.downY = e.clientY; ptr.dragging = false;
+      const t = e.target instanceof Element ? e.target : null;
+      ptr.charging = !!t && !reduceMotion && e.button === 0 && !t.closest(NOT_WORLD);
+      ptr.empty = !!t && isEmpty(t);
+      const pr = t && t.closest(".pres");
+      if (pr) poke(pr);
+    }, { passive: true });
+    function release(e) {
+      // a tap sends a ripple; a held press releases a bigger pulse; scrolling (cancel) or a drag does neither
+      if (ptr.charging && e.type !== "pointercancel" && !ptr.dragging && !String(window.getSelection ? window.getSelection() : "").length) {
+        const held = Math.min(1.5, (performance.now() - ptr.down) / 1000);
+        if (held > 0.35) {
+          const k = (held - 0.2) / 1.3;
+          ripples.push({ x: ptr.downX, y: ptr.downY, max: 220 + k * 520, life: 1.4 + k * 0.6, t: 0, h: hueNow + 25 });
+          const n = Math.round((st.quality === "high" ? 46 : 20) * k);
+          for (let i = 0; i < n; i++) {
+            const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 300 * (0.5 + k);
+            sparks.push({ x: ptr.downX, y: ptr.downY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, s: 5 + Math.random() * 10, life: 0.8 + Math.random(), t: 0, h: hueNow + (Math.random() - 0.5) * 60 });
+          }
+          flash = Math.min(0.4, k * 0.4); flashHue = hueNow;
+          Sfx.swell(k);
+        } else {
+          ripples.push({ x: ptr.downX, y: ptr.downY, max: 150, life: 0.95, t: 0, h: hueNow + 25 });
+          if (ptr.empty) Sfx.chime(hueNow);
+        }
+      }
+      ptr.charging = false; ptr.down = 0; ptr.dragging = false;
+      if (e.pointerType === "touch") ptr.on = false;
+    }
+    window.addEventListener("pointerup", release, { passive: true });
+    window.addEventListener("pointercancel", release, { passive: true });
+    // phones: tilting the device moves the parallax
+    try {
+      if (matchMedia("(pointer: coarse)").matches) window.addEventListener("deviceorientation", (e) => {
+        if (e.gamma == null || e.beta == null) return;
+        tilt.x = clamp(e.gamma / 35, -1, 1); tilt.y = clamp((e.beta - 40) / 35, -1, 1);
+      }, { passive: true });
+    } catch {}
+    // keyboard secrets (never while typing in a field)
+    const KONAMI = ["ArrowUp", "ArrowUp", "ArrowDown", "ArrowDown", "ArrowLeft", "ArrowRight", "ArrowLeft", "ArrowRight", "b", "a"];
+    let kseq = [], typed = "";
+    window.addEventListener("keydown", (e) => {
+      lastInput = performance.now();
+      if (typingNow() || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+      kseq = [...kseq, k].slice(-KONAMI.length);
+      if (kseq.join() === KONAMI.join()) {
+        kseq = []; aurora = !aurora; store.set("hyg.aurora", aurora);
+        if (!(aurora && found("aurora"))) toast(aurora ? "Aurora world on. Enter the code again to turn it off." : "Aurora world off.");
+        sceneTargets(); redraw();
+      }
+      if (e.key.length === 1) { typed = (typed + k).slice(-7); if (typed === "breathe") { typed = ""; breathe(); } }
+    });
 
     // where something is on screen, for effects that start from it
     const centerOf = (node) => { const r = node.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
@@ -2195,7 +2473,133 @@ window.HYG_OFFLINE = (() => {
       },
       letterbox(on) { document.body.classList.toggle("cinema", !!on && !reduceMotion); },
       toggleQuality() { setQuality(st.quality === "high" ? "low" : "high", false); },
+      found, toast,
     };
+  })();
+
+  // ---------- the interface responds: cards tilt toward the pointer, main buttons pull toward it ----------
+  const UIFX = (() => {
+    const fine = matchMedia("(hover: hover) and (pointer: fine)");
+    const TILT = ".panel, .focuscard, .moment, .tile, .scen-card";
+    const MAGNETS = ".btn:not(.ghost), .btn.xl";
+    let cur = null, raf = 0, lastE = null, magged = [];
+    function untilt(n) {
+      n.style.setProperty("--rx", "0deg"); n.style.setProperty("--ry", "0deg");
+      setTimeout(() => { if (n !== cur) n.classList.remove("tilting"); }, 460);
+    }
+    function clearAll() {
+      if (cur) { untilt(cur); cur = null; }
+      magged.forEach((b) => { b.style.translate = ""; }); magged = [];
+    }
+    function update() {
+      raf = 0;
+      const e = lastE; if (!e) return;
+      const ok = fine.matches && !reduceMotion && e.pointerType === "mouse";
+      if (!ok) { clearAll(); return; }
+      // every read first (tilt target and the visible screen's main buttons), then every write: one layout per frame
+      let t = e.target instanceof Element ? e.target.closest(TILT) : null;
+      if (t && (t.closest("#scr-title, #scr-talk, #scenpanel, #coach") || (typingNow() && t.contains(document.activeElement)))) t = null;
+      const tr = t ? t.getBoundingClientRect() : null;
+      const list = [...document.querySelectorAll("section:not([hidden]) :is(.btn:not(.ghost), .btn.xl)")].filter((b) => !b.disabled);
+      const rects = list.map((b) => b.getBoundingClientRect());
+      if (t !== cur) { if (cur) untilt(cur); cur = t; if (t) t.classList.add("tilting"); }
+      if (t) {
+        const px = (e.clientX - tr.left) / tr.width, py = (e.clientY - tr.top) / tr.height;
+        const maxDeg = clamp(1400 / Math.max(tr.width, tr.height), 0.5, 4.5); // big panels barely move
+        t.style.setProperty("--rx", ((0.5 - py) * 2 * maxDeg).toFixed(2) + "deg");
+        t.style.setProperty("--ry", ((px - 0.5) * 2 * maxDeg).toFixed(2) + "deg");
+        t.style.setProperty("--mx", (e.clientX - tr.left).toFixed(0) + "px");
+        t.style.setProperty("--my", (e.clientY - tr.top).toFixed(0) + "px");
+      }
+      const next = [];
+      list.forEach((b, i) => {
+        const r = rects[i]; if (!r.width) return;
+        const dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2), d = Math.hypot(dx, dy), R = Math.max(r.width, r.height) / 2 + 70;
+        if (d < R) {
+          const k = 1 - d / R;
+          b.classList.add("magnet"); b.style.translate = `${(dx * 0.18 * k).toFixed(1)}px ${(dy * 0.25 * k).toFixed(1)}px`; next.push(b);
+        }
+      });
+      magged.forEach((b) => { if (!next.includes(b)) b.style.translate = ""; });
+      magged = next;
+    }
+    function init() {
+      window.addEventListener("pointermove", (e) => { lastE = e; if (!raf) raf = requestAnimationFrame(update); }, { passive: true });
+      document.documentElement.addEventListener("pointerleave", clearAll);
+      window.addEventListener("scroll", () => { if (cur) { untilt(cur); cur = null; } }, { passive: true });
+      // presses: a click sound, and a springy release on buttons
+      document.addEventListener("click", (e) => {
+        const b = e.target instanceof Element && e.target.closest("button, .chip, input[type=checkbox], input[type=radio], select, summary");
+        if (b) Sfx.tap(b.matches(".btn:not(.ghost)") ? 1 : 0.6);
+      }, true);
+      document.addEventListener("pointerup", (e) => {
+        const b = e.target instanceof Element && e.target.closest(".btn");
+        if (!b || b.disabled || reduceMotion) return;
+        b.classList.remove("boing"); void b.offsetWidth; b.classList.add("boing");
+        setTimeout(() => b.classList.remove("boing"), 420);
+      }, { passive: true });
+      initTitle();
+    }
+    // the title: letters lift toward the pointer, five quick clicks scatter them, the heartbeat follows the pointer
+    function initTitle() {
+      const mega = document.querySelector("#scr-title .mega");
+      const words = [...mega.children];
+      let k = 0;
+      words.forEach((w) => {
+        const text = w.textContent; w.textContent = ""; w.setAttribute("aria-hidden", "true");
+        for (const ch of text) { const s = el("span", "ltr", ch); s.style.setProperty("--k", k++); w.append(s); }
+      });
+      mega.setAttribute("aria-label", words.map((w) => w.textContent).join(" ")); // the letters are hidden from screen readers; the heading keeps its name
+      const letters = [...mega.querySelectorAll(".ltr")];
+      let homes = [];
+      const inner = mega.closest(".title-inner");
+      // each letter's resting center relative to .title-inner, measured with any lift removed (so scrolling doesn't stale it)
+      const measure = () => {
+        letters.forEach((l) => { l.style.transition = "none"; l.style.translate = ""; l.style.scale = ""; });
+        const o = inner.getBoundingClientRect();
+        homes = letters.map((l) => { const r = l.getBoundingClientRect(); return [r.left + r.width / 2 - o.left, r.top + r.height / 2 - o.top]; });
+        letters.forEach((l) => { l.style.transition = ""; });
+      };
+      function lift(x, y) {
+        const o = inner.getBoundingClientRect();
+        letters.forEach((l, i) => {
+          const hm = homes[i]; if (!hm) return;
+          const d = Math.hypot(x - (o.left + hm[0]), y - (o.top + hm[1])), up = Math.max(0, 1 - d / 150);
+          l.style.translate = up > 0.01 ? `0 ${(-up * 16).toFixed(1)}px` : ""; l.style.scale = up > 0.01 ? String(1 + up * 0.1) : "";
+        });
+      }
+      const title = $("scr-title");
+      title.addEventListener("pointerenter", () => { if (!reduceMotion) { lift(-1e4, -1e4); measure(); } });
+      title.addEventListener("pointermove", (e) => {
+        if (reduceMotion) return;
+        const r = $("pulse").getBoundingClientRect();
+        tptr.x = e.clientX - r.left; tptr.y = e.clientY - r.top; tptr.on = e.pointerType !== "touch";
+        if (e.pointerType === "mouse") { if (!homes.length) measure(); lift(e.clientX, e.clientY); }
+      }, { passive: true });
+      title.addEventListener("pointerleave", () => { tptr.on = false; lift(-1e4, -1e4); });
+      window.addEventListener("resize", () => { homes = []; });
+      title.addEventListener("pointerdown", (e) => {
+        if (reduceMotion || (e.target instanceof Element && e.target.closest("button, a"))) return;
+        const r = $("pulse").getBoundingClientRect();
+        tptr.kicks.push({ x: e.clientX - r.left, t: performance.now() });
+      }, { passive: true });
+      let clicks = [];
+      mega.addEventListener("click", () => {
+        if (reduceMotion) return;
+        const now = Date.now(); clicks = clicks.filter((t) => now - t < 2500); clicks.push(now);
+        if (clicks.length < 5 || mega.classList.contains("scatter")) return;
+        clicks = [];
+        letters.forEach((l) => {
+          l.style.setProperty("--sx", ((Math.random() - 0.5) * 420).toFixed(0) + "px");
+          l.style.setProperty("--sy", ((Math.random() - 0.5) * 300).toFixed(0) + "px");
+          l.style.setProperty("--sr", ((Math.random() - 0.5) * 220).toFixed(0) + "deg");
+        });
+        mega.classList.add("scatter");
+        setTimeout(() => mega.classList.remove("scatter"), 1500 + letters.length * 18 + 100);
+        FX.found("scatter");
+      });
+    }
+    return { init };
   })();
 
   // ---------- screens ----------
@@ -3221,6 +3625,9 @@ overall is 0-100.`;
     const bars = el("div", "bars");
     const byName = Object.fromEntries((g.factors || []).map((f) => [String(f.name).toLowerCase(), f]));
     const fills = [];
+    const histAll = store.get("hyg.history", []);
+    const prevRound = S.tutorial ? histAll[0] : histAll[1]; // this round is already first in the history
+    const prevF = (prevRound && prevRound.factors) || null;
     FACTORS.forEach(({ name }, i) => {
       const f = byName[name.toLowerCase()] || { score: 0, note: "" };
       const sc10 = clamp(f.score, 0, 10);
@@ -3229,6 +3636,12 @@ overall is 0-100.`;
       fill.style.background = colorFor(sc10 * 10); fill.style.transitionDelay = (i * 45) + "ms";
       t.append(fill); fills.push([fill, sc10]);
       b.append(el("span", "lbl", name), t, el("span", "n", String(sc10)), el("span", "note", f.note || ""));
+      const pv = prevF ? prevF[name] : undefined;
+      const dv = Number.isFinite(pv) ? sc10 - pv : null;
+      const dtext = dv == null ? "First time scored" : dv === 0 ? "Same as last round" : `${dv > 0 ? "+" : "−"}${Math.abs(dv)} since last round`;
+      b.append(el("span", "bd" + (dv > 0 ? " up" : dv < 0 ? " down" : ""), dtext));
+      b.tabIndex = 0; b.setAttribute("role", "group");
+      b.setAttribute("aria-label", `${name}: ${sc10} out of 10. ${dtext}. ${f.note || ""}`);
       bars.append(b);
     });
     box.append(bars);
@@ -3791,6 +4204,7 @@ Reply with only this JSON:
     // D minor, Bb, G minor, A: a slow, uneasy loop
     const CHORDS = [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]];
     const CHORD_LEN = 8;
+    let beats = []; // recent heartbeat times, so the world can pulse with them
     function init() {
       if (!AC) return false;
       ctx = new AC();
@@ -3842,6 +4256,7 @@ Reply with only this JSON:
       const bpm = scene === "talk" ? 54 + tension * 0.75 : 58;
       while (nextBeat < ahead) {
         if (heart) {
+          beats.push(nextBeat); if (beats.length > 8) beats.shift();
           const s = scene === "talk" ? 0.35 + tension / 150 : 0.3;
           thump(nextBeat, s); thump(nextBeat + 0.24, s * 0.55);
           if (scene === "talk" && tension >= 60) { tick(nextBeat + 30 / bpm, (tension - 50) / 50); }
@@ -3874,6 +4289,13 @@ Reply with only this JSON:
       },
       setTension(t) { tension = t; },
       setScene(s) { scene = s; },
+      // 1 right on a heartbeat, fading to 0 before the next
+      pulse() {
+        if (!ctx || !playing) return 0;
+        const now = ctx.currentTime; let b = -1;
+        for (const t of beats) if (t <= now && t > b) b = t;
+        return b < 0 ? 0 : Math.exp(-(now - b) * 7);
+      },
       duck(on) {
         ducked = on;
         if (!ctx || !playing) return;
@@ -3927,6 +4349,7 @@ Reply with only this JSON:
       const cycle = ((now - t0) / 8000) % 1;
       if (cycle < lastCycle) readCols();
       lastCycle = cycle;
+      tptr.kicks = tptr.kicks.filter((k) => now - k.t < 2600);
       g.clearRect(0, 0, w, h);
       g.strokeStyle = cols.line; g.lineWidth = 1; g.globalAlpha = 0.6;
       for (let y = 24; y < h; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(w, y); g.stroke(); }
@@ -3939,7 +4362,9 @@ Reply with only this JSON:
         for (let x = 0; x <= w; x += 3) {
           const p = x * 0.006 - now * speed, f = p - Math.floor(p);
           const spike = Math.exp(-Math.pow((f - 0.5) * 20, 2)) - 0.45 * Math.exp(-Math.pow((f - 0.56) * 24, 2));
-          const y = mid - amp * (spike + 0.06 * Math.sin(p * 11));
+          let y = mid - amp * (spike + 0.06 * Math.sin(p * 11));
+          if (tptr.on) y += (tptr.y - y) * 0.55 * Math.exp(-Math.pow((x - tptr.x) / 70, 2)); // the line reaches for the pointer
+          for (const kk of tptr.kicks) { const a = (now - kk.t) / 1000; y -= h * 0.22 * Math.exp(-a * 1.4) * Math.exp(-Math.pow((Math.abs(x - kk.x) - a * 380) / 16, 2)); } // a click sends spikes both ways
           x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
         }
         g.stroke(); g.shadowBlur = 0;
@@ -4469,9 +4894,10 @@ Reply with only this JSON:
     renderTtsToggle();
     renderMusicBtn();
     FX.init();
+    UIFX.init();
     $("gfxbtn").onclick = () => FX.toggleQuality();
     // voices load late in some browsers, so check after a moment
-    setTimeout(() => { if (TTS && TTS.ready() && TTS.bestQuality() < 30 && !EL.on) $("voicetip").hidden = false; }, 2000);
+    setTimeout(() => { if (TTS && TTS.ready() && TTS.bestQuality() < 30 && !EL.on && !CV.on) $("voicetip").hidden = false; }, 2000);
     $("st-settings").textContent = String(ALL_ITEMS.length);
     $("gen").onclick = () => { S.endless = null; S.drill = null; generate(); };
     $("gen-endless").onclick = startEndless;
