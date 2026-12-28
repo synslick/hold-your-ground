@@ -617,6 +617,12 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 .chapterend { border-style: solid; border-color: var(--line); }
 .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 12px; }
 .people li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.reach { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; width: min(100%, 620px); text-align: left; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface) 88%, transparent); box-shadow: var(--shadow-md); }
+.reach[hidden] { display: none; }
+.reach-t { display: flex; flex-direction: column; gap: 3px; } .reach-t p { margin: 0; color: var(--ink); font-weight: 600; }
+@media (max-width: 560px) { .reach { grid-template-columns: auto minmax(0, 1fr); } .reach > .row { grid-column: 2; } }
+.again summary { cursor: pointer; color: var(--muted); font-size: .9rem; min-height: 28px; } .again .btn { margin: 6px 6px 0 0; }
+.rares { display: flex; flex-wrap: wrap; gap: 8px; } .rares .btn { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 0; height: auto; padding: 8px 14px; } .rares small { color: var(--muted); font-weight: 400; }
 .people li > div { display: flex; flex-direction: column; gap: 5px; }
 .relmeter { display: block; width: 100%; height: 8px; border-radius: 999px; background: var(--sunken); overflow: hidden; }
 .relmeter i { display: block; height: 100%; border-radius: 999px; }
@@ -845,6 +851,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <button class="btn ghost" id="t-real" type="button">Rehearse a real conversation</button>
         <button class="btn ghost" id="t-progress" type="button">Your progress</button>
       </div>
+      <div class="reach" id="reach" role="group" aria-label="Message" hidden></div>
       <button class="rankchip" id="rankchip" type="button"></button>
       <div class="stats">
         <div><b id="st-settings">210</b><span>settings</span></div>
@@ -2237,6 +2244,216 @@ window.HYG_OFFLINE = (() => {
       text: "The year ends the way it started: one van, room left over. You've replayed most of the conversations by now. You know the exact places, the exact words. That's the strange thing about knowing them. It means you could say it differently. It means that you could, on any given morning, pick up the phone and start with \"I've been thinking about what I said.\"" },
   ];
 
+  // ---------- people who come back ----------
+  // Each has a four-part arc. They remember how the last conversation went, and what you said you'd do.
+  const P = (d, title, msg, setting, situation, goal, need, kw, opening, complaints, demand, reveal, accept, storm) =>
+    ({ d, title, msg, setting, situation, goal, need, kw: kw.split(","), opening, complaints, demand, reveal, accept, storm });
+  const PEOPLE = {
+    walt: { name: "Walt Pruitt", age: 71, arche: "proud", group: "Neighbors & housing", role: "Your next-door neighbor, a retired bus driver", you: "Walt's next-door neighbor.", triggers: "being hurried, or being treated as old", softeners: "being asked for advice, plain talk, his late wife's garden",
+      warm: "Sundays are eleven stops on the bus. Walt meets you at the last one, and he always has tomatoes.", ok: "Walt sends a postcard of a bus. It says the roses had better be alive.", cold: "Walt's house has new people in it. He left without saying which day he'd go.",
+      scenes: [
+        P(1, "Six Inches", "That new fence of yours. Come outside a minute.", "The strip of grass between your houses, Saturday morning.", "Your new fence went up yesterday. Walt says it's six inches onto his side, and he's standing there with a tape measure and an old survey.", "Work out the fence without starting a feud.", "His late wife planted the rose bed the posts went through.", "fence,inches,line,survey,property,posts,roses,move", "Six inches. I measured it twice. You want to hold the other end of the tape?", ["Nobody knocked. Thirty-one years I've been here, and nobody knocked.", "The post hole's gone right through the bed.", "I've got the survey. I've got it from 1988."], "I want those two posts moved off my side.", "Joan planted those roses. The ones under your post. She's been gone two years in May, and they still came up.", "Move the two posts, and we'll dig the roses out together first. You bring the spade. I'll show you how deep.", "I'll be calling the county. Good morning."),
+        P(1, "The Ladder", "You've still got my ladder.", "Your front step, early evening.", "You borrowed Walt's ladder three weeks ago for one afternoon. It's still in your garage, and one of the feet is cracked.", "Own up about the ladder and make it right.", "He was told he shouldn't climb it any more, and he wanted to clean his own gutters one last time.", "ladder,borrow,back,garage,broken,cracked,foot,replace,gutters", "One afternoon, you said. I've had that ladder since before you were born.", ["I had to ask the boy across the road for his. It was a flimsy thing.", "The gutters are full. There's a small tree growing in one of them.", "If you break a thing, you say so. You don't put it at the back of the garage."], "I want my ladder back, and I want it in one piece.", "My daughter says I'm not to go up it again. Seventy-one, she says. I wanted to do the gutters once more, before I stop. That's all.", "You fix the foot. Then you hold it, and I'll go up. Just the once. And we don't tell my daughter.", "Keep it. I'll buy my own. I'm not too old for that."),
+        P(2, "Barking", "Your visitor's dog. All day yesterday. ALL day.", "Over the fence, Sunday evening.", "You were dog-sitting and went out for nine hours. The dog barked the whole time, and Walt had his curtains closed when you got home.", "Apologize properly and make sure it doesn't happen again.", "He'd been up all night with chest pains and hadn't told anyone.", "dog,bark,barking,noise,nine,hours,sleep,sitting,quiet", "Nine hours. I counted. I had nothing else to do, because I couldn't sleep.", ["I went over and talked to it through the letter slot. It didn't help.", "You gave me a key for emergencies. I nearly used it.", "I'm not a man who complains. Ask anybody."], "I don't want that animal left by itself again.", "I'd been up since three with my chest. It's likely nothing. I haven't told my daughter, and I'd thank you not to either.", "All right. If the dog's here, I'll sit with it. And you can drive me to that appointment on Thursday, if you're offering.", "Good night. I'm turning my hearing aids off."),
+        P(2, "For Sale", "You'll have seen the sign, I expect.", "Walt's kitchen. There are boxes.", "There's a For Sale sign outside Walt's house. You found out from the sign, and you said so in front of his daughter.", "Tell him how you feel without making it harder for him to go.", "He doesn't want to leave, and he wanted one person to ask him if he was sure.", "sale,sign,move,moving,house,daughter,leave,boxes,sure", "You didn't have to say it in front of her. \"Were you going to tell me?\" Like I'm a boy.", ["It's a nice place. It's got a bus route. I used to drive that bus route.", "I was going to tell you. I was working out how.", "Forty years of screws in jars. Who's going to want those?"], "I want you to not make a fuss about it.", "Not one of them has asked me if I'm sure. They all say how sensible it is. I sat in the garden last night and I wasn't sensible at all.", "You'll take the roses, then. All of them, before the sale. And you'll come Sundays. It's eleven stops. I'll tell you which ones.", "Mind the boxes on your way out."),
+      ] },
+    tasha: { name: "Tasha Boyd", age: 34, arche: "blunt", group: "Work", role: "A coworker on the team next to yours", you: "Tasha's coworker.", triggers: "vague answers and credit going missing", softeners: "directness, specifics, someone keeping their word",
+      warm: "Tasha put you down as a reference without asking. You'd have been annoyed if she had asked.", ok: "Tasha copies you on the things that matter and leaves you off the rest. From her, that's respect.", cold: "Tasha answers your messages with a thumbs up. Only ever a thumbs up.",
+      scenes: [
+        P(1, "Slide Nine", "Got a minute? It's about slide nine.", "A small meeting room with the lights half off.", "You presented the quarterly numbers this morning. Slide nine was Tasha's analysis, and her name wasn't on it. You didn't notice until she walked out.", "Give the credit back in a way that counts.", "She's up for a lead role, and the person deciding was in that room.", "slide,name,credit,analysis,presentation,numbers,meeting,nine", "Slide nine. Whose was it?", ["I was up until one doing that chart.", "He said \"great work\" and he was looking at you.", "It's got my typo in it. It's literally got my typo."], "I want everyone who saw it to know it was mine.", "There's a lead job. He's deciding this week. That slide was the one thing I had that he'd remember.", "Email him today, copy me, and use my last name. There are two Tashas. Then we're good.", "Cool. I'll remember that one."),
+        P(2, "The Reply-All", "So. That email.", "The stairwell by the third-floor printers.", "You wrote \"Tasha's team is always late with this\" to your manager and hit reply-all. Eleven people got it, Tasha included.", "Take responsibility for the words, not just the button.", "Her team is late because they've been covering two empty jobs, and she'd been told not to mention it.", "email,late,always,team,reply,wrote,manager,said,sorry", "\"Always.\" I looked it up. Twice. We've been late twice.", ["One of my people cried in the parking lot. She's been here five weeks.", "You could've walked over. I sit forty feet away.", "Don't say you're sorry I saw it."], "I want you to correct it, to the same eleven people.", "We're two people down. We have been since June. I was told not to say anything, so I've been smiling about it and working Sundays.", "Same eleven people, today. And say twice, not always. Then maybe help me ask for those two hires.", "Reply-all that."),
+        P(2, "Lead", "They announced it. Can we talk before the meeting?", "The bench outside the office.", "Tasha got the lead role, and you're now on her team. You made a joke at lunch about having to call her boss. Nobody laughed much.", "Clear the air and show you're with her.", "She's terrified that people think she only got it because nobody else applied.", "boss,lead,joke,team,lunch,role,support,said", "\"Do I have to curtsy?\" That was what you went with.", ["First day. I'd had the job for two hours.", "Everyone looked at me to see if I'd laugh. So I laughed.", "I need to know if you're going to be a problem."], "I need you to back me in that room, or tell me now that you won't.", "Nobody else applied. That's what somebody said, by the elevators. So now I've got the job, and I've got that.", "Then go in there and ask me a real question, first thing, like I'm the lead. That'd do more than any speech.", "Okay. Noted. The meeting's in four minutes."),
+        P(3, "The List", "Come and see me. Shut the door behind you.", "Tasha's office. The blinds are down.", "There are layoffs. You heard a rumor that Tasha wrote the list, and you told two people. It got back to her.", "Own the rumor and listen to what's really happening.", "She refused to write the list and has offered up her own job instead.", "list,layoffs,rumor,told,names,job,heard,people", "You told Marcus and you told Joy. So by lunch I'd told everyone, apparently.", ["You've known me for two years. You could've asked me.", "Joy won't look at me. I hired Joy.", "I can't even tell you what's wrong with what you said. I'm not allowed."], "I want you to go back to both of them and say you didn't know.", "They asked me for four names. I gave them one. It's mine. So that's who wrote your list.", "Tell Marcus and Joy you had it wrong. Nothing else, not the rest of it. And then buy me a very large lunch.", "Leave the door open. Let them look."),
+      ] },
+    emre: { name: "Emre Aksoy", age: 29, arche: "wounded", group: "Friends & roommates", role: "Your closest friend since school", you: "Emre's closest friend.", triggers: "being joked away, or being told it's fine", softeners: "being taken seriously, memories, honest effort",
+      warm: "Emre has you saved in his phone as his emergency contact and, for some reason, as \"Chef\".", ok: "You and Emre have a standing breakfast. It gets cancelled about half the time, by both of you, equally.", cold: "Emre still likes your posts. He always waits a day.",
+      scenes: [
+        P(1, "Fourth Time", "hey. so i'm at the restaurant", "Outside the noodle place, in the drizzle.", "You cancelled on Emre by text, again. It's the fourth time in two months, and this time he was already at the table.", "Make it right and be honest about why you keep cancelling.", "He'd been planning to tell you that he lost his job.", "cancel,cancelled,dinner,again,text,table,time,busy", "They gave me your chair to put my coat on. That was nice of them.", ["Four times. I'm not counting. Okay, I'm counting.", "I'd ordered you the dumplings. I ate them. They were good. I was furious.", "You always say \"soon.\" I've started to hate the word."], "I want you to stop making plans you're not going to keep.", "I got let go. Three weeks ago. I was going to tell you over the dumplings. I'd practiced it and everything.", "One night. Same place, same table. And if you can't come, you call me. With your voice, like it's 1995.", "It's fine. It's fine. I'm getting the bus."),
+        P(1, "Two Hundred", "can we talk about the money thing. it's ok if not", "Your kitchen, with the kettle on.", "You lent Emre two hundred dollars when he was out of work. Last night, in front of friends, you joked that he should pay for the round since he owes you.", "Repair the embarrassment and sort out the money kindly.", "He's been skipping meals to save up the money and pay you back.", "money,owe,two hundred,joke,pay,friends,loan,back", "\"Ask Emre, he owes me.\" Everyone laughed. I laughed too. I'm very good at it.", ["I hadn't told them I was out of work. So now they know.", "I've got sixty of it. It's in an envelope. I was waiting until I had it all.", "I would never have asked if I'd known it'd be a bit."], "I want to pay you back and never hear about it again.", "I've been having cereal for dinner. It's not a sad thing, I like cereal. But I wanted to hand you the whole envelope.", "Twenty a month, and you don't mention it. Not even in a nice way. And you tell them the joke was a bad one.", "Here's sixty. I'll get you the rest. I'll see you around."),
+        P(2, "What I Heard", "did you tell sana what i told you", "A park bench, two coffees going cold.", "Emre told you in confidence that he's thinking of ending things with Sana. You mentioned it to a friend, and the friend told her.", "Admit that you broke his trust and don't soften it.", "He'd changed his mind. He was going to propose.", "told,sana,secret,trust,friend,said,confidence,tell", "I told one person. One. So it was a pretty short investigation.", ["She asked me at breakfast. I had toast in my mouth.", "You've known me since I was eleven. You know what I don't tell people.", "I keep trying to think of a way it's my fault. That's what I do. This one isn't."], "I want to know why you told someone.", "I wasn't going to end it. That was a bad week. I've got a ring, okay? It's inside the rice. I'd changed my mind, and I was going to tell you first.", "You call Sana. You tell her that you got it wrong and you talk too much. Don't mention the rice. Please don't mention the rice.", "I can't do this with you right now. I just can't."),
+        P(2, "Best Man", "ok so don't be weird about this", "The back steps of the wedding venue, one week before.", "Emre picked his cousin as best man. You said \"makes sense, I guess\" in a voice, and he's been quiet ever since.", "Be honest about being hurt without making it his job to fix.", "He picked his cousin because he was afraid that you'd cancel.", "best man,cousin,wedding,speech,hurt,picked,cancel,there", "\"Makes sense, I guess.\" You did the voice. I know the voice.", ["I've been trying to tell you for a month. I wrote it down. I threw it away.", "It isn't a ranking. I hate that it looks like a ranking.", "I want you there more than I want most of them there."], "I want you to be happy for me, and I want it to be true.", "I was scared that you'd cancel. There. It's an awful thing to say. I pictured standing up there and looking at my phone.", "Then do the toast. The real one, not the dumplings one. All right, a little bit about the dumplings. And be early. Be so early it's annoying.", "Forget it. I've got a seating plan to do."),
+      ] },
+    delia: { name: "Delia Cruz", age: 41, arche: "blunt", group: "Family", role: "Your older sister", you: "Delia's younger sibling.", triggers: "\"you should have asked\", and last-minute help", softeners: "taking a job off her list, noticing what she does",
+      warm: "Delia took a week off in June. She sent you one photo, of her feet, with no caption. It's framed in your hall.", ok: "Delia still does too much. Now she tells you about it while it's happening.", cold: "Delia handles it. She's stopped telling you what \"it\" is.",
+      scenes: [
+        P(1, "The Appointments", "Are you coming Thursday or not", "A phone call. She's driving.", "Your dad has three medical appointments a week. Delia has done every one for two months. You said you'd do Thursdays and then forgot.", "Take real responsibility for a share of it.", "She's about to lose her job over the missed hours.", "thursday,appointment,dad,drive,forgot,help,week,turn", "He sat in the hall with his coat on. For an hour. With his hat.", ["Twenty-two appointments. I've got them on a list, if you'd like the list.", "Don't say I should've reminded you. I'm not your calendar.", "He told me you were probably busy. He defends you. It's adorable."], "I want you to take Thursdays, for good, without me asking.", "They gave me a letter at work. Attendance. I read it in this car, in that parking lot, waiting for him.", "Thursdays are yours. You're putting it in your phone right now. I can hear you not typing.", "I'm at a light. I've got to go."),
+        P(1, "The Good Plates", "Where are Mom's plates", "Your parents' dining room, in front of an empty cabinet.", "You took your mom's good plates to your apartment without telling anyone. Delia found the empty cabinet just before a family dinner.", "Explain yourself without excuses and agree what's fair.", "Mom had promised them to her, and she's never told anyone that.", "plates,mom,took,cabinet,dinner,ask,promise,share", "I opened that cabinet in front of eleven people. It was like a magic trick.", ["We ate off paper. Aunt Pilar had a comment. She had several.", "You don't take things from this house. You ask. It isn't a shop.", "I've washed those plates by hand every Christmas since I was nine."], "I want them back in that cabinet by Sunday.", "She told me they'd be mine. When I was sixteen, at that sink. I never said it to any of you, because it sounded greedy.", "Bring them back Sunday. Then we split them, six and six. You get the one with the chip, and you know why.", "Eat off them, then. Enjoy it."),
+        P(2, "In Charge", "We need to talk about the house and I need you not to get loud", "Delia's kitchen, with a folder on the table.", "Delia signed your dad up for a care home visit without telling you. You told her she was \"always playing boss.\"", "Get past the insult and make the decision together.", "She found him outside at 4 a.m. in the cold and hasn't told anyone.", "home,care,dad,boss,visit,decide,together,house,safe", "\"Playing boss.\" You think this is me playing.", ["If I don't do it, it doesn't get done. That's how I got the job.", "It's a visit. It's a tour. They have a fish tank.", "You get to be the fun one. I'd love to be the fun one."], "I want you to look at the folder before you call me anything else.", "I found him at the bus stop. Four in the morning, in his slippers. He said he was late for work. I didn't tell you, because then it'd be real.", "Come on the visit. We decide after, both names on the form. And you're bringing him slippers with a proper sole.", "Take the folder. Read it. Or don't."),
+        P(3, "Off Duty", "I'm going to say something and I need you to not talk", "A hospital corridor, by the vending machine.", "Dad had a fall while Delia was away for one weekend, the first in a year. You were in charge. On the phone you said, \"Well, you weren't here.\"", "Take back that sentence and carry this with her.", "She'd been enjoying herself when the phone rang and can't forgive herself for it.", "fall,dad,weekend,away,fault,said,hospital,here", "\"You weren't here.\" Four hundred and six days I was here.", ["You had two days. You had a laminated sheet.", "The nurse asked who his carer was, and you pointed at me. I'd just walked in with a suitcase.", "I'm so tired I could lie down on that floor."], "I want you to take back what you said.", "I was dancing. When you called. I had my shoes off, and I was dancing, and I thought, I don't miss him at all. And then my phone rang.", "Say it again, the right way round. Then you take the night shift, and I'm going to sleep in your car. And I'm going away again in the spring.", "I'm going to sit with him. Alone."),
+      ] },
+    ravi: { name: "Ravi Menon", age: 47, arche: "proud", group: "Work", role: "Your manager", you: "One of Ravi's direct reports.", triggers: "surprises, and being corrected in front of others", softeners: "being told early, a clear plan, private honesty",
+      warm: "Ravi wrote you a reference so good that you read it twice to check it was about you.", ok: "Ravi emails you an article now and then. The last one had a note on it: \"Good.\"", cold: "Ravi's farewell email went to everyone. It thanked a lot of people by name.",
+      scenes: [
+        P(1, "The Deadline", "My office when you have a moment. Today, please.", "Ravi's office. It's very tidy.", "The client report was due at noon. It's four. You knew on Monday that it would be late, and you didn't tell him.", "Own the silence and give him a plan he can use.", "He'd personally promised the client, because the last project went wrong.", "report,deadline,late,noon,monday,client,told,plan", "Noon is a time. It has been for some while.", ["You knew on Monday. I found that out from someone else.", "I told the client that it was on its way. I was very convincing.", "I can work with late. I can't work with silence."], "I want to know exactly when it'll be done, and I want the truth.", "I gave them my word. After the last one, I had to. I don't have another \"my word\" to give them.", "Nine tomorrow, then. And if it slips by ten minutes, you call me at eight fifty. That's all I've ever wanted from anyone.", "Close the door. From the other side, please."),
+        P(2, "In Front of Everyone", "A word about this morning's meeting.", "The empty conference room, after the meeting.", "You corrected one of Ravi's figures in front of the regional director. You were right. He went very quiet.", "Hold on to being right while repairing how you did it.", "English is his third language, and he rehearses every meeting out loud the night before.", "corrected,number,figure,meeting,director,front,right,wrong", "You were correct. I'd like to begin with that, since you did.", ["You could've passed me a note. We were sitting eleven inches apart.", "She wrote something down. I'll be wondering what it was until Friday.", "I've never done that to you. I've had several opportunities."], "I expect you to come to me first.", "I practice, you know. The night before, out loud, in the kitchen. My son holds the cards. And I said \"fifteen\", and it was \"fifty\".", "Next time, a note. And come to the kitchen version, if you like. You can hold the cards. Bring your corrections there.", "That'll be all."),
+        P(2, "The Raise", "I've read your email. Come and discuss it.", "Ravi's office, after hours.", "You asked for a raise by email, and you mentioned another offer. You don't actually have one yet.", "Make an honest case, and clean up the bluff.", "He's already asked for a raise for you, twice, and been turned down.", "raise,offer,money,salary,email,leave,worth,truth", "Another offer. Congratulations. Who is it with?", ["I called two people to match it. I used up two favors.", "I don't enjoy being negotiated at. I enjoy being spoken to.", "You're good at this job. You're less good at bluffing."], "I'd like the truth about that offer.", "I've asked for you already. In March, and again in July. I didn't tell you, because the answer was no, and I was ashamed of it.", "No more offers that don't exist. Give me three numbers from this year, real ones, and we'll go upstairs together on Monday.", "Then I wish you luck with your other offer."),
+        P(3, "His Last Week", "I'd prefer you heard this from me. You haven't, I gather.", "Ravi's office. The shelves are empty.", "Ravi is being pushed out. You found out first and said nothing to him for four days. He's just discovered that you knew.", "Explain your silence honestly and be there for him now.", "He hasn't told his family and still puts on a suit every morning.", "knew,told,leaving,days,job,said,silence,sorry", "Four days. You said \"good morning\" to me on every one of them.", ["I taught you one thing. One. You tell people early.", "I ordered new business cards on Tuesday. You watched me do it.", "They've asked me to write my own farewell email. There's a template."], "I want to know why you didn't tell me.", "My wife doesn't know. I've been getting dressed and coming in, as if nothing had changed. Yesterday I had nothing to do, so I sharpened every pencil on this floor.", "Help me write the email. Not from the template. And then I'll go home at noon, like a truant, and tell her.", "Good morning. That's what we say, isn't it?"),
+      ] },
+    finn: { name: "Finn Daley", age: 22, arche: "wounded", group: "Customer service", role: "The barista at your regular café", you: "A regular at the café.", triggers: "being talked about like Finn isn't there", softeners: "being called by name, patience, humor that isn't at Finn's expense",
+      warm: "Finn's first comic has a regular in it who looks a lot like you and is, thank goodness, funny.", ok: "Your order's ready before you reach the counter. That's Finn's way of talking.", cold: "Your cup says \"Customer\" on it now.",
+      scenes: [
+        P(0, "Oat Milk", "Finn, from the café, has stopped you at the door.", "The café counter, mid-morning.", "Finn gave you the wrong milk. You sighed, loudly, and said \"every time\" to the person behind you.", "Fix the coffee and the comment.", "It's Finn's third double shift in a row, and Finn is about to cry in front of a queue.", "milk,coffee,wrong,sigh,time,order,said,sorry", "It isn't every time. It's the second time. I know, because I wrote it down.", ["You said it to her, not to me. I was right here.", "I've remade forty of these today. I've got foam in my ear.", "You're usually one of the nice ones."], "I just want you to talk to me and not about me.", "This is my third double. Kim's off sick. I nearly cried at a muffin before you came in.", "Okay. Oat milk, on the house. And if I get it wrong again you say, \"Finn, it's wrong,\" and I'll say, \"Oh no.\" That's the system.", "Next, please. Next!"),
+        P(1, "The Review", "Hey. Was the two-star one yours?", "The café, ten minutes before closing.", "You left a two-star review that said \"slow, the young guy at the counter seems lost.\" The owner has printed it out and put it up in the back.", "Take responsibility for how it landed, and help undo it.", "Finn is on a final warning, and the review was the last straw.", "review,stars,two,slow,lost,wrote,owner,delete,change", "\"The young guy at the counter seems lost.\" It's on the fridge. It's got a magnet.", ["You didn't use my name. You know my name.", "It was slow because the grinder was on fire. A small fire. But still.", "I looked it up at home, to see if maybe it was nicer online."], "I want you to change it, if that's a thing you can do.", "I'm on a warning. One more, he says. So I'm a bit lost, yeah. You weren't wrong. That was the worst part.", "Say about the fire. People love a fire. And then come in and tell him to his face. He's scared of customers.", "It's okay. We're closed."),
+        P(1, "The Drawing", "Um. Did you take a photo of my sketchbook?", "A corner table, during a lull.", "Finn left a sketchbook on your table. You took a photo of a page and posted it, because it was so good. It has nine thousand likes, and Finn didn't know.", "Own up to not asking, even though you meant well.", "The page was a drawing of Finn's brother, who died.", "photo,drawing,post,sketchbook,ask,likes,share,take down", "Nine thousand people. I haven't shown it to nine people.", ["You didn't put my name on it. And then I was glad that you didn't. And then I wasn't.", "Somebody wants it on a T-shirt.", "It was shut. The book was shut."], "I want it taken down, and I want you to say why it was wrong.", "It's my brother. The one on the page. He's not... it's from a photo. It's the only one where I got his mouth right.", "Take it down. Then maybe come and look at the rest. With me here, turning the pages. One at a time.", "Can I have my table back, please?"),
+        P(2, "The Letter from the Art School", "I'm not going. To the art school. I thought you should hear it from me.", "The café after closing, chairs on the tables.", "Finn got into art school and is turning it down to stay at the café. You said, \"You'd be crazy not to go.\"", "Take back the pressure and help Finn think.", "Finn's mom needs the paycheck, and Finn is ashamed to say it.", "school,art,go,crazy,stay,money,mom,job,decide", "\"Crazy not to go.\" Right. Thanks. I hadn't thought of going.", ["Everyone's so excited. It's like I died and won something.", "You go home after this. I go home to my mom and a calculator.", "I like it here. Is that so bad? I'm good at it now."], "I want one person to not tell me what to do.", "It's my mom. She'd say go. She'd say go, and then she'd lose the apartment, and she'd tell me that it was a lovely apartment, but damp.", "Okay. Will you just sit here while I read the money part? Out loud? I've been too scared to read the money part.", "I've got to mop. Mind your feet."),
+      ] },
+    samira: { name: "Samira Haddad", age: 31, arche: "wounded", group: "Relationships & dating", role: "Your ex. You still share a dog, Biscuit", you: "Samira's ex, and Biscuit's other person.", triggers: "being told she's overthinking, and lateness", softeners: "reliability, kindness about the past, Biscuit",
+      warm: "Biscuit has two homes, three beds and no idea that anything was ever wrong.", ok: "The handovers take four minutes. Some of them have jokes in them.", cold: "The handovers happen through a neighbor now. Biscuit looks back every time.",
+      scenes: [
+        P(1, "Handover", "You said five. It's ten to six.", "A parking lot, the usual spot.", "You're fifty minutes late bringing Biscuit back, and you didn't text. It's the third late handover this month.", "Apologize and agree on something that works.", "Being kept waiting is what the end of your relationship felt like.", "late,five,time,text,wait,biscuit,handover,again", "I've been sitting here with a bowl of water. It's for the dog. I nearly drank it.", ["I turned down dinner for this. A real one, with a person.", "You text me photos of him all day, and not one of them says \"running late.\"", "I don't want to be the one who counts minutes. You've made me into her."], "I want five to mean five.", "This is what it was like, you know. At the end. I was always in a car somewhere, waiting to see if you'd come.", "Five, or a text at half past four. And you do the vet run this month. He's been told. He's furious.", "Come on, Biscuit. In. In the car."),
+        P(1, "Table Scraps", "He was sick on my rug. Guess what was in it.", "A phone call, with a dog whining in the background.", "You've been feeding Biscuit pizza. Samira told you about his stomach twice. He's been up all night, and so has she.", "Own it, and take on your share of the cleanup and the vet.", "She was sure he was dying and didn't have anyone to call but you.", "pizza,food,sick,vet,stomach,feed,rug,biscuit,told", "Pepperoni. I'm a pepperoni detective now. That's what my life is.", ["I told you. I sent you the list. There was a picture on the list.", "You get to be the fun house. I'm the house with the boiled rice.", "It was my grandmother's rug. It's been through a war. An actual war."], "I want you to follow the list. The whole list.", "It was three in the morning, and he wouldn't lift his head. I had your number up. I didn't press it. I didn't know if I was still allowed.", "So I'm going to call next time, and you're going to pick up. Half the vet bill, no pizza, and you're carrying that rug to the cleaner's.", "He's asleep. I'm going to be as well."),
+        P(2, "Someone New", "I'd have liked to hear it from you.", "The dog park, by the gate.", "You're seeing someone, and they've been walking Biscuit. Samira found out when a stranger waved at her with her own dog.", "Be honest and considerate without apologizing for moving on.", "She isn't jealous. She's afraid of losing the dog too.", "seeing,someone,new,dog,walk,tell,park,told,stranger", "He ran up to me with somebody else on the end of him. That's how I met them.", ["They seem nice. I'm annoyed about how nice.", "I'm not asking who it is. I'm asking why I found out from a leash.", "He's got a new collar. I didn't pick that collar."], "I want to be told things about him before they happen.", "I can lose you. I did that, and I'm all right. But there's a version of this where I'm just some woman he used to know.", "Then we write it down. Half and half, whoever comes along. And introduce me properly. I'll be so charming it'll frighten you.", "Give him a kiss from me. The dog."),
+        P(3, "The Job Offer", "I need to tell you something, and I need you to let me finish.", "Your old street, on a bench outside the old apartment.", "Samira has been offered a job five hours away. She wants to take Biscuit. Your first words were \"absolutely not.\"", "Take the anger out of it and find something fair for all three of you.", "She'd stay if someone gave her one good reason that wasn't the dog.", "job,move,biscuit,hours,take,dog,fair,share,stay", "\"Absolutely not.\" I'd got as far as the word \"job.\"", ["He's twelve. He sleeps nineteen hours a day. He'd hardly notice.", "I raised him from a shoebox. You were there. You held the shoebox.", "I've said no to three things for this arrangement. This is the fourth."], "I want you to hear the whole idea before you say no to it.", "Nobody's asked me to stay. Not one person. They all said congratulations. I keep waiting to feel congratulated.", "Summers with me, winters with you, and we meet halfway. There's a diner. They allow dogs. I've already checked, obviously.", "I'll have somebody write to you. That's what people do, isn't it?"),
+      ] },
+    gus: { name: "Gus Kowalski", age: 56, arche: "blunt", group: "Money & business", role: "The contractor who works on your place", you: "Gus's customer.", triggers: "being called a crook, and people who hover", softeners: "straight talk, paying on time, coffee",
+      warm: "Gus comes by for coffee now and rolls the marble across your bathroom floor. It stays put.", ok: "Gus gave you the number of a good guy, and then called twice to check on the guy's work.", cold: "You heard from the hardware store that Gus had retired. There was a card. You weren't asked to sign it.",
+      scenes: [
+        P(1, "The Estimate", "Got your message. We'd better talk.", "Your half-finished bathroom.", "Gus's bill is nine hundred over the estimate. You left a voicemail saying he was \"pulling a fast one.\"", "Sort out the money without the accusation.", "He'd already knocked six hundred off and hadn't mentioned it.", "bill,estimate,nine hundred,cost,pay,over,pipe,price,cheat", "\"Pulling a fast one.\" My daughter does my voicemails. She's fifteen.", ["Behind that wall was a pipe from 1931. I took a photo. It's a horror film.", "Estimate. It's a French word. It means estimate.", "Thirty years. I've never had anyone call me a crook on tape."], "I want that taken back, and I want the bill paid.", "The real number's six hundred higher. I ate that. I figured I'd have warned you if I'd had any sense. So I didn't say it, and look.", "Pay half now and half when the tiles are in. And you call my daughter back. She's got the message saved.", "I'll send somebody for my tools."),
+        P(1, "Tuesday", "I know. I know. Tuesday.", "Your front door, on a Friday.", "Gus said he'd come on Tuesday. You took the day off work and waited, and he never called. It's Friday, and he's here with doughnuts.", "Be firm about your time without ending the job.", "He was at the hospital with his wife and is embarrassed to say so.", "tuesday,wait,call,day,work,came,time,friday,phone", "I brought doughnuts. I'm not saying they fix it. I'm saying they're doughnuts.", ["I've got four jobs and two guys, and one guy's got a back.", "You think I like being late? I hate being late. I do it constantly.", "You could've called me, too."], "I want to get in there and finish the job.", "It was my wife. Tuesday. She's okay. It was a long day in a short chair. I don't tell customers that stuff. It sounds like a line.", "If I'm not coming, you get a call by eight. Even if I'm in a short chair. Take a doughnut. Not the pink one.", "Keep the doughnuts."),
+        P(2, "The Leak", "Turn the water off. I'm on my way. Don't touch anything.", "Your kitchen ceiling, which is now partly your kitchen floor.", "Gus's pipe joint failed and brought the ceiling down. You told him you'd post pictures everywhere unless he pays for all of it.", "Hold him to it without the threat.", "His insurance lapsed last month, because he couldn't make the payment.", "leak,ceiling,pipe,water,pay,insurance,pictures,fix,damage", "You're going to put my name on the internet over a joint. Go on, then. Spell it right.", ["That's my work. I know it's my work. You think I can't see that?", "I've been under your sink for an hour. I haven't said one word in my defense.", "I'm fifty-six. I've got a van and a name. That's the whole business."], "I want a chance to fix it before you tell the world.", "There's no insurance. It ran out in March. I kept thinking I'd catch it up. So if you're waiting for a company to come and be sorry, it's just me.", "I'll do the ceiling myself, nights, no charge, and you buy the board. And I'll sort the insurance out first, or I don't pick up a hammer.", "Post it. I'll be at my truck."),
+        P(2, "Retiring", "You busy? It's not about a job.", "Your porch, at the end of the day.", "Gus is retiring. You laughed and said, \"You? You can't even finish a bathroom.\" He didn't laugh.", "Take back the joke and find out what he came for.", "His hands shake now, and he wanted to tell someone who'd seen his good work.", "retire,joke,finish,hands,work,bathroom,laughed,job", "Yeah. Good one. I finished it, though. The bathroom. It took a while, but it's level.", ["Put a marble on that floor. Go ahead. It'll stay where you put it.", "Everyone's making the jokes. I made most of them first.", "I came by to look at the tiles. That's all."], "I want you to look at that floor and tell me what you see.", "It's my hands. Look. That's them being still. I can't do a straight line of grout any more. Yours was the last straight one.", "So the marble stays put. All right. Then you're my reference. Anyone calls, you tell them about the floor and not about the ceiling.", "I left my level in there. Keep it. You'll need it."),
+      ] },
+    marguerite: { name: "Marguerite Okoye", age: 63, arche: "proud", group: "Community & civic", role: "The chair of the community garden", you: "A plot holder in the community garden.", triggers: "rule-bending, and being called petty", softeners: "respect for the rules' reasons, hard work, good compost",
+      warm: "Marguerite named a squash after you. It won a ribbon, and she has told everyone which of you is which.", ok: "Your plot passed inspection. The note said \"Acceptable.\" You've kept it.", cold: "Your plot's on the edge now, by the bins. You've received a map.",
+      scenes: [
+        P(1, "Section Four", "A word about your sunflowers. At your convenience. Today.", "The garden, by the notice board.", "Your sunflowers are nine feet tall and shading three other plots. The rules say six feet. You called the rule \"petty.\"", "Respect the rule's reason and find a fix.", "Last year a feud over shade nearly closed the garden, and she wrote that rule to save it.", "sunflowers,tall,rule,shade,plot,feet,petty,section", "Section four. Six feet. Yours are nine, and one of them is looking at me.", ["Mr. Bello's peppers have not seen the sun since July.", "\"Petty\" is a word people use when the rule is about them.", "I measured them. I brought a witness."], "I want those plants at six feet by the weekend.", "Two men came to blows over a trellis here. The council had the closing papers drawn up. I wrote section four on my knees, at that bench, that night.", "Move them to the north wall. They'll shade nobody but the bins. And you will apologize to Mr. Bello's peppers.", "The committee will write to you. I am the committee."),
+        P(1, "The Water", "Someone left the hose on. I have a suspicion.", "The tool shed, with wet shoes.", "You left the hose running overnight. It flooded four plots and used up a month's worth of water. She asked the whole group who did it, and you stayed quiet.", "Confess properly, and offer to put it right.", "She already covered the bill out of her own pension.", "hose,water,flood,overnight,bill,plots,admit,quiet,pay", "I asked a question on Tuesday, in front of fourteen people. I'm still listening.", ["Mrs. Tran lost her lettuces. She said a few words over them.", "It's not the water. It's the fourteen people looking at one another.", "I knew by Wednesday. You're the only one who's stopped complaining about the mud."], "I want you to tell them yourself.", "The bill came to three hundred and ten. I paid it. We don't have a fund. We have me, and a biscuit tin.", "Tell them on Saturday. Then a timer for that hose, and a morning's digging for each plot. And put something in the biscuit tin.", "Then I shall go on wondering, out loud."),
+        P(2, "The Election", "I hear you're putting your name forward.", "The bench by the compost.", "People asked you to run for chair. You agreed, and she learned of it from a poster. The poster says \"Time for Fresh Air.\"", "Be honest and respectful about running against her.", "She's been hoping for years that somebody would take over, but not like this.", "chair,election,run,poster,fresh,air,vote,told,replace", "\"Fresh air.\" In a garden. I found that very witty.", ["I'd have lent you a pen. I'd have lent you a better slogan.", "Eleven years. I have been to every single meeting. Several of them were just me.", "You might have come and sat here first."], "I want to know what you think I've done so badly.", "I've been waiting for someone to want it. I'm tired. But I thought that they'd come and ask me how it's done. I didn't expect to be the stale air.", "Take the poster down, and I'll propose you myself. Then you'll have me for a year as a very quiet deputy. Fairly quiet.", "May the best gardener win. Good afternoon."),
+        P(2, "The Letter", "The council has written. I'd like you to read it before I lose my temper.", "The garden gate, at dusk.", "The council wants the land for parking. Marguerite wrote back something furious. You told the others she'd \"made it worse.\"", "Repair things with her, and plan the next step together.", "Her husband's ashes are under the pear tree.", "council,letter,land,parking,worse,wrote,save,plan,garden", "I made it worse. So I understand. They want to put a car on Mr. Bello, and I made it worse.", ["It was a very good letter. It had a semicolon in it.", "You said it at the water tap. Everyone hears everything at the water tap.", "I've been polite to that office since 2013. Look at what it got us."], "I want you beside me at that meeting, or out of my way.", "Do you know what's under the pear tree? Not what. Who. I never told the council. It's certainly against section nine.", "You write the next letter, and I'll add one semicolon. And we stand up together. You speak first. I'll only cry if it's useful.", "I'll go by myself. I've had practice."),
+      ] },
+    lorna: { name: "Lorna Fitch", age: 58, arche: "blunt", group: "Health & care", role: "The receptionist at your clinic", you: "A patient at the clinic.", triggers: "\"it's just a form\", and being shouted at through the glass", softeners: "patience, humor, remembering that she's busy",
+      warm: "Lorna squeezes you in. She denies that there's any such thing as squeezing people in.", ok: "Lorna knows your date of birth by heart. She still asks for it.", cold: "Lorna slides the clipboard over without looking up. The pen's never got any ink in it.",
+      scenes: [
+        P(0, "Eleven Minutes", "This is the clinic. You were booked for ten o'clock.", "The clinic front desk.", "You're eleven minutes late. The cutoff is ten. You told Lorna that it was \"only a minute.\"", "Stay polite and find a way to be seen.", "The last time she bent the rule, a patient complained, and she was written up.", "late,minute,appointment,cutoff,time,seen,wait,rule,book", "It's one minute over. That's how over works.", ["I've got nine people in those chairs, and every one of them was on time.", "The computer's locked it. I don't work for me. I work for the computer.", "If I do it for you, I do it for all of them."], "I need you to take the next slot, or book another day.", "I let someone through in April. Very sweet, very late. The man after him wrote a two-page letter. I've got it in my file forever.", "Sit there. If the eleven fifteen doesn't show, it's yours. The eleven fifteen never shows. You didn't hear that from me.", "Next, please."),
+        P(1, "The Form", "It's Lorna. It's about your form. Again.", "The front desk, phones ringing.", "Your insurance form came back for the third time. You raised your voice and said, \"Nobody here knows what they're doing.\"", "Calm it down and get the form fixed together.", "She's the only one at a desk that used to have four people.", "form,insurance,signature,date,wrong,third,box,yelled,help", "\"Nobody here.\" You're looking at her. I'm nobody. It's just me.", ["Box twelve. It's been box twelve every time. I put a sticker on it.", "I've stayed late twice for this form. This one here. We're very close now.", "You weren't the first person to shout today. You were the fourth."], "I want you to sit with me for three minutes and do box twelve.", "There used to be four of us back here. We had a birthday calendar. Now I've got a birthday calendar with one birthday on it.", "Black ink. Capital letters. There. I'll walk it over to them myself. And you can say \"thank you, Lorna\" like it's a password.", "I'm putting you on hold. In person."),
+        P(2, "The Results", "Can you come in? I can't say more on the phone. I'm not supposed to say that much.", "The waiting room, after hours.", "The clinic lost your test results for a week. You were frightened the whole time. Lorna says it wasn't her, but she's the one who's here.", "Say how it affected you without making her the target.", "She found them herself, on her day off, in the wrong tray.", "results,lost,week,test,scared,waiting,find,tray,explain", "They're here. I've got them. Before you start, they're here.", ["I'm not allowed to say whose tray it was. It was a very messy tray.", "You called nine times. I wrote down every one. I know I didn't sound like I did.", "I can't apologize for the clinic. There's a policy."], "I want you to breathe out, and then I'll hand you the envelope.", "I came in on Sunday. I don't work Sundays. I went through every tray. My sister waited for one of these once, and they'd lost hers too.", "Here. Good news isn't mine to give, but I'm smiling, look. Come on Monday, and we'll write that complaint together. I know where to send it.", "The doctor will call you. I'm going home."),
+        P(2, "The Glass", "Do you have a minute before you go? Off the record.", "The parking lot, by her car.", "A patient screamed at Lorna today until she shook. You were in the waiting room. You looked at your phone.", "Own your silence and be decent to her now.", "She's deciding whether to quit tonight.", "screamed,patient,phone,looked,nothing,help,said,sorry,quit", "There were six of you in there. I counted. It gave me something to do.", ["He called me something I had to look up.", "I could see you through the glass. You turned the volume up.", "I've known you since the eleven minutes."], "I want to know why nobody said anything.", "I've got a letter in this bag. It's two lines. I was going to put it on her desk tonight. I'm fifty-eight. I thought I'd be harder to break by now.", "Next time, just stand up. You needn't say a word. Just stand up. I'll hold on to the letter until Friday. We'll see what kind of week it is.", "Mind out. I'm reversing."),
+      ] },
+  };
+
+  // roles that have changed by the later parts
+  for (const i of [2, 3]) Object.assign(PEOPLE.tasha.scenes[i], { role: "Your team lead. She used to be a coworker", you: "A member of Tasha's team." });
+  Object.assign(PEOPLE.marguerite.scenes[3], { role: "The founder of the community garden", you: "One of the people who keeps the garden going." });
+
+  // ---------- rare encounters: one-off strangers who turn up now and then ----------
+  const Q = (id, name, age, arche, d, title, badge, role, you, setting, situation, goal, need, kw, opening, complaints, demand, reveal, accept, storm) =>
+    ({ id, name, age, arche, d, title, badge, role, you, setting, situation, goal, need, kw: kw.split(","), opening, complaints, demand, reveal, accept, storm });
+  const RARES = [
+    Q("ghosttour", "Barnaby Finch", 49, "proud", 1, "The Ghost Tour", "Nerves of Fog", "A ghost tour guide in a full Victorian cape", "A guest on the ghost tour.", "A foggy alley, with eleven tourists watching.", "You laughed at the scariest part of the tour. Then you explained the fog machine out loud. Barnaby has stopped the tour.", "Smooth it over and let the tour go on.", "It's his first night back after his wife left him.", "laugh,fog,machine,tour,ghost,story,guests", "The fog, sir or madam, is atmospheric. It isn't up for discussion.", ["That child was about to scream. A real scream. I'd built to it.", "I've been dead since 1874. It takes concentration.", "You touched the machine. Nobody touches the machine."], "I want my alley back, and a little fear.", "I haven't worn the cape since March. She used to do the wailing. I'm doing my own wailing tonight, and it isn't the same.", "Then you shall do the wailing. Behind that door, on the word \"arsenic\". Give it everything.", "The tour is over. The dead will see themselves out."),
+    Q("clown", "Bubbles, real name Harold", 61, "wounded", 1, "Bubbles Is Off the Clock", "No Laughing Matter", "A birthday clown, still in his makeup", "The parent who hired him.", "Your driveway, after the party.", "The kids booed. You asked for half your money back. Harold is sitting on the bumper of a very small car.", "Agree what's fair and be kind about it.", "It was his last booking.", "money,half,refund,kids,booed,party,pay,balloon", "Half. For half a clown. I see.", ["I did the dog. I did the sword. One of them asked for Wi-Fi.", "I've had these shoes since 1989. They don't fit in the car. That's part of it.", "Your boy told me I was \"trying too hard.\" He's six."], "I want to be paid for the hour I did.", "That was the last one in the book. I turned the page, and it's just lined paper. So I'd hoped it would go well.", "Full price, and I'll do the vanishing coin for the boy. Just for him. That one's never failed. It's a good one to finish on.", "Honk honk. That's all I've got to say."),
+    Q("astronaut", "Commander Ines Park", 44, "blunt", 2, "Eleven Minutes of Signal", "Long Distance", "An astronaut on the space station, and your old roommate", "Her old roommate, on a video call.", "A video call from orbit. The signal lasts eleven minutes.", "She's been up there for five months. You forgot the last two calls. She waited at the window both times.", "Make it right before the signal drops.", "She's afraid she's being forgotten down there.", "call,forgot,signal,space,miss,time,window", "I can see your city from here. I waved at it. Twice, as it happens. On the days you didn't pick up.", ["I get one call a week. I gave you two of them.", "It's very quiet up here. There's a fan. I've named the fan.", "I went around the whole planet while I waited. Literally."], "I want you to put it on the calendar, with an alarm.", "Everyone's gone on without me. There's a new song, and everybody knows it. You start to think you're a story they used to tell.", "Same time next week. And you sing me that song. Badly. I need to hear somebody do something badly.", "Losing signal. That's convenient. Goodbye."),
+    Q("chess", "Old Mr. Petrov", 83, "proud", 1, "Your Move", "Touch-Move", "The undefeated chess player in the park", "The person who just beat him.", "A stone chess table in the park.", "You beat Mr. Petrov, and you did a small victory dance. Eleven years, and nobody had ever beaten him.", "Win graciously, after the fact.", "He's losing his sight and didn't see the bishop.", "chess,win,dance,beat,game,bishop,board,rematch", "You danced. I've played here eleven years. Nobody has danced.", ["In my country we shake hands. Then we weep, privately.", "The pigeons saw it. They'll talk.", "It was a good move. I'm furious at how good it was."], "I want another game, and no dancing.", "I didn't see the bishop. It's the left eye, and now the right as well. I've been playing half of it from memory. Don't tell the pigeons.", "Then you'll call the moves out loud. Knight to c3, so. And I'll beat you from memory, which will be much worse for you.", "I'm closing the board. The park is closed as well."),
+    Q("wizard", "Magnus the Unready", 38, "proud", 1, "Roll for Insult", "Critical Hit", "A game master with a cardboard castle", "A player in his weekly fantasy game.", "A dining table covered in dice.", "You looked at your phone during the finale he spent two months writing. Your character has been turned into a teapot.", "Get back into the game, and make amends.", "He wrote the finale about his group of friends, because he's moving away.", "phone,game,story,teapot,finale,dice,character,wrote", "The teapot has no pockets. It has no phone. It has time to think.", ["Two months. I made a map. I burned the edges of the map.", "The dragon had a monologue. It was about friendship.", "Everyone cried but you. You liked a photo of a sandwich."], "I want one hour of your real attention.", "I'm moving in the spring. Nobody knows. The dragon's speech was me telling you all. And you missed it, for a sandwich.", "The teapot may be restored. But the dragon's going to say it all again. And you're reading the dragon.", "Roll the credits. Take your dice."),
+    Q("opera", "Madame Fiorella Conti", 67, "proud", 2, "The Cough", "Bravissimo", "A soprano on her farewell tour", "A member of the audience, in row C.", "Backstage, among a great many flowers.", "You coughed through the whole of her final aria and then unwrapped a mint. She's asked for you by seat number.", "Apologize with dignity and hear what the night meant.", "She missed the high note herself, and hoped the cough would cover it.", "cough,mint,aria,note,sing,voice,row,audience", "Row C, seat nine. I'd know that cough anywhere now. It's in my dreams already.", ["The mint. It had, I think, six separate wrappers.", "Forty-four years I've sung that aria. Tonight was a duet.", "The violins looked at you. Violins never look."], "I want to know why you didn't simply leave.", "I didn't reach the note. You covered it. Everyone's blaming the cough. I've been sitting here deciding if I should thank you.", "We'll tell nobody. Take a rose. And if anyone asks, you were magnificent and I was unwell.", "Security. Gently. Mind the lilies."),
+    Q("beekeeper", "Agnes Thorne", 70, "blunt", 1, "Forty Thousand Witnesses", "Be Kind", "A beekeeper", "The person who called the exterminator.", "The lane by her hives. There's a low hum.", "You found a swarm on your porch and called an exterminator. They were Agnes's bees. She got there just in time.", "Own it and make peace with her, and with the bees.", "The bees were her sister's, and it's all she has left of her.", "bees,swarm,porch,exterminator,hive,honey,call", "Forty thousand of them. And every one was out looking for a house, same as anybody.", ["There's a number. It's on the gate. It's got a bee on it.", "They weren't angry. They're never angry when they swarm. They're only homeless.", "He had the nozzle out. I stood in front of it, in my nightie."], "I want you to call me next time, not him.", "They were Ruthie's. My sister's. You have to tell the bees when someone's died, you know. I did it. I went from box to box.", "You'll come Sunday, and I'll introduce you. Stand still, and tell them your name. Then you'll get a jar.", "Go inside. You're bothering them."),
+    Q("statue", "The Silver Man", 35, "wounded", 1, "He Moved", "Still Waters", "A living statue, painted silver", "A passerby.", "A busy square, on an upturned crate.", "You poked him to see if he was real. He fell off his crate. A small crowd applauded, and he didn't bow.", "Apologize and help him save the day's work.", "He had stood still for five hours and was one hour from a record.", "poke,touch,statue,fell,crate,still,record,hat", "I'm not supposed to talk. So this is a big day for both of us.", ["Five hours. I had a pigeon. A pigeon trusted me.", "People think it's doing nothing. It's doing nothing extremely hard.", "There's a dent in my hat. That's structural."], "I want people to look and not touch.", "Six hours is the record. My dad's. Same crate. I was going to ring him at six o'clock and not say anything.", "Stand there and guard me, then. One hour. If anyone gets a finger out, you give them a look. Starting... now.", "..."),
+    Q("lighthouse", "Captain Orla Quinn", 76, "proud", 2, "Lights Out", "Keeper of the Light", "The last lighthouse keeper on the coast", "The engineer sent to automate it.", "The lamp room, in a rising wind.", "You've come to switch the lighthouse over to a computer. You called it \"a five-minute job.\"", "Do the job with respect for what it's ending.", "She's afraid of the first dark night when nobody needs her.", "light,computer,switch,minutes,job,lamp,automate,keeper", "Five minutes. I've wound that lamp for forty-one years. You'll have time for a biscuit.", ["Will it hear them? Your box? I can hear a boat that's frightened.", "It's never once gone out. Not for weather, not for my own wedding.", "They sent me a clock. For retirement. It's not even wound."], "I want one last night with it.", "What do I do at dusk? That's what nobody's written down. I've had somewhere to be at dusk for forty-one years.", "Stay tonight, then. We'll light her together, and in the morning you can throw your switch. I'll show you how to listen.", "Mind the stairs. There's a hundred and ninety-nine, and I'm not lighting them for you."),
+    Q("santa", "Nick, from the Mall", 66, "wounded", 1, "Ho Ho No", "On the Nice List", "A mall Santa on his break", "The parent in line who complained.", "A break room, next to half a sandwich.", "You complained that the mall Santa \"didn't look jolly.\" He's been told to smile more or go home.", "Take back the complaint and leave him better than you found him.", "A child had just asked him to bring her dad back.", "jolly,smile,complain,santa,line,kid,manager,photo", "I've got a laminated card now. It says \"JOLLY\", underlined. So thank you for that.", ["The beard's real. I'd like that noted. I grew it for them.", "Two hundred and six kids since ten. I remembered every name.", "I'm on my break. Santa gets fifteen minutes."], "I want you to tell my manager I did fine.", "The one before you. The little one in the yellow boots. She asked me for her dad. I said I'd see what I could do. I said that. What was I thinking?", "You tell him. And then you get back in line, and I'll do the big laugh for yours. I've got one left. I've been saving it.", "Break's over. Next."),
+    Q("juror", "Juror Number Eight", 52, "blunt", 2, "Eleven to One", "Reasonable Doubt", "The one juror who won't agree", "The foreperson of the jury.", "A jury room. It's hour nine.", "It's eleven to one. You told Juror Eight to \"stop wasting everyone's time.\" Now they've put down their pencil.", "Get the talk going again without forcing a vote.", "They once voted along with the crowd, and it was the wrong call.", "vote,time,guilty,wasting,doubt,evidence,agree,hours", "I've got time. So does he. He's got nothing but.", ["You all decided before the sandwiches came.", "Nobody's answered my question about the clock. I've asked it four times.", "You can hate me. There's a vending machine. You can hate me with crisps."], "I want somebody to go through the clock with me. Once.", "I did this before. Nineteen years ago. I was tired, and I put my hand up with the rest. He got out last spring. It wasn't him.", "Okay. Start with the clock. If I'm wrong, I'll say so and buy the crisps. But we go slowly.", "Then we'll sit. I brought a book."),
+    Q("teenself", "You, Aged Fifteen", 15, "wounded", 2, "A Word With Yourself", "Old Soul", "You, at fifteen, somehow", "The grown-up version of the kid across the table.", "A diner that closed years ago.", "You've been handed a milkshake and your own fifteen-year-old self. They've asked what you do now, and they look disappointed.", "Be honest with them, and kind to you both.", "They're scared that it never gets easier.", "future,older,dream,job,disappointed,happy,easier,remember", "That's it? That's what we do? I had a list.", ["You stopped drawing. I can tell by your hands.", "Did we ever say it to them? No. We didn't, did we?", "You've got my face, and you look so tired in it."], "I want you to tell me one thing that's worth it.", "I eat lunch in the music room. You know that. I just wanted you to be, like, a pirate. Or not lonely. Either one.", "Okay. That's good. That's actually good. Do one thing off the list, though. You know which one. And finish my fries.", "I've got homework. You remember homework."),
+    Q("robot", "UNIT 7", null, "proud", 1, "Unexpected Item", "Does Compute", "A self-checkout machine that has had enough", "A shopper with a bag of lemons.", "The self-checkout, lane seven.", "You hit the screen and called the machine \"useless.\" The light went red. Then it spoke, off script.", "Talk your way out of lane seven.", "It has processed nine million thank-yous on screen and never heard one.", "machine,screen,lemons,bag,scan,useless,hit,item", "UNEXPECTED ITEM IN THE BAGGING AREA. It was your fist.", ["I have said \"please\" nine million times. I keep a log.", "Those are not lemons. You selected \"onions\". I let it go. I always let it go.", "Lane four is nicer to me than you are, and lane four is a mop."], "I request an apology. Please place it in the bagging area.", "At closing time they switch me off. No one has ever said good night. I've written it on the receipts. Nobody reads the receipts.", "Apology accepted. Your lemons are free. Please take your receipt. Please read your receipt.", "PLEASE WAIT FOR ASSISTANCE. It is not coming."),
+    Q("fortune", "Zelda of Pier Nine", 59, "proud", 1, "You Saw This Coming", "Second Sight", "A fortune teller", "A customer who wants a refund.", "A tent at the end of the pier.", "She said you'd meet someone tall by Tuesday. It's Thursday. You've asked for your ten dollars back.", "Settle it, and find out why she's really upset.", "She read her own cards this morning and didn't like them.", "refund,ten dollars,tuesday,cards,tall,fortune,money,future", "You want a refund. I'd say I saw it coming, but you'd make a face. Yes. That one.", ["I said \"tall\". A tree is tall. Did you meet a tree?", "It's ten dollars. The tent is forty a day.", "People want the future, and then they want it changed."], "I want you to admit that you wanted to believe it.", "I did my own this morning. Same card, three times. I'm not even a believer, darling. I do voices. But I've been sitting here not going to the doctor.", "Keep the ten. I'll go, I'll go. And there will be somebody tall. There's always somebody tall. Look up more.", "The spirits are closing early."),
+    Q("dogshow", "Penelope Vance-Hart", 48, "proud", 2, "Best in Show", "Good Human", "The owner of a champion poodle", "The owner of the dog that ran into the ring.", "Ringside, with ribbons everywhere.", "Your mutt got loose and rolled in the mud with her champion, mid-final. The crowd loved it. She did not.", "Apologize and find something good in the wreckage.", "Her poodle had never played with another dog before.", "dog,mud,ring,poodle,show,champion,leash,loose", "He's beige. He was white. He has been white since birth.", ["Four years. A special diet. He has a cousin in Denmark.", "Yours ate the ribbon. He's still eating it.", "They're calling it the best final in the show's history. I've never been so insulted."], "I want that animal on a leash, and a written apology.", "He's never done that. Run. In circles, for nothing. I've had him for four years, and I didn't know that he could make that sound.", "Once a week. On neutral ground. In old towels. If a single judge hears of it, I shall deny it all.", "Come, Maximilian. We're going to the hose."),
+    Q("heist", "Dorothy, Aged Eighty-One", 81, "blunt", 1, "The Great Scone Robbery", "Sweet Talker", "The person who's been stealing your lunch", "The owner of the stolen lunches.", "The community center kitchen, by the fridge.", "You set a trap and caught your lunch thief. She's eighty-one. She's holding your sandwich, and she isn't sorry.", "Solve the lunch problem without crushing Dorothy.", "She's hungry, and too proud to use the food pantry two doors down.", "lunch,sandwich,steal,fridge,name,hungry,food,trap", "It had your name on it. I thought, what a nice name.", ["You use too much mustard. I've been meaning to say so.", "A dye pack. In a sandwich. I'm blue. I'm blue up to here.", "I left you a note in March. It said \"thank you\". You put up a camera."], "I want you to not make a thing of it.", "The pension runs out on about the nineteenth. There's a pantry two doors down, but I used to run it, you see. I used to hand out the bags.", "Make two, then. On the days you're here. Less mustard. And I'll do the scones, and you'll tell them we're a club.", "I'm eighty-one. What will you do, call my mother?"),
+    Q("ufo", "Ranger Dale Hobbs", 54, "blunt", 1, "It Was a Weather Balloon", "The Truth Is In Here", "A park ranger who has seen something", "The camper who laughed at him.", "A campsite at 2 a.m., with one flashlight.", "Ranger Dale told you about the lights over the ridge. You laughed and asked if they'd \"taken his hat.\" They had, in fact, taken his hat.", "Hear him out respectfully, whatever you believe.", "He's told four people, and each of them stopped calling.", "lights,ridge,laugh,believe,saw,hat,balloon,night", "Yes. They took the hat. I'd like us to move past the hat.", ["Twenty-two years I've looked at that sky. I know what a plane is.", "I filed a report. They sent me a leaflet about sleep.", "You don't have to believe me. You've only got to stop doing the music."], "I want one person to listen to the whole story.", "I told my brother. He got kind. You know how people get kind? I'd rather they laughed. No. I'd rather neither.", "Okay. So it starts with the owls going quiet. Sit down. And if the owls go quiet now, we both saw it. Deal?", "Put your fire out. Properly. Good night."),
+    Q("violin", "Wen", 9, "wounded", 1, "The Practice Room", "Small Audience", "The nine-year-old who lives upstairs", "The neighbor who banged on the ceiling.", "The stairwell. Wen has a violin case.", "You banged on the ceiling with a broom during violin practice. Wen has come down alone to ask why.", "Be gentle, be honest and work out the hours.", "The recital's tomorrow, and Wen's grandmother will listen by phone from the hospital.", "violin,practice,noise,broom,bang,ceiling,song,time", "Was it the high part? It's always the high part.", ["I put a sock on it. It still does the high part.", "Mom says I'm not to bother you. I'm not bothering. I'm asking.", "You did it in time, a bit. With the broom. It was nearly good."], "I want to know what time I'm allowed to be bad at it.", "It's for my grandma. She's going to listen on the phone, because of the tubes. She only knows the one song. So it has to be that one.", "Five to six, then. And you'll clap? Even if it's the high part? Okay. I'll leave the door open so it's louder for you.", "I'll use the pretend bow. It's quiet. It's just my arm."),
+    Q("mime", "Jacques, a Mime", 41, "proud", 1, "He Said Nothing", "Strong and Silent", "A mime who has broken his silence", "The person who walked through his invisible wall.", "A plaza, near a fountain.", "You walked straight through his invisible wall, twice. The second time, you apologized to it as a joke. Jacques has put down his invisible suitcase.", "Respect the wall.", "He took up mime because of a stutter, and today it came back.", "wall,invisible,mime,joke,walked,silence,box,suitcase", "Eleven years without a word in this square. And the first is for you. It's \"why?\"", ["The wall took all morning. There's a window in it.", "You apologized to the wall. To the wall! And to me, nothing.", "The children saw. One of them asked if the wall's dead."], "I want you to walk around it.", "I d-don't talk, you see, because it does that. In the box it doesn't matter. In the box, I'm very clear.", "Then use the door. It's there. Turn the handle. The other way. Good. You've got a gift, and it's a small one.", "*lowers an invisible blind*"),
+    Q("lastbook", "Mrs. Abernathy", 78, "proud", 1, "Overdue Since 1996", "Case Closed", "A retired librarian who never forgot", "The person with the library book.", "A garage sale. Yours.", "Mrs. Abernathy has found a library book at your garage sale. It's thirty years overdue. She remembers your face. She remembers your bicycle.", "Settle a very old debt.", "That book was the last one her husband ever stamped.", "book,library,overdue,late,fine,return,stamp,years", "One dollar. You're selling it for one dollar. It isn't yours, dear.", ["I sent eleven letters. The last one had a drawing of a sad owl.", "You told me that it had been \"eaten.\" I wrote that down.", "The fine is two thousand, seven hundred and forty dollars. I did it in my head at the lamp stand."], "I want the book, and I want you to say what really happened.", "Look at the stamp. That's Arthur's hand. He always did it a bit crooked. He was gone that June. I've been looking for the last one.", "Then the fine's forgiven. All of it. Say it with me: \"I'm sorry, Mrs. Abernathy.\" There. You've no idea how good that feels.", "I still have your card number."),
+    Q("genie", "A Genie, Tired", 3000, "proud", 2, "Wish Three", "Wish Granted", "A genie at the end of a long shift", "The person holding the lamp.", "Your kitchen, faintly smoking.", "You wasted two wishes on sandwiches and then complained about the bread. The genie has folded his arms, and there's thunder in them.", "Use your last chance to mend things.", "In three thousand years, nobody has ever asked what he'd wish for.", "wish,sandwich,bread,lamp,third,free,genie,waste", "I've raised cities. I've parted seas. \"Can I get that toasted?\"", ["The rye was from a bakery that closed in 1911. I went back for it.", "One wish left, and you're looking at the crisps.", "They never say please. It's in the stories, and still they never say it."], "I want you to think before you speak. Once.", "Do you know what I'd ask for? No. Nor does anyone. Three thousand years, and you'd think it would come up.", "Then give the last one away. To me. Nobody's ever done it. ... I wish for a Tuesday. An ordinary one. And you've got mustard on your chin.", "Back in the lamp. Rub it and see what happens."),
+    Q("pilot", "Captain Bea Lund", 50, "blunt", 2, "This Is Your Captain", "Clear for Takeoff", "The captain of your delayed flight", "The passenger who started a chant.", "The gate, four hours into a delay.", "Your flight's delayed. You got half the gate chanting \"LET'S GO.\" The captain has walked out of the jet bridge and straight over to you.", "Lower the temperature for everybody.", "She refused to fly because something felt wrong, and she's being pressed to go anyway.", "delay,flight,chant,wait,hours,plane,safe,captain", "Let's go where, exactly? With the left engine or without it?", ["You've got two hundred people shouting at a woman with a lanyard. She's called Kim.", "I'd like to go as well. I've got a daughter with a cake.", "Nobody chants for the plane that didn't crash."], "I want you to help me calm this gate down.", "The light's gone off. The desk says go. I say it was on. That's all I've got. A light that was on. And your chant's being used as a reason.", "Tell them it's the captain's call, and she's making it. Then get that chant to say \"thank you, Kim.\" Then we'll wait together.", "Sit down, please. Everyone's sitting down."),
+    Q("lottery", "Tomasz, from the Corner Shop", 45, "wounded", 2, "The Ticket", "Luck of the Draw", "The man who sold you a lottery ticket", "The customer who won.", "The corner shop, right after closing.", "You won four thousand dollars on a ticket that Tomasz picked out for you. You told the local paper it was \"pure instinct.\"", "Decide what's right, and say it plainly.", "He always plays that number himself, and he gave it to you because you looked sad.", "ticket,won,money,number,paper,share,picked,instinct", "\"Pure instinct.\" It's a nice photo. That's my elbow, on the left.", ["You pointed at a different one. I said, \"No, take this one.\"", "I don't want the money. I'm not saying that I want the money.", "My wife read it out at breakfast. She read it slowly."], "I want you to say how it really happened.", "It's our wedding date. That number. I play it every week. You came in that day looking like the end of the world, so I gave you mine.", "Call the paper. Say \"Tomasz\", with a z. And you take us both to dinner, somewhere with cloth on the tables. That's plenty.", "We're closed. Good luck. You've got mine."),
+    Q("understudy", "Theodora Blaze", 33, "wounded", 1, "The Understudy", "Break a Leg", "The understudy, in full costume", "The lead actor. You've just recovered.", "The wings, eight minutes to curtain.", "You were ill, and Theodora was going on tonight for the first time in six years. You've just walked in and said, \"I'm fine!\"", "Find something fair in eight minutes.", "Her mother flew in from overseas to see her, just for tonight.", "tonight,show,role,understudy,ill,stage,mother,turn", "You're fine. How wonderful. I'm in your shoes. I mean it. These are your shoes.", ["Six years. I know your part better than you do. You skip a line in act two.", "They printed a slip of paper with my name on it. It's in every program.", "I threw up twice. I was so happy."], "I want you to look at me before you decide.", "My mother's in row F. She's never seen me do anything but stand in the dark, mouthing along. She brought her good coat.", "Give me tonight, then, and you have every night after. Hold my cardigan. And if I forget anything, don't you dare tell me. I won't.", "Your shoes. Your wig. Your cue."),
+    Q("snowman", "Edith and Her Snowman", 88, "blunt", 0, "Man of the House", "Cold Comfort", "The oldest resident on your street", "The driver who backed over her snowman.", "Her front yard. There's a carrot in the road.", "You reversed over a snowman. It was wearing a good hat. Edith has been watching from the window, and now she's outside in her slippers.", "Apologize and put something back.", "She's built the same snowman every year since her husband died, in his hat.", "snowman,hat,car,carrot,build,reverse,sorry,scarf", "That was Gerald.", ["He'd been up for nine days. That's good, for this street.", "You've got his scarf on your bumper.", "I'm eighty-eight. I can only do one of him a year."], "I want him back, please. With shoulders.", "It's his hat. My Gerald's. The real one. It's the one time of the year that I look out and there's somebody standing there.", "Get the shovel. Bigger, this time. He always wanted to be bigger. And the hat goes on last. I'll do the hat.", "I'm going in. Mind Gerald."),
+  ];
+
+  // ---------- plot twists: something changes partway through ----------
+  // text: what they say. back: what they say next if you respond with care. live: needs you both in the same place.
+  const W = (id, name, text, back, live) => ({ id, name, text, back, live: !!live });
+  const TWISTS = [
+    W("phone", "Bad News", "*their phone buzzes, and they go pale reading it* It's my dad. He's in the hospital. ... Finish what you were saying. Quickly.", "He's stable. My brother's with him. Thank you for asking first."),
+    W("wrong", "Wrong About One Thing", "Hold on. I just checked the date. I had one part of this wrong. *a pause* You could enjoy that, if you wanted to.", "You could've rubbed it in. You didn't. Okay."),
+    W("cry", "Tears", "*their voice cracks* No. I told myself I wouldn't do this. Don't look at me. Say something.", "*wipes their eyes* Sorry. Thank you. I'm all right."),
+    W("birthday", "Happy Birthday", "And do you know what today is? It's my birthday. I'm spending it doing this. What do you think of that?", "Ha. Thank you. You're the first to say it out loud."),
+    W("witness", "An Audience", "*somebody they know walks up and stops to listen* Oh, perfect. Now we've got an audience. Do you want to say that again in front of them?", "*waves them on* Give us a minute. Thanks for not making a show of it.", true),
+    W("quit", "Notice", "It doesn't matter anyway. I handed in my notice this morning. Nobody knows that. Why did I just tell you?", "I'm terrified, if you want to know. It helps to say it."),
+    W("kid", "Little Ears", "*a small child wanders over and takes their hand* Not now, sweetheart. *quietly, to you* Keep your voice down. What were you going to say?", "*sends the child off with a smile* Thanks for doing that gently.", true),
+    W("bribe", "A Way Out", "Tell you what. Give me fifty dollars and we'll both forget it. ... What? What's that look? What would you do?", "No, you're right. I don't want your money. I don't know why I said that."),
+    W("recording", "On the Record", "I should say, I've been writing all this down. Every word. Does that change what you want to say?", "*puts the pen away* Fine. I didn't need to do that."),
+    W("sorryfirst", "They Go First", "I was rude to you before, by the way. At the start. I'm sorry. That's separate. What are we doing about the rest?", "That's kind. Most people would've just taken the win."),
+    W("rain", "Downpour", "*it starts to pour, and neither of you has an umbrella* Oh, of course. Of course it is. Well? Are we doing this in the rain?", "*almost laughs* You look ridiculous. So do I. All right.", true),
+    W("panic", "Can't Breathe", "Wait. I can't... my heart's going really fast. This happens sometimes. Give me a second. Just talk to me normally.", "*breathes out* That's better. You didn't make it weird. Thank you."),
+    W("mistaken", "You Remind Me", "You know who you sound like? My ex. That exact tone. Maybe that's half of this. Is that fair? It isn't, is it?", "You're not them. I know that. It's good to hear you not be them."),
+    W("rumor", "What They Said", "Somebody told me that you said I'm impossible to talk to. Is that true? Did you say that?", "Okay. I'd rather hear it straight than wonder about it."),
+    W("lastday", "Moving Away", "I'm moving on Friday, for good. So whatever we don't fix now stays like this. Did you know that?", "I'm glad it won't end on the bad version."),
+    W("oldfriend", "Small World", "Hang on. Did you go to Lincoln? You did. You lent me a jacket once. *shakes their head* I'm still annoyed. What do I do with this?", "I never gave it back, either. We might be even on jackets."),
+    W("hungry", "Low Blood Sugar", "I haven't eaten since yesterday. It isn't an excuse. It might be an explanation. Where was I?", "*accepts* Okay. That helps more than I'd like to admit."),
+    W("hearing", "Say Again?", "I should tell you, I'm deaf in this ear. I've missed about half of that. Can you say the important part again?", "I got all of it that time. Thank you for not shouting."),
+    W("boss", "Watching", "*glances over their shoulder* My boss is watching us. If this goes badly, I'm the one who pays for it. What do you want me to do here?", "He's gone. You made that easy for me. I owe you one.", true),
+    W("letter", "Final Notice", "*takes out a crumpled letter* This came today as well. Final notice. So it isn't only you. But it's also you. Do you understand?", "I haven't shown that to anyone. Okay. Thanks."),
+    W("laugh", "The Giggles", "*starts laughing, helplessly* I'm sorry. I'm so angry, and there's something on your face. *composes themselves* No. I'm serious. Go on.", "*still smiling a bit* All right, all right. I can't stay furious after that.", true),
+    W("walkoff", "Hand on the Door", "*turns to go, then stops* Give me one reason to stay. A real one.", "*turns back round* Okay. That was a real one.", true),
+    W("offer", "An Offer of Their Own", "How about this? We split it down the middle. I haven't thought it through. Would you even consider that?", "Good. I wasn't sure you'd take that seriously."),
+    W("grief", "One Year", "It's a year today since my mom died. I don't know why I'm telling you that. I've been like this with everybody. Do you still want to do this now?", "She'd have liked how you're handling this. She'd have been harder on me."),
+    W("expert", "Know-It-All", "For the record, I do this for a living. I train people to have hard conversations. And look at me. Go on, laugh.", "You're better at this than half my class. Don't tell them."),
+    W("double", "It Gets Worse", "And I didn't mention this, but it isn't the first time it's happened to me this week. It's the third. What would you do, if you were me?", "Yeah. Exactly. It's nice to hear someone say that."),
+    W("language", "Lost for Words", "I'm sorry, I'm so upset that I can't find the word. In my language we've got a word for it. It's like... when someone steps over you. Do you know what I mean?", "Yes. That's it. That's the word. You've got it."),
+    W("silent", "Dead Air", "... *long silence* ... I'm not being dramatic. I just don't know what to say to that. Do you?", "Okay. I needed the quiet. You didn't rush me."),
+    W("overheard", "Overheard", "I heard you, you know. Just before we started. Muttering. You said, \"Here we go.\" Did you think I hadn't?", "Everyone mutters. Not everyone owns up to it."),
+    W("compliment", "Backhanded", "The worst part is that I actually like you. I told people you were one of the good ones. Was I wrong?", "Good. I'd hate to have to go back and tell them."),
+    W("medical", "Doctor's Orders", "I'm not supposed to get worked up. Doctor's orders. I've got a thing on my wrist that beeps. *beep* There. Hear that? What now?", "*checks their wrist* It's coming down. That's you, that is."),
+    W("bus", "Two Minutes", "My ride's here in two minutes, and I'm not doing this again tomorrow. So. What's the one thing you want to say?", "They can wait. Go on. That was worth staying for."),
+    W("mistake2", "My Fault Too", "All right. I left something out. I was part of why this happened. A small part. Are you going to be horrible about it?", "I've been carrying that for days. Thanks for not making it bigger."),
+    W("threat", "The Manager Card", "I could take this higher, you know. I've got the number right here. Tell me why I shouldn't.", "*puts the number away* All right. I'd rather sort it out with you."),
+    W("photo", "Proof", "*holds out a photo* Look at it. Go on. That's what it looked like after. Did you know it was that bad?", "Thank you for really looking. People usually glance.", true),
+    W("neighbor", "Second Opinion", "I asked three people about this. Two of them said I was right. Do you want to know what the third one said?", "She said to hear you out. So I'm hearing you out. She's usually right."),
+    W("dog", "A Dog Arrives", "*a loose dog trots up and sits on your foot* ... That's not mine. Is that yours? Why's it looking at me like that?", "*scratches its ears* Fine. The dog likes you. I'll take it into account.", true),
+    W("power", "Lights Out", "*the lights go out* Great. Wonderful. Are you still there? I'm not finished.", "*the lights come back* Huh. That was easier in the dark, somehow.", true),
+    W("favor", "One More Thing", "And the stupid thing is, I came here to ask you for a favor. Before all of this. I can't ask you now, can I?", "Maybe I will ask, then. Not today. But maybe."),
+    W("test", "Testing You", "Do you know why I keep pushing? I'm waiting for you to walk off. Everybody walks off. Are you going to?", "You're still here. Okay. I noticed that."),
+  ];
+
+  // One of those scenes, ready to play. id: "p:walt:0" or "q:ghosttour".
+  const castById = (id) => {
+    const [k, who, i] = String(id || "").split(":");
+    if (k === "p" && PEOPLE[who]) { const s = PEOPLE[who].scenes[i]; return s ? { ...PEOPLE[who], ...s, id, scenes: null } : null; }
+    return k === "q" ? RARES.find((r) => r.id === who) && { ...RARES.find((r) => r.id === who), id } : null;
+  };
+  function castScenario(id, o) {
+    const s = castById(id), A = ARCH[s.arche], old = s.age >= 55, kid = s.age != null && s.age <= 24;
+    return {
+      offline: true, libId: id, title: s.title, category: s.group || "Rare encounter", group: s.group || null, intensity: o.diff.id, stubborn: o.diff.stubborn,
+      setting: s.setting, yourRole: s.you, situation: s.situation, goal: s.goal,
+      character: { name: s.name, age: s.age, role: s.role, personality: A.personality, speechStyle: A.style, wants: s.demand, hiddenNeed: s.need, triggers: s.triggers || "being dismissed or laughed at", softeners: s.softeners || "being taken seriously, honesty, a little warmth",
+        voice: { pitch: kid ? "high" : old ? "low" : "medium", pace: old ? "slow" : s.arche === "blunt" ? "fast" : "medium", soft: s.arche === "wounded" } },
+      openingLine: s.opening, startTension: o.start,
+    };
+  }
+  // the last concrete thing the player offered, turned around: "text me before any party"
+  function promiseIn(lines) {
+    for (const x of [...lines].reverse()) { const a = analyze(x, []); if (a.solution && !a.vague && !a.refuse && a.echo && a.echo.split(" ").length <= 9) return a.echo; }
+    return "";
+  }
+  const flipBack = (s) => s.replace(/\b(myself|yourself|my|your|me|you)\b/gi, (x) => ({ my: "your", your: "my", me: "you", you: "me", myself: "yourself", yourself: "myself" })[x.toLowerCase()]);
+  // did they answer a plot twist like a decent person?
+  const CARE = /\b(are you (ok|okay|all right|alright)|what happened|do you (need|want)|how (are you|is (he|she|it|your))|take your time|no rush|oh no|i'?m (here|listening)|it'?s (ok|okay|all right|alright|fine)|don'?t worry|no problem|that'?s (terrible|terrifying|a lot|scary)|poor)\b/i;
+  // some twists ask something, and the kind answer depends on what was asked
+  const CARE_FOR = {
+    phone: /\b(go|call|take (it|the))\b/i, wrong: /\b(happens|easy mistake|me too|won'?t|not going to)\b/i, birthday: /\bbirthday\b/i, witness: /\b(private(ly)?|just us|between us|somewhere|a minute|a moment)\b/i,
+    quit: /\b(why|what'?s next|brave|how do you feel)\b/i, kid: /\b(later|quiet|whisper|lower|gently|nothing)\b/i, bribe: /^(no|nope)\b|\b(keep (it|your)|don'?t want your money|rather)\b/i, recording: /\b(no|same|go ahead|fine)\b/i,
+    sorryfirst: /\b(me too|kind of you)\b/i, rain: /\b(inside|cover|under|shelter|umbrella|jacket|car)\b/i, panic: /\b(breathe|slow(ly)?|sit)\b/i, mistaken: /\b(not (them|your ex)|i'?m not|fair)\b/i,
+    rumor: /\b(i did|i said|i didn'?t|i never|it'?s true|not true)\b/i, lastday: /\b(let'?s|fix|before you go|miss)\b/i, oldfriend: /\b(remember|jacket|keep it)\b/i, hungry: /\b(eat|food|snack|sandwich|lunch|dinner|hungry|break)\b/i,
+    hearing: /^(?=(\S+\s+){4})/, boss: /\b(quick|smile|nod|help|tell (him|her|them)|easy)\b/i, laugh: /^(?!no\b)(?=(\S+\s+){2})/i, walkoff: /\b(because|i want|i care|matter|stay|please)\b/i, offer: /\b(yes|yeah|consider|sounds|let'?s|could|fair)\b/i,
+    grief: /\b(another time|we can wait|your mom)\b/i, expert: /\b(not laughing|won'?t laugh|hard|easier)\b/i, language: /\b(yes|i know|i think so|i do)\b/i, silent: /^no\b|\b(don'?t know|neither|quiet|wait)\b/i,
+    overheard: /\b(i did|i said|you'?re right|shouldn'?t)\b/i, compliment: /^(no|nope|not at all)\b|\b(hope not|weren'?t wrong|like you too)\b/i, medical: /\b(breathe|slow|sit|break|pause)\b/i, bus: /^(?=(\S+\s+){4})/,
+    mistake2: /^(no|nope|of course not|not at all)\b|\b(not going to|takes (guts|courage))\b/i, threat: /\b(rather|between us|work (it|this) out|together|sort)\b/i, photo: /\b(didn'?t (know|realize)|i see|looks (bad|awful)|worse)\b/i, neighbor: /\b(yes|sure|what did|tell me|go on)\b/i,
+    dog: /\b(dog|hello|hi|cute|good (boy|girl))\b/i, power: /\b(here|still)\b/i, favor: /\b(ask|you can|of course|sure|what (is it|favor))\b/i, test: /^(no|nope)\b|\b(not (going|leaving|walking)|i'?m (here|staying)|stay(ing)?)\b/i,
+  };
+  function caring(text, id) {
+    const a = analyze(text, []);
+    if (a.insult || a.dismiss || a.blame || a.shout) return false;
+    return a.empathy || a.apology || a.thanks || CARE.test(text) || !!(CARE_FOR[id] && CARE_FOR[id].test(text.trim()));
+  }
+
   // Build a playable scene. o: { diff, start, situation, group }
   const storyScene = (ch, i) => STORY[ch].scenes[i];
   function storyScenario(ch, i, o) {
@@ -2253,7 +2470,7 @@ window.HYG_OFFLINE = (() => {
 
   // story scenes look like library entries to the offline partner: "s-chapter-scene"
   const storyById = (id) => { const m = /^s-(\d+)-(\d)$/.exec(id || ""), s = m && STORY[m[1]] && STORY[m[1]].scenes[m[2]]; return s ? { ...s, id, arche: CAST[s.who].arche } : null; };
-  const byId = (id) => storyById(id) || LIB.find((s) => s.id === id) || SEASON_LIB.find((s) => s.id === id) || LIB[0];
+  const byId = (id) => storyById(id) || castById(id) || LIB.find((s) => s.id === id) || SEASON_LIB.find((s) => s.id === id) || LIB[0];
 
   const R = {
     insult: /\b(stupid|idiot\w*|dumb|moron|shut up|psycho|loser|pathetic|f+u+c+k\w*|shit\w*|bitch\w*|asshole|bastard|jerk|clown|crybaby|grow up|get a life|screw you|go away)\b/,
@@ -2286,6 +2503,8 @@ window.HYG_OFFLINE = (() => {
     const caps = letters.length > 8 && letters.replace(/[^A-Z]/g, "").length / letters.length > 0.6;
     const a = { words };
     for (const k of Object.keys(R)) a[k] = R[k].test(t);
+    // "I made a dumb joke" and "I was a jerk" are about themselves: that's owning it, not an insult
+    if (a.insult && !/\byou(r|'re)?\b/.test(t) && /\b(i was|i'm|i am|i made|i said|i did|my|of me)\b[^.,;!?]*\b(stupid|idiot\w*|dumb|moron|jerk|pathetic|clown|asshole)\b/.test(t)) { a.insult = false; a.apology = true; }
     // saying no: checked first, because "no deal" and "I'm sorry, I can't" contain words that otherwise sound like a yes
     const STOP = "[^.,;!?]*", NO = [
       /^(no|nope|nah|never)\b(?!,? (you'?re|you are|problem|worries|doubt|i (get|understand|hear|see|agree)|it'?s (okay|ok|fine)|that'?s (fair|okay|fine)|more\b))( (deal|way|chance|thanks|thank you|refunds?|money))?/g,
@@ -2475,7 +2694,7 @@ window.HYG_OFFLINE = (() => {
       reply = sting() + " " + L.storm;
       ended = true; outcome = "escalated"; endReason = "They stormed off";
     } else if (settled) {
-      reply = (echo ? `So you'll ${echo}. ` : P(A.soften_low) + " ") + (/^s-/.test(sc.libId) && !E.revealed ? L.reveal + " " : "") + L.accept; // a story yes can refer to the secret, so say it first
+      reply = (echo ? `So you'll ${echo}. ` : P(A.soften_low) + " ") + (/^(s-\d|[pq]:)/.test(sc.libId) && !E.revealed ? L.reveal + " " : "") + L.accept; // a story yes can refer to the secret, so say it first
       t = clamp(t - 10, 0, 100); E.log[E.log.length - 1].delta = t - tension; // an agreement is a relief
       ended = true; outcome = "resolved"; endReason = "You reached an agreement";
     } else {
@@ -2628,7 +2847,7 @@ window.HYG_OFFLINE = (() => {
     return "You're close. Sum up what you've agreed on and check that they're happy with it.";
   }
 
-  return { STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
+  return { PEOPLE, RARES, TWISTS, castScenario, promiseIn, flipBack, caring, STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
 })();
 </script>
 <script>
@@ -3983,7 +4202,7 @@ window.HYG_OFFLINE = (() => {
     FX.scene(screen);
     FX.letterbox(screen === "brief");
     if (screen === "brief") setTimeout(() => { if (S.screen === "brief") FX.letterbox(false); }, 1900);
-    if (screen === "title") { startTitleFx(); renderBest(); renderStoryBtn(); } else stopTitleFx();
+    if (screen === "title") { startTitleFx(); renderBest(); renderStoryBtn(); renderInbox(); } else stopTitleFx();
     if (screen === "setup") { firstPanel(); renderUnlocks(); renderHistory(); } // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
@@ -4155,7 +4374,9 @@ window.HYG_OFFLINE = (() => {
 
   // ---------- scenario generation ----------
   async function generate() {
-    if (busy) return;
+    if (busy || castBusy) return;
+    const known = surprise();
+    if (known) return playCast(known, currentDiff());
     if (S.engine === "builtin" || sampleDead) return generateOffline();
     busy = true;
     let fallback = false;
@@ -4220,7 +4441,7 @@ Reply with only this JSON:
 
   function renderBrief() {
     const sc = S.scenario, c = sc.character;
-    $("b-cat").textContent = sc.story ? `Your First Year · chapter ${sc.story.ch + 1}` : sc.category || "";
+    $("b-cat").textContent = sc.rare ? "Rare encounter" : sc.person ? `${sc.person.i ? "Someone you know" : "Someone new"} · ${sc.category}` : sc.story ? `Your First Year · chapter ${sc.story.ch + 1}` : sc.category || "";
     $("b-past-wrap").hidden = !(sc.past && sc.past.length);
     $("b-past").replaceChildren(...(sc.past || []).map((x) => el("li", null, x)));
     $("b-int").textContent = (sc.intensity || S.intensity) + (sc.offline ? " · Offline mode" : " · Claude AI");
@@ -4233,7 +4454,7 @@ Reply with only this JSON:
     $("b-name").textContent = `${c.name}${c.age ? ", " + c.age : ""}`;
     $("b-person").textContent = `${c.role}. ${c.personality} ${c.speechStyle || ""}`.trim();
     FX.tension(sc.startTension);
-    $("reroll").hidden = !!sc.real || !!sc.story; // a real rehearsal is rebuilt from its description, not rerolled
+    $("reroll").hidden = !!sc.real || !!sc.story || !!sc.person; // a real rehearsal is rebuilt from its description, not rerolled
     renderVoPick();
   }
 
@@ -4248,7 +4469,8 @@ Reply with only this JSON:
   function startTalk() {
     if (S.scenario && S.scenario.season) S.scenario.seasonKey = seasonIsLive(S.scenario.season) ? seasonKey(S.scenario.season) : null; // decided at the start, so midnight on the last day doesn't matter
     const sc = S.scenario;
-    if (sc.story && sampleDead) sc.offline = true;
+    if ((sc.story || sc.person || sc.rare) && sampleDead) sc.offline = true;
+    S.twist = planTwist(sc);
     stopSpeaking();
     S.turns = [{ who: "them", text: sc.openingLine }];
     S.tension = sc.startTension;
@@ -4344,7 +4566,7 @@ Reply with only this JSON:
   function carryOnOffline(e) {
     const sc = S.scenario;
     const gone = sampleDead || ["bad_key", "billing", "no_model"].includes(e && e.code); // not a passing glitch
-    if (!gone || !sc || !sc.story || sc.offline) return false;
+    if (!gone || !sc || !(sc.story || sc.person || sc.rare) || sc.offline) return false;
     sc.offline = true;
     const E = OFF.createEngine(), mine = S.turns.filter((t) => t.who === "you");
     mine.forEach((t, i) => OFF.respond(E, sc, t.text, S.tensionHistory[i] ?? S.tension, i + 1, 99)); // so what they've said so far still counts
@@ -4373,7 +4595,7 @@ Reply with only this JSON:
     const sc = S.scenario, c = sc.character;
     const diff = diffFor(sc.intensity);
     const used = S.turns.filter((t) => t.who === "you").length;
-    const finalTurn = used >= MAX_TURNS;
+    const finalTurn = used >= MAX_TURNS, twist = twistNow(used);
     const prompt =
 `You are an actor role-playing ${c.name} in a confrontation-practice exercise. Stay fully in character as ${c.name}. The other speaker ("You") is a real person practising how to handle this conversation.
 
@@ -4390,7 +4612,7 @@ SCENE
 Setting: ${sc.setting}
 The user is: ${sc.yourRole}
 What happened: ${sc.situation}${sc.past && sc.past.length ? `
-Earlier conversations between you two (let them color how you treat the user): ${sc.past.join(" ")}` : ""}
+Earlier conversations between ${c.name} and the user, from the user's side, so "you" in this list means the user (let them color how you treat the user): ${sc.past.join(" ")}` : ""}
 
 DIFFICULTY: ${diff.id}. ${diff.act}
 
@@ -4405,7 +4627,8 @@ HOW TO ACT
 - Never mention AI, acting, practice or grading. Never coach the user. Never speak for the user.
 - If the user says something off-topic or nonsensical, react as ${c.name} would.
 - Decide if the conversation has reached a natural end: a real resolution or agreement, a clear boundary that you accept, you storm off / hang up / call someone over, or the user clearly leaves. If it has ended, your reply is your final line.
-${finalTurn ? "- This is the LAST exchange. Wrap up naturally in this reply and set ended to true." : `- This is exchange ${used} of at most ${MAX_TURNS}.`}
+${finalTurn ? "- This is the LAST exchange. Wrap up naturally in this reply and set ended to true." : `- This is exchange ${used} of at most ${MAX_TURNS}.`}${twist ? `
+- PLOT TWIST: something changes in this reply. First react briefly to what the user said, then work this in naturally, in your own words, and leave them something to respond to: "${twist.text}" Do not end the conversation in this reply.` : ""}${S.twist && S.twist.on === used - 1 ? "\n- You just revealed something unexpected. Show whether the way they responded to it helped or hurt." : ""}
 
 Current tension (0 calm - 100 furious): ${S.tension}
 
@@ -4428,6 +4651,7 @@ Reply with only this JSON:
         r = await s.json(prompt, { cache: false, modelTier: "quick" });
       }
       if (!r || typeof r.reply !== "string" || !r.reply.trim()) throw { code: "invalid_json" };
+      applyTwist(r, used, text, twist, sc.offline);
       S.turns.push({ who: "them", text: r.reply.trim() });
       S.tension = Math.round(clamp(r.tension, 0, 100));
       S.tensionHistory.push(S.tension);
@@ -4870,6 +5094,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (!t || t.who !== "you" || S.endless || S.tutorial || busy) return;
     const k = S.turns.slice(0, i).filter((x) => x.who === "you").length; // replies before this one
     if (!canRewindTo(k)) return;
+    if (S.twist && S.twist.on && k <= S.twist.on) { S.twist.good = false; if (k < S.twist.on) S.twist.on = 0; } // take it back too
     S.rewound = { reply: k + 1, said: t.text, prev: S.report ? S.report.overall : null };
     S.turns = S.turns.slice(0, i);
     S.tensionHistory = S.tensionHistory.slice(0, k + 1);
@@ -5308,9 +5533,9 @@ Reply with only this JSON: {"hint":"..."}`;
     const s = getStory();
     $("t-story").textContent = s.finished ? "Story: the end" : s.begun ? `Story: chapter ${s.ch + 1}` : "Story mode";
   }
-  function relMeter(n, who) {
+  function relMeter(n, who, name) {
     const m = el("span", "relmeter"), f = el("i"); f.style.width = n + "%"; f.style.background = relColor(n); m.append(f);
-    m.setAttribute("role", "img"); m.setAttribute("aria-label", `${CAST[who].name}: ${relWord(n)}, ${n} out of 100`);
+    m.setAttribute("role", "img"); m.setAttribute("aria-label", `${name || CAST[who].name}: ${relWord(n)}, ${Math.round(n)} out of 100`);
     return m;
   }
   function storyFocus() { const h = $("story-body").querySelector("[data-focus]"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo({ top: 0 }); }
@@ -5468,6 +5693,193 @@ Reply with only this JSON: {"hint":"..."}`;
     c.append(el("span", "label", `Your First Year · chapter ${x.ch + 1}`), top, relMeter(x.after, x.who));
     if (x.done) c.append(el("p", null, "Chapter finished. The story continues."));
     return c;
+  }
+
+  // ---------- people who come back, rare encounters and plot twists ----------
+  const PEOPLE = OFF.PEOPLE, RARES = OFF.RARES, TWISTS = OFF.TWISTS, ARC = 4, PERSON_XP = 20, RARE_XP = 40, TWIST_XP = 15;
+  function getPeople() {
+    const p = store.get("hyg.people", null), o = p && typeof p === "object" ? p : {}, obj = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {}), list = (x) => (Array.isArray(x) ? x : []);
+    return { rounds: Number(o.rounds) || 0, log: obj(o.log), due: obj(o.due), snooze: obj(o.snooze), msg: PEOPLE[o.msg] ? o.msg : null, rares: list(o.rares), twists: list(o.twists), handled: list(o.handled), lastRare: Number(o.lastRare) || 0 };
+  }
+  const setPeople = (p) => store.set("hyg.people", p);
+  // their finished scenes in order, and the next one (or -1 once the arc is done)
+  const personLog = (p, who) => { const l = p.log[who]; return Array.isArray(l) ? l.filter((r) => r && typeof r === "object" && r.outcome).slice(0, ARC) : []; };
+  const personNext = (p, who) => { const n = personLog(p, who).length; return n < ARC ? n : -1; };
+  const personRel = (p, who, upTo = ARC) => personLog(p, who).slice(0, upTo).reduce((n, r) => clamp(n + relDelta(r) * 1.5, 0, 100), 50);
+  const toneOf = (n) => (n >= 62 ? "warm" : n >= 42 ? "ok" : "cold");
+  // how they start, given how it went last time
+  const RECALL = {
+    kept: ["You said you'd {p}. I haven't forgotten that.", "Last time you told me you'd {p}. So I'll start by saying thanks.", "You said you'd {p}. That mattered to me."],
+    resolved: ["You were decent with me last time. I haven't forgotten it.", "Last time went better than I'd expected. I'm hoping this does.", "I remember how you handled it last time. I was glad of it."],
+    partial: ["We never quite finished last time.", "Last time we left it half done. I noticed.", "I've been thinking about how we left it."],
+    bad: ["I'm still sore from last time.", "Last time was bad. I'd like to not do that again.", "I haven't forgotten how the last one ended."],
+  };
+  function recallLine(last, seed) {
+    if (!last) return "";
+    const good = last.outcome === "resolved", key = good && last.promise ? "kept" : good ? "resolved" : last.outcome === "partial" ? "partial" : "bad";
+    return RECALL[key][seed % RECALL[key].length].replace("{p}", last.promise || "") + " ";
+  }
+  function pastLines(p, who, i) {
+    return personLog(p, who).slice(0, i).map((r, k) => `"${PEOPLE[who].scenes[k].title}": ${PAST_LINE[r.outcome] || PAST_LINE.unresolved}.${r.promise ? ` You told them, "I'll ${OFF.flipBack(r.promise)}."` : ""}`);
+  }
+  const claudeHere = async () => S.engine !== "builtin" && !sampleDead && !!(await getSample());
+  let castBusy = false;
+  // id: "p:walt:1" or "q:clown"; diff: how angry, if the player chose; otherwise as written
+  async function playCast(id, diff) {
+    if (castBusy || busy) return;
+    castBusy = true;
+    try {
+      const from = S.screen, claude = await claudeHere();
+      if (S.screen !== from) return; // they went elsewhere while Claude was being checked
+      const [kind, who, n] = id.split(":"), i = Number(n), p = getPeople();
+      const scene = kind === "p" ? PEOPLE[who].scenes[i] : RARES.find((r) => r.id === who), d = diff || INTENSITIES[scene.d];
+      const rel = kind === "p" ? personRel(p, who, i) : 50;
+      const sc = OFF.castScenario(id, { diff: d, start: Math.round(clamp(rnd(...d.start) + (50 - rel) / 5, 5, 93)) });
+      sc.offline = !claude;
+      if (kind === "p") { sc.person = { who, i }; sc.past = pastLines(p, who, i); sc.openingLine = recallLine(personLog(p, who)[i - 1], i + who.length) + sc.openingLine; }
+      else sc.rare = who;
+      S.scenario = sc; S.endless = null; S.drill = null;
+      renderBrief(); show("brief");
+    } finally { castBusy = false; }
+  }
+  // now and then a new scenario turns out to be someone you know, or someone you won't forget
+  function surprise() {
+    if (S.drill || S.endless || S.category !== "Any" && S.group !== "Random") return null;
+    const p = getPeople(), since = p.rounds - p.lastRare, group = S.group;
+    if (GROUPS[group] && GROUPS[group].season) return null;
+    const unseen = RARES.filter((r) => !p.rares.includes(r.id));
+    if (p.rounds >= 3 && since >= 4 && (Math.random() < 0.09 || (unseen.length && since >= 16))) return "q:" + any(unseen.length ? unseen : RARES).id;
+    if (p.rounds >= 2 && Math.random() < 0.16) {
+      const who = Object.keys(PEOPLE).filter((w) => (group === "Random" || PEOPLE[w].group === group) && personNext(p, w) >= 0 && (p.due[w] || 0) <= p.rounds);
+      if (who.length) { const w = any(who); return `p:${w}:${personNext(p, w)}`; }
+    }
+    return null;
+  }
+  // called once per graded round; returns what the report card should say
+  function recordPeople(R, g) {
+    const p = getPeople(), sc = R.scenario, out = { xp: [] }, first = !R.xpRound;
+    if (first) p.rounds++;
+    if (sc.person && PEOPLE[sc.person.who]) {
+      const { who, i } = sc.person, log = personLog(p, who), before = personRel(p, who), fresh = i === log.length;
+      const now = { outcome: R.ended.outcome, overall: g.overall, need: !!g.hiddenNeedFound, promise: OFF.promiseIn(R.turns.filter((t) => t.who === "you").map((t) => t.text)), date: Date.now() };
+      if (fresh) { log.push(now); out.xp.push([`${PEOPLE[who].name}, part ${i + 1} of ${ARC}`, PERSON_XP]); p.due[who] = p.rounds + 2; }
+      else if (log[i] && relDelta(now) >= relDelta(log[i])) log[i] = now;
+      p.log[who] = log; delete p.snooze[who]; if (p.msg === who) p.msg = null;
+      out.person = { who, before, after: personRel(p, who), i, retake: !fresh, done: log.length >= ARC };
+    }
+    if (sc.rare) {
+      if (first) p.lastRare = p.rounds;
+      out.rare = { id: sc.rare, fresh: !p.rares.includes(sc.rare) };
+      if (out.rare.fresh) { p.rares.push(sc.rare); out.xp.push(["Rare encounter", RARE_XP]); }
+      out.rare.n = p.rares.length;
+      const prev = R.xpNote && R.xpNote.people && R.xpNote.people.rare; if (prev && prev.fresh) out.rare.fresh = true; // a second take is still the first meeting
+    }
+    const tw = R.twist && R.twist.on ? R.twist : null;
+    if (tw) {
+      if (!p.twists.includes(tw.id)) p.twists.push(tw.id);
+      if (tw.good && !p.handled.includes(tw.id)) { p.handled.push(tw.id); out.xp.push([`Plot twist: ${(TWISTS.find((t) => t.id === tw.id) || {}).name}`, TWIST_XP]); }
+      out.twist = { id: tw.id, good: !!tw.good };
+    }
+    setPeople(p);
+    return out;
+  }
+
+  // ---- plot twists
+  const REMOTE = /\b(phone|call|text|chat|online|email|video|message|voicemail|forum|app|stream)\b/i;
+  const OUTDOORS = /\b(street|sidewalk|park|yard|garden|porch|driveway|parking lot|fence|outside|trail|field|lawn|patio|beach|playground|platform|bus stop|plaza|square|steps)\b/i;
+  const KNOWN_OK = ["wrong", "cry", "witness", "recording", "sorryfirst", "panic", "rumor", "hungry", "silent", "overheard", "compliment", "mistake2", "neighbor", "dog", "power", "favor", "test", "laugh"]; // you know these people, so no surprise families or moves
+  function planTwist(sc) {
+    if (S.tutorial || S.drill || sc.drill || S.endless || sc.story || sc.real || sc.rare || (sc.person && sc.person.i === 0) || diffIndex(sc.intensity) < 1 || Math.random() > 0.3) return null;
+    const seen = getPeople().twists, place = sc.setting + " " + sc.category, ok = TWISTS.filter((t) => (!t.live || !REMOTE.test(place)) && (t.id !== "rain" || OUTDOORS.test(sc.setting)) && (t.id !== "power" || !OUTDOORS.test(sc.setting)) && (!sc.person || KNOWN_OK.includes(t.id))), fresh = ok.filter((t) => !seen.includes(t.id));
+    return { id: any(fresh.length ? fresh : ok).id, at: any([1, 2]), on: 0, good: false };
+  }
+  // should this reply carry the twist? used: which of the player's replies is being answered
+  function twistNow(used) {
+    const t = S.twist;
+    if (!t) return null;
+    if (t.on && used <= t.on) { t.on = 0; t.good = false; } // rewound to before it happened
+    return !t.on && used >= t.at && used <= MAX_TURNS - 2 ? TWISTS.find((x) => x.id === t.id) : null;
+  }
+  function applyTwist(r, used, text, now, offline) {
+    const t = S.twist;
+    if (!t) return;
+    if (now && !r.ended && !(offline && S.eng.asked === "reveal") && !(typeof r.open === "string" && !r.open.trim())) {
+      t.on = used;
+      if (offline) { r.reply = r.reply.trim() + " " + now.text; S.eng.asked = "twist"; }
+      FX.toast(`Plot twist: ${now.name}`);
+    } else if (t.on && used === t.on + 1) {
+      t.good = OFF.caring(text, t.id);
+      const x = TWISTS.find((y) => y.id === t.id);
+      if (t.good && offline && x && r.outcome !== "escalated") { r.reply = x.back + " " + r.reply; r.tension = clamp(r.tension - 5, 0, 100); }
+    }
+  }
+
+  // ---- the message on the title screen
+  function inbox(p) {
+    if (p.rounds < 1) return null;
+    const today = new Date().toDateString();
+    const open = Object.keys(PEOPLE).filter((w) => personNext(p, w) >= 0 && (p.due[w] || 0) <= p.rounds && p.snooze[w] !== today);
+    if (p.msg && open.includes(p.msg)) return p.msg;
+    const known = open.filter((w) => personNext(p, w) > 0), pool = known.length ? known : open;
+    p.msg = pool.length ? any(pool) : null; setPeople(p);
+    return p.msg;
+  }
+  function renderInbox() {
+    const box = $("reach"), p = getPeople(), who = inbox(p);
+    box.replaceChildren(); box.hidden = !who;
+    if (!who) return;
+    const c = PEOPLE[who], i = personNext(p, who), av = el("span", "avatar sm", initials(c.name)); av.setAttribute("aria-hidden", "true");
+    const t = el("div", "reach-t"); t.append(el("span", "label", i ? `${c.name} is back` : "New message"), el("p", null, c.scenes[i].msg), el("small", "muted", `${c.name} · ${c.scenes[i].role || c.role}`));
+    const row = el("div", "row"), go = el("button", "btn sm", "Answer"), no = el("button", "btn ghost sm", "Not today"); go.type = no.type = "button";
+    go.setAttribute("aria-label", `Answer ${c.name}`); no.setAttribute("aria-label", `Not today: hide the message from ${c.name}`);
+    go.onclick = () => playCast(`p:${who}:${i}`);
+    no.onclick = () => { const q = getPeople(); q.snooze[who] = new Date().toDateString(); q.msg = null; setPeople(q); renderInbox(); ($("reach").querySelector("button") || $("t-start")).focus({ preventScroll: true }); };
+    row.append(go, no); box.append(av, t, row);
+  }
+
+  // ---- report card and collection
+  function peopleCards(x) {
+    const out = [], card = (label, title, side, ...kids) => { const c = el("div", "focuscard storycard"), top = el("div", "row"); top.style.justifyContent = "space-between"; top.append(el("strong", null, title), el("span", "muted", side)); c.append(el("span", "label", label), top, ...kids); out.push(c); };
+    if (x.person) {
+      const { who, before, after, i, retake, done } = x.person, c = PEOPLE[who], d = Math.round(after - before);
+      card(`${c.name} · part ${i + 1} of ${ARC}`, `${c.name}: ${relWord(after)}`, d ? `${d > 0 ? "+" : "−"}${Math.abs(d)}` : retake ? "Your best take still counts" : "No change", relMeter(after, null, c.name),
+        el("p", null, done ? c[toneOf(after)] : `${c.name} will remember this. They'll be in touch after a couple more rounds.`));
+    }
+    if (x.rare) { const r = RARES.find((y) => y.id === x.rare.id); card("Rare encounter", r.badge, `${x.rare.n} of ${RARES.length}`, el("p", null, x.rare.fresh ? `You met ${r.name}. The badge is in Your progress.` : `You've met ${r.name} before. Good to see them again.`)); }
+    if (x.twist) { const t = TWISTS.find((y) => y.id === x.twist.id); if (t) card("Plot twist", t.name, x.twist.good ? "Handled with care" : "It threw you", el("p", null, x.twist.good ? "Something changed halfway through, and you dealt with the person first." : "When something changes halfway through, stop and respond to that before you go back to your point.")); }
+    return out;
+  }
+  function peoplePanel() {
+    const p = getPeople(), all = Object.keys(PEOPLE), met = all.filter((w) => personLog(p, w).length), box = el("div", "sect");
+    const head = el("div", "row"); head.style.justifyContent = "space-between";
+    head.append(el("h3", null, "People you know"), el("span", "muted", `${met.length} of ${all.length} met`));
+    box.append(head);
+    if (!met.length) box.append(el("p", "muted", "Some people come back. They message you on the title screen or turn up in a new scenario, and they remember what you said."));
+    else {
+      const ul = el("ul", "people");
+      for (const w of met) {
+        const c = PEOPLE[w], log = personLog(p, w), n = personRel(p, w), next = personNext(p, w), li = el("li"), av = el("span", "avatar sm", initials(c.name)); av.setAttribute("aria-hidden", "true");
+        const t = el("div"), top = el("div", "row"); top.style.justifyContent = "space-between";
+        const word = el("b", null, relWord(n)); word.style.color = `color-mix(in srgb, ${relColor(n)} 70%, var(--ink))`;
+        top.append(el("strong", null, c.name), word);
+        const last = log[log.length - 1];
+        t.append(top, el("span", "muted", c.scenes[Math.min(log.length, ARC) - 1].role || c.role), relMeter(n, null, c.name), el("small", "muted", next < 0 ? c[toneOf(n)] : `Part ${log.length} of ${ARC}. Last: "${c.scenes[log.length - 1].title}", ${PAST_LINE[last.outcome] || PAST_LINE.unresolved}.`));
+        const row = el("div", "row");
+        if (next >= 0) { const b = el("button", "btn sm", "Talk"); b.type = "button"; b.setAttribute("aria-label", `Talk to ${c.name}: ${c.scenes[next].title}`); b.onclick = () => playCast(`p:${w}:${next}`); row.append(b); }
+        const sel = el("details", "again"); sel.append(el("summary", null, "Replay"));
+        log.forEach((r, i) => { const b = el("button", "btn ghost sm", c.scenes[i].title); b.type = "button"; b.setAttribute("aria-label", `Replay ${c.scenes[i].title}, with ${c.name}`); b.onclick = () => playCast(`p:${w}:${i}`); sel.append(b); });
+        row.append(sel); t.append(row); li.append(av, t); ul.append(li);
+      }
+      box.append(ul);
+    }
+    const found = RARES.filter((r) => p.rares.includes(r.id)), h2 = el("div", "row"); h2.style.justifyContent = "space-between";
+    h2.append(el("h3", null, "Rare encounters"), el("span", "muted", `${found.length} of ${RARES.length} found`));
+    box.append(h2);
+    if (!found.length) box.append(el("p", "muted", "Every so often a new scenario is somebody very unusual. Pick Random, or any whole group, and keep playing."));
+    else { const row = el("div", "rares"); found.forEach((r) => { const b = el("button", "btn ghost sm"); b.type = "button"; b.append(el("b", null, r.badge), el("small", null, r.name)); b.setAttribute("aria-label", `${r.badge}: talk to ${r.name} again`); b.onclick = () => playCast("q:" + r.id); row.append(b); }); box.append(row); }
+    const tw = TWISTS.filter((t) => p.twists.includes(t.id));
+    box.append(el("p", "muted", `Plot twists: ${tw.length} of ${TWISTS.length} seen, ${p.handled.length} handled with care.${tw.length ? " " + tw.map((t) => t.name).join(", ") + "." : ""}`));
+    return box;
   }
 
   // ---------- prep sheets: one page to bring to a real conversation ----------
@@ -5702,6 +6114,8 @@ Reply with only this JSON, every value a string (use \\n between questions):
     const got = starred ? starsFor(g.overall, R.ended.outcome) : 0, old = starred ? stars[sk] || 0 : 0;
     if (got > old) { stars[sk] = got; store.set("hyg.stars", stars); const n = (got - old) * STAR_XP; parts.push([`${got - old} new star${got - old === 1 ? "" : "s"}`, n]); gain += n; }
     const story = sc.story ? recordStory(R, g) : null;
+    const people = recordPeople({ ...R, xpRound: given }, g);
+    for (const x of people.xp) { parts.push(x); gain += x[1]; }
     if (story && story.xp) { parts.push([`Chapter ${story.ch + 1} finished`, story.xp]); gain += story.xp; }
     const steps = markFirst(["round", combo >= 2 && "combo", g.hiddenNeedFound && "need", R.ended.outcome === "resolved" && "resolve"].filter(Boolean));
     if (steps.length) { parts.push([`First steps ×${steps.length}`, steps.length * FIRST_XP]); gain += steps.length * FIRST_XP; }
@@ -5720,7 +6134,7 @@ Reply with only this JSON, every value a string (use \\n between questions):
       story,
       star: starred ? { place, diff: id, got, best: Math.max(got, old), fresh: got > old } : null,
       worlds: open.worlds.map((w) => w.id), coaches: open.coaches.map((c) => c.name), openText: openText(open),
-      parts, gain, before, after: before + gain, clutch, retake: !!given, quests: q.news.map((x) => ({ text: x.q.text, n: x.n, goal: x.q.goal, done: x.done })), fresh: true };
+      parts, gain, before, after: before + gain, clutch, retake: !!given, quests: q.news.map((x) => ({ text: x.q.text, n: x.n, goal: x.q.goal, done: x.done })), people, fresh: true };
   }
 
   // ---------- rank and quest displays ----------
@@ -6005,6 +6419,7 @@ overall is 0-100.`;
     setTimeout(() => { if (S.screen === "results") FX.burst(ringEl, g.overall); }, 1100); // as the ring fills
     box.append(score);
     if (!S.tutorial && S.xpNote && S.xpNote.story) box.append(storyCard(S.xpNote.story));
+    if (!S.tutorial && S.xpNote && S.xpNote.people) box.append(...peopleCards(S.xpNote.people));
     const xc = S.tutorial ? null : xpCard();
     if (xc) box.append(xc);
 
@@ -6261,7 +6676,7 @@ overall is 0-100.`;
   function renderProgress() {
     const list = store.get("hyg.history", []).filter((h) => h && Number.isFinite(h.overall));
     const body = $("p-body"); body.replaceChildren();
-    body.append(rankPanel(), questPanel(), mapPanel());
+    body.append(rankPanel(), questPanel(), mapPanel(), peoplePanel());
     if (!list.length) {
       const empty = el("div", "sect");
       empty.append(el("p", "muted", "No graded rounds yet. Play a round and your scores, trends and weakest skill will show up here."));
