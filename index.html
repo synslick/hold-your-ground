@@ -314,6 +314,13 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
 .mega > span:nth-child(3) { animation-delay: .2s; color: var(--accent); }
 .tagline { font-family: var(--script); font-style: italic; font-size: clamp(1.1rem, 3vw, 1.4rem); color: var(--muted); min-height: 3em; max-width: 34ch; transition: opacity .4s var(--ease); }
 .titlebtns { justify-content: center; }
+@media (max-width: 640px) {
+  .title-inner { width: 100%; }
+  .titlebtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 440px; align-items: stretch; }
+  .titlebtns .btn, .titlebtns .btn.xl { width: 100%; padding-inline: 6px; }
+  .titlebtns .btn.ghost { font-size: .95rem; }
+  #t-start { grid-column: 1 / -1; }
+}
 .btn.xl { padding: 14px 22px; font-size: 1.02rem; border-radius: 14px; }
 .stats { display: flex; gap: 12px 30px; flex-wrap: wrap; justify-content: center; padding-top: 8px; border-top: 1px solid var(--line); }
 .stats div { display: flex; flex-direction: column; align-items: center; padding-top: 12px; }
@@ -506,6 +513,15 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 /* graphics switch, bottom left, mirroring the music button */
 .fab-gfx { left: calc(16px + env(safe-area-inset-left, 0px)); right: auto; }
 .fab-gfx[aria-pressed="false"] { color: var(--muted); }
+.fabs { display: contents; }
+.fab .eq { display: none; }
+.fab[aria-pressed="true"] .eq { display: inline-flex; }
+/* no spare margin beside the content: sit above it, in the page, so they never cover anything */
+@media (max-width: 1060px) {
+  body { padding-block: 14px 40px; }
+  .fabs { position: relative; z-index: 1; display: flex; justify-content: space-between; gap: 10px; max-width: 760px; margin: 0 auto 14px; }
+  .fab { position: static; height: 44px; box-shadow: var(--shadow-sm); }
+}
 
 /* screens arrive like scenes */
 #scr-talk.enter { animation: iris .85s var(--ease) both; }
@@ -564,6 +580,7 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 .badges { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
 .badge { display: grid; justify-items: center; gap: 4px; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: color-mix(in srgb, var(--season, var(--accent)) 10%, var(--surface)); text-align: center; min-width: 120px; }
 .badge .bicon { font-size: 1.8rem; }
+@media (max-width: 420px) { .seasonchip { padding: 7px 12px; gap: 6px; font-size: .82rem; max-width: 100%; } .seasonchip span { font-size: .68rem; letter-spacing: -.02em; } }
 @media (max-width: 560px) { .seasonbanner { grid-template-columns: auto 1fr; } .seasonbanner .btn { grid-column: 1 / -1; justify-self: start; } }
 
 /* Rewind and retry */
@@ -643,6 +660,7 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 <div id="lb-top" class="letterbox" aria-hidden="true"></div>
 <div id="lb-bot" class="letterbox" aria-hidden="true"></div>
 <div id="floaters" aria-hidden="true"></div>
+<div class="fabs">
 <button id="gfxbtn" class="fab fab-gfx" type="button" aria-pressed="true" title="Graphics quality">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>
   <span class="lbl" id="gfx-lbl" aria-hidden="true">High</span><span class="sr">High-quality graphics</span>
@@ -650,8 +668,9 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 <button id="musicbtn" class="fab" type="button" aria-pressed="false" title="Background music">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-  <span class="sr">Background music</span>
+  <span class="lbl" id="music-lbl" aria-hidden="true">Off</span><span class="sr">Background music</span>
 </button>
+</div>
 <div id="coach" hidden>
   <div class="spot" id="spot"></div>
   <div class="coachcard" id="coachcard" role="dialog" aria-label="Tutorial">
@@ -2388,6 +2407,21 @@ window.HYG_OFFLINE = (() => {
     function newFlake(anywhere) {
       return { x: Math.random() * W, y: anywhere || seasonFx === "fireflies" ? Math.random() * H : -12, s: 0.6 + Math.random() * 1.4, sp: Math.random(), ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4, hue: 8 + Math.random() * 38 };
     }
+    let crystal = null, crystalDark = null;
+    function snowSprite() {
+      if (crystal && crystalDark === dark) return crystal;
+      const c = document.createElement("canvas"); c.width = c.height = 64;
+      const q = c.getContext("2d");
+      q.translate(32, 32); q.lineCap = "round"; q.lineWidth = 4;
+      q.strokeStyle = dark ? "#ffffff" : "hsl(212,62%,52%)";
+      for (let i = 0; i < 6; i++) {
+        q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -27);
+        q.moveTo(-8, -23); q.lineTo(0, -15); q.lineTo(8, -23); q.stroke();
+        q.rotate(Math.PI / 3);
+      }
+      crystal = c; crystalDark = dark;
+      return c;
+    }
     function seedFlakes() {
       flakes.length = 0;
       if (!seasonFx || !W) return;
@@ -2397,9 +2431,10 @@ window.HYG_OFFLINE = (() => {
     const convoScene = () => st.scene === "talk" || st.scene === "brief" || st.scene === "results";
     const musicPulse = () => { try { return Music.pulse(); } catch { return 0; } };
 
-    // tension 0-100 → hue: teal (calm) → green → amber → orange → crimson (furious)
+    // tension 0-100 → hue: teal (calm), then amber from 40 (as on the tension bar) → orange → crimson (furious).
+    // It steps over yellow-green, which looks sickly behind an argument.
     function tensionHue(t) {
-      const stops = [[0, 175], [40, 120], [60, 42], [80, 16], [100, -6]];
+      const stops = [[0, 175], [39, 150], [40, 44], [60, 32], [80, 14], [100, -6]];
       for (let i = 1; i < stops.length; i++) {
         if (t <= stops[i][0]) { const [t0, h0] = stops[i - 1], [t1, h1] = stops[i]; return h0 + (h1 - h0) * ((t - t0) / (t1 - t0)); }
       }
@@ -2407,6 +2442,9 @@ window.HYG_OFFLINE = (() => {
     }
     const gradeHue = (n) => (n >= 80 ? 165 : n >= 60 ? 42 : -6);
     const norm = (h) => ((h % 360) + 360) % 360;
+    // colors scattered around a warm base stay warm instead of spilling into lime
+    const warm = (base, h) => { const b = norm(base), x = norm(h); return (b <= 62 || b >= 330) && x > 48 && x < 180 ? 48 : x; };
+    const passingLime = () => { const x = norm(hueNow), t = norm(hueTarget); return x > 50 && x < 140 && !(t > 50 && t < 140); };
     function sceneTargets() {
       const s = st.scene;
       if (s === "talk" || s === "brief") { hueTarget = tensionHue(st.tension); energyTarget = 0.2 + (st.tension / 100) * 0.8; }
@@ -2451,7 +2489,7 @@ window.HYG_OFFLINE = (() => {
       const n = st.quality === "high" ? 34 : 16;
       for (let i = 0; i < n; i++) {
         const x = r() * c.width, y = r() * c.height, rad = (70 + r() * 240) * s * 2;
-        const hh = norm(h + (r() - 0.5) * 80);
+        const hh = warm(h, h + (r() - 0.5) * 80);
         const gr = p.createRadialGradient(x, y, 0, x, y, rad);
         if (dark) { gr.addColorStop(0, `hsla(${hh},75%,48%,${0.06 + r() * 0.12})`); gr.addColorStop(1, `hsla(${hh},75%,46%,0)`); }
         else { gr.addColorStop(0, `hsla(${hh},88%,68%,${0.16 + r() * 0.24})`); gr.addColorStop(1, `hsla(${hh},88%,68%,0)`); }
@@ -2461,7 +2499,7 @@ window.HYG_OFFLINE = (() => {
       for (let i = 0; i < 3; i++) {
         const x = (0.2 + r() * 0.6) * c.width, y = (0.15 + r() * 0.5) * c.height, rad = (180 + r() * 160) * s * 2;
         const gr = p.createRadialGradient(x, y, 0, x, y, rad);
-        gr.addColorStop(0, dark ? `hsla(${norm(h + (r() - 0.5) * 30)},85%,55%,.22)` : `hsla(${norm(h + (r() - 0.5) * 30)},90%,62%,.3)`);
+        gr.addColorStop(0, dark ? `hsla(${warm(h, h + (r() - 0.5) * 30)},85%,55%,.22)` : `hsla(${warm(h, h + (r() - 0.5) * 30)},90%,62%,.3)`);
         gr.addColorStop(1, dark ? `hsla(${norm(h)},85%,55%,0)` : `hsla(${norm(h)},90%,62%,0)`);
         p.fillStyle = gr; p.fillRect(x - rad, y - rad, rad * 2, rad * 2);
       }
@@ -2521,7 +2559,7 @@ window.HYG_OFFLINE = (() => {
         ripples.push({ x: W * (0.15 + Math.random() * 0.7), y: H * (0.2 + Math.random() * 0.6), max: 160 + Math.random() * 220, life: 2.4, t: 0, h: hueNow + 30 });
       }
       // repaint the nebula when the hue has moved, and cross-fade to it
-      if (nebHue == null || Math.abs(norm(hueNow) - norm(nebHue)) > 9 && Math.abs(norm(hueNow) - norm(nebHue)) < 351) {
+      if (nebHue == null || !passingLime() && Math.abs(norm(hueNow) - norm(nebHue)) > 9 && Math.abs(norm(hueNow) - norm(nebHue)) < 351) {
         if (mix >= 1 || !nebB) { nebA = nebB; nebB = paint(hueNow); nebHue = hueNow; mix = nebA ? 0 : 1; }
       }
       mix = Math.min(1, mix + dt * 0.9);
@@ -2558,7 +2596,7 @@ window.HYG_OFFLINE = (() => {
           const y = base + env * amp * (Math.sin(x * k + drift * sp + i * 1.7) + 0.45 * Math.sin(x * k * 2.3 - drift * sp * 1.3)) + bendAt(x, base);
           x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
         }
-        g.strokeStyle = `hsla(${norm(hueShown + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2 + (aurora && !convoScene() ? 0.12 : 0)})`;
+        g.strokeStyle = `hsla(${warm(hueNow, hueShown + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2 + (aurora && !convoScene() ? 0.12 : 0)})`;
         g.lineWidth = 1.6 + st.voice * 1.2;
         g.stroke();
       }
@@ -2588,7 +2626,7 @@ window.HYG_OFFLINE = (() => {
         const dim = convoScene() ? 0.55 : 1;
         for (const p of flakes) {
           if (!reduceMotion) {
-            if (seasonFx === "snow") { p.y += (16 + p.sp * 34) * dt; p.x += Math.sin(clock * 0.8 + p.ph) * 14 * dt; }
+            if (seasonFx === "snow") { p.y += (16 + p.sp * 34) * dt; p.x += Math.sin(clock * 0.8 + p.ph) * 14 * dt; p.rot += p.vr * 0.25 * dt; }
             else if (seasonFx === "leaves") { p.y += (24 + p.sp * 30) * dt; p.x += Math.sin(clock * 0.9 + p.ph) * 32 * dt; p.rot += p.vr * dt; }
             else { p.x += Math.cos(clock * 0.4 + p.ph) * 16 * dt; p.y += Math.sin(clock * 0.33 + p.ph * 1.7) * 12 * dt; }
             if (reach > 0.01) {
@@ -2601,9 +2639,17 @@ window.HYG_OFFLINE = (() => {
           }
           const px = p.x - par.x * p.s * 12, py = p.y - par.y * p.s * 12;
           if (seasonFx === "snow") {
-            g.globalAlpha = (dark ? 0.6 : 0.75) * dim;
-            g.fillStyle = dark ? "#ffffff" : "hsl(210,45%,64%)";
-            g.beginPath(); g.arc(px, py, p.s * 1.7, 0, Math.PI * 2); g.fill();
+            if (p.s < 0.95) { // far away: a soft white dot
+              g.globalAlpha = (dark ? 0.5 : 0.9) * dim;
+              g.fillStyle = "#ffffff";
+              g.beginPath(); g.arc(px, py, p.s * 2.4, 0, Math.PI * 2); g.fill();
+            } else {
+              const sz = p.s * 9.5;
+              g.globalAlpha = (dark ? 0.75 : 0.6) * dim;
+              g.save(); g.translate(px, py); g.rotate(p.rot);
+              g.drawImage(snowSprite(), -sz / 2, -sz / 2, sz, sz);
+              g.restore();
+            }
           } else if (seasonFx === "leaves") {
             g.globalAlpha = 0.78 * dim;
             g.fillStyle = `hsl(${p.hue},78%,${dark ? 56 : 46}%)`;
@@ -2767,7 +2813,7 @@ window.HYG_OFFLINE = (() => {
 
     // ----- the interactive layer: pointer, touch, tilt, pokes, secrets -----
     const NOT_WORLD = "button, a, input, textarea, select, label, summary, [role=button], [contenteditable], [tabindex], .pres, #coach, #scenpanel, .fab";
-    const isEmpty = (t) => t === document.body || t === document.documentElement || t.matches(".wrap, section, .title, .title-inner, .stats, .row");
+    const isEmpty = (t) => t === document.body || t === document.documentElement || t.matches(".wrap, .fabs, section, .title, .title-inner, .stats, .row");
     const SECRETS = { aurora: "Aurora world", breathe: "Breathing space", poke: "Personal space", scatter: "Letter storm" };
     function toast(text) { const t = el("div", "eggtoast", text); t.setAttribute("role", "status"); document.body.append(t); setTimeout(() => t.remove(), 3300); }
     function found(id) { // true the first time a secret is found
@@ -3143,7 +3189,7 @@ window.HYG_OFFLINE = (() => {
     if (s) {
       const n = seasonRounds(s.id), live = seasonIsLive(s.id), done = n >= EVENT_GOAL;
       chipEl.innerHTML = ICON_SEASON[s.id];
-      chipEl.append(el("b", null, s.name + " event"), el("span", null, seasonEndText(s) + (live ? ` · ${done ? s.badge + " badge earned" : Math.min(n, EVENT_GOAL) + "/" + EVENT_GOAL}` : "")));
+      chipEl.append(el("b", null, s.name + " event"), el("span", null, seasonEndText(s) + (live ? ` · ${done ? "Badge earned" : Math.min(n, EVENT_GOAL) + "/" + EVENT_GOAL}` : "")));
       chipEl.dataset.season = s.id;
       chipEl.setAttribute("aria-label", `${s.name} event: ${seasonEndText(s)}. Play event scenarios.`);
       chipEl.onclick = playSeason;
@@ -4870,6 +4916,7 @@ Reply with only this JSON:
     const b = $("musicbtn");
     b.hidden = !Music.supported;
     b.setAttribute("aria-pressed", String(Music.on));
+    $("music-lbl").textContent = Music.on ? "On" : "Off";
     b.title = Music.on ? "Music on. Click to turn it off." : "Turn background music on";
   }
   function toggleMusic() {
