@@ -14,13 +14,21 @@ Practice difficult conversations. Someone is upset with you, and you talk your w
 - **Guided tutorial** from one of ten coaches, each with their own personality
 - **Read aloud** with a different voice for each person, plus optional [ElevenLabs](https://elevenlabs.io) voices using your own API key
 - **Background music** that gets tenser as the conversation heats up
-- Works offline, with a built-in conversation partner
+- **Story mode**, a year in a new city where people remember what you said
+- **A practice room, boss conversations and lightning drills** for building one skill at a time
+- **Challenge links** to send a friend the scene you just played
+- **Prep sheets** for a real conversation you have coming up
+- **Comfort settings**: text size, easier lettering, high contrast, reduced motion, and a relaxed mode with no timers
+- **Backups** of your progress in one file, without your API keys
+- **Installs as an app** and opens without a connection, using a built-in conversation partner
 
 ## Running it
 
 It's a single file with no build step. Open `index.html` in a browser, or visit the GitHub Pages link above.
 
-When the page is opened as a Claude artifact on claude.ai, it can also use **Claude AI** to play the other person and grade you. Everywhere else it uses the built-in **Offline** partner.
+`sw.js`, `manifest.webmanifest` and the icons are only needed for installing it as an app from the web.
+
+When the page is opened as a Claude artifact on claude.ai, it can also use **Claude AI** to play the other person and grade you. Everywhere else it uses the built-in **Offline** partner, unless you connect Claude with your own Anthropic API key.
 
 ## ElevenLabs voices
 

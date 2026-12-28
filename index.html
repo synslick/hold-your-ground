@@ -64,7 +64,7 @@
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
 body {
-  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: .9375rem; line-height: 1.55;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
   padding-block: 32px 92px; /* room to scroll the reply buttons clear of the music button */
@@ -812,6 +812,27 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
   .line { max-width: 94%; }
   .toggle .lbl-text { display: none; }
 }
+/* comfort settings */
+.fab-set { right: auto; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+.setdlg { border: 0; padding: 0; margin: auto; background: none; color: var(--ink); width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; border-radius: 18px; font: inherit; }
+.setdlg::backdrop { background: rgb(6 10 16 / .62); }
+.setcard { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 20px; } .sethead { justify-content: space-between; margin-bottom: 14px; }
+.setcard h3 { margin-top: 14px; font-size: 1.15rem; outline: none; } .setcard h3:first-child { margin-top: 0; }
+.settick { align-items: flex-start; } .settick input { margin-top: .3em; flex: none; } .settick span { display: flex; flex-direction: column; } .setpaste textarea, #set-copy { display: block; width: 100%; margin: 10px 0; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); } .setpaste summary { cursor: pointer; } #set-status { position: sticky; bottom: 0; margin: 12px 0 0; padding: 10px 0; background: var(--surface); font-weight: 600; } #set-status:empty { padding: 0; margin: 0; } .setconfirm { outline: none; }
+:root.c-roomy body, :root.c-roomy .setdlg, :root.c-roomy .line .text, :root.c-roomy textarea { line-height: 1.85; }
+:root.c-clear { --body: "Atkinson Hyperlegible", Verdana, "Segoe UI", sans-serif; --script: var(--body); --display: var(--body); --mono: var(--body); }
+:root.c-open { --body: "OpenDyslexic", "Lexend", Verdana, "Segoe UI", sans-serif; --script: var(--body); --display: var(--body); --mono: var(--body); }
+:root.c-open body, :root.c-open .setdlg, :root.c-open button, :root.c-open textarea, :root.c-open input { letter-spacing: .03em; word-spacing: .12em; } :root.c-open .tagline, :root.c-clear .tagline, :root.c-open em, :root.c-open i { font-style: normal; }
+:root.c-contrast.c-contrast { --bg: #FFF; --surface: #FFF; --surface-2: #FFF; --sunken: #EEF1F5; --ink: #000; --muted: #26303C; --line: #4A5768; --accent: #1A2F86; --accent-2: #1A2F86; --accent-soft: #DCE4FF; --calm: #0A5A41; --warn: #6E4400; --hot: #98190F; }
+@media (prefers-color-scheme: dark) { :root.c-contrast.c-contrast:not([data-theme="light"]) { --bg: #000; --surface: #0B0F14; --surface-2: #11171F; --sunken: #000; --ink: #FFF; --muted: #D9E0E8; --line: #93A1B2; --accent: #B9C6FF; --accent-2: #D2DAFF; --accent-ink: #060B1C; --accent-soft: #1C2750; --calm: #7CE9C3; --warn: #FFD173; --hot: #FF9D93; } }
+:root.c-contrast.c-contrast[data-theme="dark"] { --bg: #000; --surface: #0B0F14; --surface-2: #11171F; --sunken: #000; --ink: #FFF; --muted: #D9E0E8; --line: #93A1B2; --accent: #B9C6FF; --accent-2: #D2DAFF; --accent-ink: #060B1C; --accent-soft: #1C2750; --calm: #7CE9C3; --warn: #FFD173; --hot: #FF9D93; }
+:root.c-contrast #world, :root.c-contrast #grain, :root.c-contrast #pulse { display: none; }
+:root.c-contrast :is(.panel, .title, .stagebar, .inputcard, .coachcard, .scen-card, .runbar, .hintbox, .line.them .bubble, .fab:not([aria-pressed="true"]), .tile, .moment, .elbox, .focuscard, .endcard, .toggle, .btn.ghost, .search) { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root.c-contrast :is(.btn, input, textarea, .chip span, .toggle) { border-color: var(--ink); } :root.c-contrast :focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; } :root.c-contrast .mega, :root.c-contrast .floater { text-shadow: none; }
+:root.c-still *, :root.c-still *::before, :root.c-still *::after { transition: none !important; animation: none !important; }
+@media (max-width: 600px) { :root.c-big .btn { white-space: normal; height: auto; max-width: 100%; } :root.c-big .search, :root.c-big .search input { min-width: 0; max-width: 100%; } :root.c-big .search input { width: 100%; } :root.c-big .title-inner { width: 100%; min-width: 0; } :root.c-big .btn.xl { padding-inline: 14px; } :root.c-big .panel, :root.c-big .title { padding-inline: 14px; } :root.c-big .person .name { font-size: 1.05rem; } :root.c-big .person .avatar { display: none; } :root.c-big .mega { font-size: 13vw; } }
+@media (max-width: 600px) and (max-height: 900px) { :root.c-big .stagebar { position: relative; top: auto; } }
+@media (max-width: 420px) { .fab-set .lbl { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
@@ -830,12 +851,23 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3"/></svg>
   <span class="lbl" id="gfx-lbl" aria-hidden="true">High</span><span class="sr">High-quality graphics</span>
 </button>
+<button id="setbtn" class="fab fab-set" type="button" aria-haspopup="dialog" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg>
+  <span class="lbl">Settings</span>
+</button>
 <button id="musicbtn" class="fab" type="button" aria-pressed="false" title="Background music">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>
   <span class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
   <span class="lbl" id="music-lbl" aria-hidden="true">Off</span><span class="sr">Background music</span>
 </button>
 </div>
+<dialog id="settings" class="setdlg" aria-labelledby="set-title">
+  <div class="setcard">
+    <div class="row sethead"><h2 id="set-title">Settings</h2><button class="hintclose" id="set-close" type="button" aria-label="Close settings">×</button></div>
+    <div id="set-body" class="stack"></div>
+    <p id="set-status" role="status"></p>
+  </div>
+</dialog>
 <div id="coach" hidden>
   <div class="spot" id="spot"></div>
   <div class="coachcard" id="coachcard" role="dialog" aria-label="Tutorial">
@@ -848,6 +880,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
     <div class="row coachbtns">
       <button class="btn ghost sm" id="coach-skip" type="button">Skip tutorial</button>
       <button class="btn ghost sm" id="coach-pause" type="button">Pause</button>
+      <button class="btn ghost sm" id="coach-back" type="button">Back</button>
       <button class="btn sm" id="coach-next" type="button">Next</button>
     </div>
   </div>
@@ -888,6 +921,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <button class="btn ghost" id="t-duel" type="button">Challenges</button>
         <button class="btn ghost" id="t-real" type="button">Rehearse a real conversation</button>
         <button class="btn ghost" id="t-progress" type="button">Your progress</button>
+        <button class="btn ghost" id="t-settings" type="button">Settings and backup</button>
       </div>
       <div class="reach" id="reach" role="group" aria-label="Message" hidden></div>
       <button class="rankchip" id="rankchip" type="button"></button>
@@ -3722,7 +3756,7 @@ window.HYG_OFFLINE = (() => {
 </script>
 <script>
 (() => {
-  const MAX_TURNS = 12;
+  const MAX_TURNS = 12, RELAXED_TURNS = 20;
   // Settings, grouped. `cat` is the built-in partner's closest scenario group.
   const GROUPS = {
     "Work": { cat: "Work", items: ["Coworker took credit", "Missed deadline blame", "Unfair performance review", "Raise request denied", "Teammate not pulling weight", "Micromanaging manager", "Coworker's loud phone calls", "Shift scheduling dispute", "Refusing overtime", "Client angry about a delay", "Letting a contractor go", "Lunch stolen from the fridge", "Remote vs. office argument", "New hire overstepping", "Promoted over a peer", "Expense report questioned"] },
@@ -3827,7 +3861,8 @@ window.HYG_OFFLINE = (() => {
   const OFF = window.HYG_OFFLINE;
   const ICON_SPEAK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
   const ICON_STOP = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
-  const reduceMotion = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+  const deviceStill = (() => { try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; } })();
+  let reduceMotion = deviceStill; // Settings can turn this on too
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
@@ -3838,6 +3873,31 @@ window.HYG_OFFLINE = (() => {
     get(k, d) { try { const v = storeMem.has(k) ? storeMem.get(k) : localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     set(k, v) { const s = JSON.stringify(v); try { localStorage.setItem(k, s); storeMem.delete(k); } catch { storeMem.set(k, s); } },
   };
+
+  // a restored backup that stopped the page from starting last time is taken back out
+  let restoreNews = "";
+  try {
+    const r = localStorage.getItem("hyg.restored");
+    if (r === "2") {
+      const u = JSON.parse(localStorage.getItem("hyg.undo") || "null"); localStorage.removeItem("hyg.restored");
+      if (u && u.data) { Object.keys(localStorage).filter((k) => k.startsWith("hyg.") && !["hyg.ckKey", "hyg.elKey", "hyg.ckOff"].includes(k)).forEach((k) => localStorage.removeItem(k)); for (const k in u.data) localStorage.setItem(k, u.data[k]); restoreNews = "That backup couldn't be opened, so your earlier progress is back"; }
+    } else if (r) { localStorage.setItem("hyg.restored", "2"); addEventListener("error", () => { if (localStorage.getItem("hyg.restored") === "2") location.reload(); }); restoreNews = r === "undo" ? "Your earlier progress is back" : "Backup restored"; }
+  } catch {}
+  // ---------- comfort settings ----------
+  const comfort = { size: 1, font: "std", roomy: false, contrast: false, still: false, noflash: false, relaxed: false };
+  {
+    const c = store.get("hyg.comfort", null);
+    if (c && typeof c === "object") { if ([1, 1.15, 1.3, 1.5].includes(c.size)) comfort.size = c.size; if (["std", "clear", "open"].includes(c.font)) comfort.font = c.font; for (const k of ["roomy", "contrast", "still", "noflash", "relaxed"]) comfort[k] = c[k] === true; }
+  }
+  function applyComfort() {
+    const r = document.documentElement;
+    r.style.fontSize = comfort.size === 1 ? "" : comfort.size * 100 + "%";
+    for (const [cls, on] of [["c-roomy", comfort.roomy], ["c-contrast", comfort.contrast], ["c-still", comfort.still], ["c-clear", comfort.font === "clear"], ["c-open", comfort.font === "open"], ["c-big", comfort.size >= 1.3]]) r.classList.toggle(cls, on);
+    if (comfort.font !== "std" && !document.getElementById("easyfonts")) { const l = document.createElement("link"); l.id = "easyfonts"; l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Lexend:wght@400;600;700&display=swap"; document.head.append(l); }
+    reduceMotion = deviceStill || comfort.still;
+  }
+  applyComfort();
+  function setComfort(key, v) { comfort[key] = v; store.set("hyg.comfort", comfort); applyComfort(); if (key === "still") FX.motion(); }
 
   // ---------- state ----------
   let S = {
@@ -4771,7 +4831,7 @@ window.HYG_OFFLINE = (() => {
     try { matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => setTimeout(() => { resize(); redraw(); }, 50)); } catch {}
 
     // ----- the interactive layer: pointer, touch, tilt, pokes, secrets -----
-    const NOT_WORLD = "button, a, input, textarea, select, label, summary, [role=button], [contenteditable], [tabindex], .pres, #coach, #scenpanel, .fab";
+    const NOT_WORLD = "button, a, input, textarea, select, label, summary, [role=button], [contenteditable], [tabindex], .pres, #coach, #scenpanel, .fab, dialog";
     const isEmpty = (t) => t === document.body || t === document.documentElement || t.matches(".wrap, .fabs, section, .title, .title-inner, .stats, .row");
     const SECRETS = { aurora: "Aurora world", breathe: "Breathing space", poke: "Personal space", scatter: "Letter storm" };
     function toast(text) { const t = el("div", "eggtoast", text); t.setAttribute("role", "status"); document.body.append(t); setTimeout(() => t.remove(), 3300); }
@@ -4851,7 +4911,7 @@ window.HYG_OFFLINE = (() => {
             const a = Math.random() * Math.PI * 2, v = 80 + Math.random() * 300 * (0.5 + k);
             sparks.push({ x: ptr.downX, y: ptr.downY, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 120, s: 5 + Math.random() * 10, life: 0.8 + Math.random(), t: 0, h: hueNow + (Math.random() - 0.5) * 60 });
           }
-          flash = Math.min(0.4, k * 0.4); flashHue = hueNow;
+          if (!comfort.noflash) { flash = Math.min(0.4, k * 0.4); flashHue = hueNow; }
           Sfx.swell(k);
         } else {
           ripples.push({ x: ptr.downX, y: ptr.downY, max: 150, life: 0.95, t: 0, h: hueNow + 25 });
@@ -4909,8 +4969,8 @@ window.HYG_OFFLINE = (() => {
         if (reduceMotion) return;
         ribbonKick = Math.min(1, Math.abs(delta) / 20);
         if (delta <= -5) ripples.push({ x: at.x, y: at.y, max: Math.max(W, H) * 0.6, life: 1.6, t: 0, h: tensionHue(Math.max(0, st.tension - 20)) });
-        if (delta >= 8) { flash = Math.min(1, delta / 18); flashHue = -6; }
-        if (delta >= 12) { document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 450); }
+        if (delta >= 8 && !comfort.noflash) { flash = Math.min(1, delta / 18); flashHue = -6; }
+        if (delta >= 12 && !comfort.noflash) { document.body.classList.remove("shake"); void document.body.offsetWidth; document.body.classList.add("shake"); setTimeout(() => document.body.classList.remove("shake"), 450); }
         schedule();
       },
       // sparks thrown from a point, e.g. the grade ring
@@ -4927,6 +4987,7 @@ window.HYG_OFFLINE = (() => {
       letterbox(on) { document.body.classList.toggle("cinema", !!on && !reduceMotion); },
       toggleQuality() { setQuality(st.quality === "high" ? "low" : "high", false); },
       found, toast,
+      motion() { document.body.classList.remove("cinema", "shake"); last = 0; stopTitleFx(); if (S.screen === "title") startTitleFx(); redraw(); }, // reduced motion was switched on or off
       auroraOff() { if (aurora) { aurora = false; store.set("hyg.aurora", false); sceneTargets(); redraw(); } },
       // a season or an unlocked world: its color outside conversations, and its particles
       look(s) { seasonFx = s ? s.particles : null; seasonHue = s ? s.hue : null; lookRibbons = (s && s.ribbons) || 0; seedFlakes(); sceneTargets(); if (reduceMotion) hueNow = hueTarget; redraw(); },
@@ -5349,7 +5410,7 @@ Reply with only this JSON:
     stopSpeaking();
     S.turns = [{ who: "them", text: sc.openingLine }];
     S.tension = sc.startTension;
-    S.tensionHistory = [sc.startTension];
+    S.tensionHistory = [sc.startTension]; S.relaxed = false;
     S.ended = null; S.report = null;
     S.eng = sc.offline ? OFF.createEngine() : null;
     S.hints = []; S.hintCoach = (pickCoach() || any(unlocked().coaches)).name; // a coach on call for this round
@@ -5505,7 +5566,7 @@ HOW TO ACT
 - Never mention AI, acting, practice or grading. Never coach the user. Never speak for the user.
 - If the user says something off-topic or nonsensical, react as ${c.name} would.
 - Decide if the conversation has reached a natural end: a real resolution or agreement, a clear boundary that you accept, you storm off / hang up / call someone over, or the user clearly leaves. If it has ended, your reply is your final line.
-${finalTurn ? "- This is the LAST exchange. Wrap up naturally in this reply and set ended to true." : `- This is exchange ${used} of at most ${maxTurns()}.`}${twist ? `
+${finalTurn ? "- This is the LAST exchange. Wrap up naturally in this reply and set ended to true." : `- This is exchange ${used} of at most ${maxTurns()}.${relaxedNow() ? " However angry you get, don't walk out, hang up or end the talk in anger." : ""}`}${twist ? `
 - PLOT TWIST: something changes in this reply. First react briefly to what the user said, then work this in naturally, in your own words, and leave them something to respond to: "${twist.text}" Do not end the conversation in this reply.` : ""}${S.twist && S.twist.on === used - 1 ? "\n- You just revealed something unexpected. Show whether the way they responded to it helped or hurt." : ""}
 
 Current tension (0 calm - 100 furious): ${S.tension}
@@ -5530,6 +5591,7 @@ Reply with only this JSON:
       }
       if (!r || typeof r.reply !== "string" || !r.reply.trim()) throw { code: "invalid_json" };
       bossTurn(r, text, used);
+      relaxTurn(r, finalTurn);
       applyTwist(r, used, text, twist, sc.offline);
       S.turns.push({ who: "them", text: r.reply.trim() });
       S.tension = Math.round(clamp(r.tension, 0, 100));
@@ -6584,7 +6646,7 @@ Reply with only this JSON: {"hint":"..."}`;
   ];
   function firstSteps() {
     const have = store.get("hyg.first", null);
-    if (have) return have;
+    if (have && Array.isArray(have.done)) return have;
     const old = store.get("hyg.history", []).length > 0; // already playing before this existed: nothing to teach
     const f = { done: [], finished: old, hidden: old };
     store.set("hyg.first", f);
@@ -7186,7 +7248,7 @@ Reply with only this JSON: {"hint":"..."}`;
 
   // ---------- boss conversations ----------
   const BOSSES = OFF.BOSSES, BOSS_XP = 100, BOSS_TURNS = 18, STAGE_DOWN = 35;
-  const maxTurns = () => (S.scenario && S.scenario.boss ? BOSS_TURNS : MAX_TURNS);
+  const maxTurns = () => (S.scenario && S.scenario.boss ? BOSS_TURNS : relaxedNow() || S.relaxed ? RELAXED_TURNS : MAX_TURNS);
   const bossOf = (sc) => BOSSES.find((b) => b.id === sc.boss.id);
   const getBoss = () => { const b = store.get("hyg.boss", null), o = b && typeof b === "object" && !Array.isArray(b) ? b : {}; return (id) => { const x = Object.hasOwn(o, id) && o[id] && typeof o[id] === "object" ? o[id] : {}; return { wins: Number(x.wins) || 0, best: Number(x.best) || 0, tries: Number(x.tries) || 0, far: Number(x.far) || 0 }; }; };
   const bossOpen = (i) => i === 0 || getBoss()(BOSSES[i - 1].id).wins > 0;
@@ -7265,14 +7327,14 @@ Reply with only this JSON: {"hint":"..."}`;
   function openBolt() { stopBolt(); renderBolt(); show("bolt"); }
   function stopBolt() { clearInterval(boltTick); boltTick = 0; if (B) { clearTimeout(B.next); B = null; } }
   function renderBolt() {
-    const box = $("bolt-body"), g = el("div", "gymgrid"), b = getBolt(), calm = !!store.get("hyg.boltCalm", false), l = el("label", "check"), i = el("input");
+    const box = $("bolt-body"), g = el("div", "gymgrid"), b = getBolt(), calm = !!comfort.relaxed || !!store.get("hyg.boltCalm", false), l = el("label", "check"), i = el("input");
     box.replaceChildren(el("h2", null, "Lightning drills"), el("p", "muted", `${BOLT_SECS} seconds, one question after another. Answers in a row are worth more. Press 1 to 4 to answer from the keyboard.`));
-    i.type = "checkbox"; i.id = "bolt-calm"; i.checked = calm; l.htmlFor = i.id; i.onchange = () => { store.set("hyg.boltCalm", i.checked); renderBolt(); $("bolt-calm").focus(); }; l.append(i, document.createTextNode(` No timer (${BOLT_CALM} questions at your own pace)`)); box.append(l);
+    i.type = "checkbox"; i.id = "bolt-calm"; i.checked = calm; i.disabled = !!comfort.relaxed; l.htmlFor = i.id; i.onchange = () => { store.set("hyg.boltCalm", i.checked); renderBolt(); $("bolt-calm").focus(); }; l.append(i, document.createTextNode(` No timer (${BOLT_CALM} questions at your own pace)${comfort.relaxed ? ". Relaxed mode is on, so this stays ticked." : ""}`)); box.append(l);
     BOLTS.forEach(([k, n, d]) => { const best = b.best[k + (calm ? "-calm" : "")], c = mk("", "gymcard", () => startBolt(k, calm)); c.append(el("strong", null, n), el("span", null, d), el("small", "muted", Number.isFinite(best) ? `Best: ${best} points` : "Not tried yet")); g.append(c); }); box.append(g);
   }
   function startBolt(kind, calm) {
     stopBolt(); B = { kind, calm, qs: boltQs(kind), i: 0, score: 0, right: 0, run: 0, top: 0, miss: [], left: BOLT_SECS * 1000, live: false, next: 0 };
-    boltQ(); if (!calm) { let last = performance.now(); boltTick = setInterval(() => { const now = performance.now(), d = now - last; last = now; if (!B || S.screen !== "bolt") return stopBolt(); if (!B.live || document.hidden) return; B.left -= d; boltClock(); if (B.left <= 0) boltEnd(); }, 100); }
+    boltQ(); if (!calm) { let last = performance.now(); boltTick = setInterval(() => { const now = performance.now(), d = now - last; last = now; if (!B || S.screen !== "bolt") return stopBolt(); if (!B.live || document.hidden || $("settings").open) return; B.left -= d; boltClock(); if (B.left <= 0) boltEnd(); }, 100); }
   }
   function boltClock() { const t = $("bolt-time"), f = $("bolt-fill"); if (!t) return; const s = Math.max(0, Math.ceil(B.left / 1000)); if (t.textContent !== s + "s") t.textContent = s + "s"; f.style.width = Math.max(0, B.left / (BOLT_SECS * 10)) + "%"; }
   function boltQ() {
@@ -7299,9 +7361,9 @@ Reply with only this JSON: {"hint":"..."}`;
     if (run.miss.length) { const ul = el("ul", "boltmiss"); run.miss.slice(0, 12).forEach((q) => { const li = el("li"); li.append(el("strong", null, `"${q.line}"`), el("span", null, `${q.a.replace(/[.!?]$/, "")}. ${q.why}`)); ul.append(li); }); box.append(el("h3", null, "Worth another look"), ul); }
     box.append(row2(mk("Go again", "btn", () => startBolt(run.kind, run.calm)), mk("All drills", "btn ghost", openBolt))); if (pay) gymXP(pay, "Lightning drill"); else if (run.right >= 5 && g.runs >= BOLT_RUNS) box.append(el("small", "muted", `Drills give XP ${BOLT_RUNS} times a day. You can keep playing for points.`)); h.focus({ preventScroll: true });
   }
-  document.addEventListener("keydown", (e) => { if (S.screen !== "bolt" || !B || !B.live || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const b = document.querySelectorAll("#bolt-body .wchoices button")[e.key - 1]; if (b) { e.preventDefault(); b.click(); } });
+  document.addEventListener("keydown", (e) => { if (S.screen !== "bolt" || !B || !B.live || $("settings").open || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const b = document.querySelectorAll("#bolt-body .wchoices button")[e.key - 1]; if (b) { e.preventDefault(); b.click(); } });
 
-  const bossClock = (used) => { if (!S.scenario.boss) return [used, MAX_TURNS]; const at = (S.bossAt || []).slice(-1)[0] || 0; return [used - at, BOSS_TURNS - at]; }; // each stage counts its own replies
+  const bossClock = (used) => { if (!S.scenario.boss) return [used, maxTurns()]; const at = (S.bossAt || []).slice(-1)[0] || 0; return [used - at, BOSS_TURNS - at]; }; // each stage counts its own replies
 
   // ---------- character builder ----------
   const TEMPER = [["blunt", "Direct", "Says it straight, and fast"], ["wounded", "Sensitive", "More hurt than angry"], ["proud", "Proud", "Formal, and hates disrespect"]];
@@ -7492,7 +7554,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (sc.libId) return { s: { i: sc.libId, d: sc.intensity, a: sc.startTension, nm: sc.character.name, ag: sc.character.age, v: sc.altBy } };
     const s = { d: sc.intensity, a: sc.startTension, c: {} }; for (const [k, n] of SF) s[k] = oneLine(sc[k], n); for (const [k, n] of CF) s.c[k] = oneLine(sc.character[k], n); s.c.age = sc.character.age; return { s };
   }
-  const canShare = (sc) => !!(sc && !sc.boss && !sc.real && !S.tutorial && !S.endless && sc.character && S.report && (sc.libId || !(sc.character.age < 18)));
+  const canShare = (sc) => !!(sc && !sc.boss && !sc.real && !S.relaxed && !S.tutorial && !S.endless && sc.character && S.report && (sc.libId || !(sc.character.age < 18)));
   function myResult(line, R = S, g = S.report) { const best = g.bestMoment && g.bestMoment.quote; return { o: g.overall, l: g.letter, e: R.ended.outcome, t: [...R.tensionHistory], r: R.turns.filter((t) => t.who === "you").length, c: R.scenario.offline ? 0 : 1, q: line && best ? oneLine(best, 240) : "" }; }
   // name, note, then the link. make(): what goes in it
   function sharePanel(host, make, title, onMade) {
@@ -7656,13 +7718,195 @@ Reply with only this JSON: {"hint":"..."}`;
     try { await document.fonts.ready; } catch {}
     const cv = drawCard(k, LOOKS[cardPick.look], SHAPES[cardPick.shape]), img = el("img", "cardimg"), st = el("p", "muted"), row = el("div", "row"); img.src = cv.toDataURL("image/png"); img.alt = cardText(k).replace(/\n/g, ". "); st.setAttribute("role", "status");
     const blob = () => new Promise((r) => cv.toBlob(r, "image/png")), file = `hold-your-ground-${k.id}.png`;
-    if (STANDALONE) row.append(mk("Save picture", "btn", () => { const a = el("a"); a.href = img.src; a.download = file; document.body.append(a); a.click(); a.remove(); }));
+    if (canSaveFiles()) row.append(mk("Save picture", "btn", async () => { st.textContent = (await saveFile(file, await blob())).text; }));
     if (window.ClipboardItem) row.append(mk("Copy picture", "btn ghost", async () => { try { await navigator.clipboard.write([new ClipboardItem({ "image/png": blob() })]); st.textContent = "Copied."; } catch { st.textContent = "Copying pictures is blocked here. Right-click the card, or press and hold it, to save it."; } }));
     row.append(mk("Copy as text", "btn ghost", async () => { try { await navigator.clipboard.writeText(cardText(k)); st.textContent = "Copied."; } catch { st.textContent = "Copying was blocked here."; } }));
     let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [new File([new Blob(["x"])], file, { type: "image/png" })] })); } catch {}
     if (can) row.append(mk("Share…", "btn ghost", async () => { try { await navigator.share({ files: [new File([await blob()], file, { type: "image/png" })] }); } catch {} }));
     box.replaceChildren(el("h2", null, "Keep a moment"), pick("What to show", kinds.map((x) => [x.id, x.name]), k.id, (v) => { cardPick.kind = v; }), pick("Colors", LOOKS.map((l, i) => [i, l[0]]), cardPick.look, (v) => { cardPick.look = v; }), pick("Shape", SHAPES.map((s, i) => [i, s[0]]), cardPick.shape, (v) => { cardPick.shape = v; }), img, row, st,
-      el("small", "muted", (STANDALONE ? "" : "To save it, right-click the card, or press and hold it. ") + (S.scenario.real ? "This was a real rehearsal, so names are left out, but check the words before you share them." : "The card is made on your device. Nothing is uploaded.")));
+      el("small", "muted", (canSaveFiles() ? "" : "To save it, right-click the card, or press and hold it. ") + (S.scenario.real ? "This was a real rehearsal, so names are left out, but check the words before you share them." : "The card is made on your device. Nothing is uploaded.")));
+  }
+
+  // ---------- saving a file: a plain download on the web, claude.ai's own save prompt inside it ----------
+  let claudeSaves = null;
+  if (!STANDALONE) window.claude.use("downloads").then((d) => { claudeSaves = d || null; }).catch(() => {});
+  const canSaveFiles = () => STANDALONE || !!claudeSaves;
+  // resolves to { ok, text }: text says what happened, in words for the player
+  async function saveFile(filename, blob) {
+    if (STANDALONE) {
+      const a = el("a"), url = URL.createObjectURL(blob); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 30000);
+      return { ok: true, text: `Saved as ${filename}. Look in your downloads.` };
+    }
+    if (!claudeSaves) return { ok: false, text: "Saving files isn't available here." };
+    try { await claudeSaves.save({ filename, data: blob }); return { ok: true, text: "Saved." }; }
+    catch (e) {
+      const c = e && e.code;
+      if (c === "declined") return { ok: false, text: "Nothing was saved." };
+      if (c === "rate_limited") return { ok: false, text: "Another save is still open. Finish that one, then try again." };
+      if (c === "bad_request" || c === "transform_error") return { ok: false, text: "That file couldn't be saved." };
+      claudeSaves = null; return { ok: false, text: "Saving files isn't available here." };
+    }
+  }
+
+  // ---------- backups: everything you've earned, in one file ----------
+  // what a backup may hold, and what kind of value each entry must be. Anything else in a file is ignored. API keys are never in it.
+  const BK = {};
+  for (const [type, names] of Object.entries({
+    list: "coachBag days eggs recent recentOffline watched", things: "badges cast castDrafts history real sheets",
+    object: "bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
+    number: "xp watchSpeed", string: "ckModel coach gfx name season world xpDay", boolean: "aurora autosend boltCalm music toured tts voiceonly watchGuess",
+  })) names.split(" ").forEach((n) => { BK["hyg." + n] = type; });
+  const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+  const okScene = (c) => isObj(c) && isObj(c.character) && [c.title, c.intensity, c.character.name].every((x) => typeof x === "string") && [c, c.character].every((o) => Object.entries(o).every(([k, v]) => ["title", "category", "setting", "yourRole", "situation", "goal", "openingLine", "name", "role", "personality", "speechStyle", "wants", "hiddenNeed", "triggers", "softeners"].includes(k) ? v == null || typeof v === "string" : true));
+  // one check per list: gives back a safe entry, or nothing
+  const ENTRY = {
+    "hyg.history": (h) => (typeof h.title === "string" && Number.isFinite(h.overall) && typeof h.letter === "string" && Number.isFinite(h.date) ? { ...h, scenario: okScene(h.scenario) ? h.scenario : null, factors: isObj(h.factors) ? h.factors : {} } : null),
+    "hyg.badges": (b) => ([b.key, b.season, b.name, b.event].every((x) => typeof x === "string") ? b : null),
+    "hyg.sheets": (h) => (typeof h.id === "string" && typeof h.who === "string" && isObj(h.v) && isObj(h.f) ? { ...h, f: Object.fromEntries(Object.entries(h.f).filter(([, v]) => typeof v === "string")) } : null),
+    "hyg.real": (r) => (typeof r.id === "string" && typeof r.who === "string" ? { ...r, scenario: okScene(r.scenario) ? r.scenario : null } : null),
+  };
+  function cleanEntry(k, v) {
+    const t = BK[k];
+    if (t === "list") return Array.isArray(v) ? v.filter((x) => typeof x === "string" || Number.isFinite(x)) : undefined;
+    if (t === "things") return Array.isArray(v) ? v.filter(isObj).map(ENTRY[k] || ((x) => x)).filter(Boolean).slice(0, 1000) : undefined;
+    if (k === "hyg.first") return isObj(v) && Array.isArray(v.done) ? v : undefined;
+    if (k === "hyg.quests" && isObj(v) && !Array.isArray(v.ids)) return undefined;
+    if (["hyg.stars", "hyg.seasonProg", "hyg.xpPast"].includes(k)) { if (!isObj(v)) return undefined; v = Object.fromEntries(Object.entries(v).filter(([, n]) => Number.isFinite(n))); }
+    if (t === "object") return isObj(v) && Object.keys(v).length ? v : undefined;
+    if (t === "number") return Number.isFinite(v) && v >= 0 ? v : undefined;
+    return typeof v === t && (t !== "string" || v.length < 200) ? v : undefined;
+  }
+  const rawOf = (k) => { try { return storeMem.has(k) ? storeMem.get(k) : localStorage.getItem(k); } catch { return null; } };
+  const canStore = () => { try { localStorage.setItem("hyg.test", "1"); localStorage.removeItem("hyg.test"); return true; } catch { return false; } };
+  function makeBackup(withReal) {
+    const data = {};
+    for (const k of Object.keys(BK)) {
+      const raw = rawOf(k); if (raw == null) continue;
+      if (!withReal && (k === "hyg.real" || k === "hyg.sheets")) continue;
+      let v; try { v = cleanEntry(k, JSON.parse(raw)); } catch { continue; }
+      if (v === undefined) continue;
+      if (!withReal && k === "hyg.history") v = v.filter((h) => !h.real);
+      data[k] = v;
+    }
+    return JSON.stringify({ app: "hold-your-ground", version: 1, saved: Date.now(), real: !!withReal, data });
+  }
+  function readBackup(text) {
+    if (text.length > 25e6) throw "That file is too big to be a backup from here.";
+    let b; try { b = JSON.parse(text); } catch { throw "That isn't a backup file. Look for one named hold-your-ground-backup, ending in .json."; }
+    if (!isObj(b) || b.app !== "hold-your-ground" || !isObj(b.data)) throw "That file isn't a Hold Your Ground backup.";
+    if (Number(b.version) > 1) throw "This backup comes from a newer version of the site. Reload the page, then try again.";
+    const data = {}; for (const k of Object.keys(BK)) if (Object.hasOwn(b.data, k)) { const v = cleanEntry(k, b.data[k]); if (v !== undefined) data[k] = v; }
+    if (!Object.keys(data).length) throw "That backup is empty.";
+    return { saved: Number.isFinite(b.saved) ? b.saved : null, noReal: b.real === false, data };
+  }
+  const backupWords = (d) => { const n = (d["hyg.history"] || []).length, xp = d["hyg.xp"]; return `${n} ${n === 1 ? "round" : "rounds"}${Number.isFinite(xp) ? `, ${fmt(xp)} XP (${rankFor(xp).name})` : ""}${(d["hyg.real"] || []).length ? `, ${d["hyg.real"].length} real ${d["hyg.real"].length === 1 ? "conversation" : "conversations"}` : ""}`; };
+  // What's on disk and what's only in memory (when storage was full) are kept apart, so putting things back can't fail halfway.
+  const EXTRA = ["hyg.undo", "hyg.restored"];
+  function clearSaved() { for (const k of [...Object.keys(BK), ...EXTRA]) { storeMem.delete(k); try { localStorage.removeItem(k); } catch {} } }
+  function savedNow() { const disk = {}, mem = {}; for (const k of [...Object.keys(BK), ...EXTRA]) { if (storeMem.has(k)) mem[k] = storeMem.get(k); try { const r = localStorage.getItem(k); if (r != null) disk[k] = r; } catch {} } return { disk, mem }; }
+  function putBack(was) { clearSaved(); for (const k in was.disk) try { localStorage.setItem(k, was.disk[k]); } catch { storeMem.set(k, was.disk[k]); } for (const k in was.mem) storeMem.set(k, was.mem[k]); }
+  const dropUndo = () => { try { localStorage.removeItem("hyg.undo"); } catch {} }; // something private was deleted, so it goes from the undo copy too
+  const undoCopy = () => { try { const u = JSON.parse(localStorage.getItem("hyg.undo")); return isObj(u) && isObj(u.data) ? u : null; } catch { return null; } };
+  // all or nothing: if the new data and the undo copy don't both fit, everything goes back as it was and this throws
+  function restoreBackup(b) {
+    const was = savedNow(), before = {}, data = { ...b.data }, raws = {};
+    for (const k of Object.keys(BK)) { const r = was.mem[k] ?? was.disk[k]; if (r != null) before[k] = r; }
+    if (b.noReal) { // the file was made without real conversations, so the ones here stay
+      for (const k of ["hyg.real", "hyg.sheets"]) if (before[k]) raws[k] = before[k];
+      data["hyg.history"] = [...(data["hyg.history"] || []), ...store.get("hyg.history", []).filter((h) => h && h.real)].sort((x, y) => y.date - x.date);
+    }
+    for (const [k, v] of Object.entries(data)) raws[k] = JSON.stringify(v);
+    if (!raws["hyg.comfort"]) raws["hyg.comfort"] = JSON.stringify(comfort); // never take someone's text size away
+    if (!canStore() && !Object.keys(was.disk).length) { clearSaved(); for (const k in raws) storeMem.set(k, raws[k]); return false; } // no storage here at all: it lasts until the page closes
+    try {
+      clearSaved(); for (const k in raws) localStorage.setItem(k, raws[k]);
+      localStorage.setItem("hyg.undo", JSON.stringify({ at: Date.now(), data: before })); localStorage.setItem("hyg.restored", b.undo ? "undo" : "1");
+    } catch (e) { putBack(was); throw e; }
+    return true;
+  }
+  function startFresh(lasting) { // so every screen reads the new data
+    Object.assign(S, { screen: "title", scenario: null, turns: [], ended: null, report: null, endless: null, drill: null });
+    if (lasting) location.reload(); else { $("settings").close(); show("title"); }
+  }
+
+  // ---------- installing it as an app ----------
+  let installAsk = null;
+  const installed = () => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true; } catch { return false; } };
+  const WEB = STANDALONE && /^https?:$/.test(location.protocol);
+  window.addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); installAsk = e; if ($("settings").open) renderSettings(); });
+  window.addEventListener("appinstalled", () => { installAsk = null; try { navigator.storage.persist(); } catch {} if ($("settings").open) renderSettings(); });
+  if (WEB) { // these files sit next to the page on the web. The copy inside claude.ai doesn't have them.
+    for (const [rel, href] of [["manifest", "manifest.webmanifest"], ["icon", "icon-192.png"], ["apple-touch-icon", "icon-180.png"]]) { const l = el("link"); l.rel = rel; l.href = href; document.head.append(l); }
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {}); // no offline copy, no harm
+  }
+
+  // ---------- settings: comfort, backups, installing, starting over ----------
+  let pasteText = "", copyText = "", relaxedWas = false, setNote = "", pendingBackup = null, eraseArmed = false, backupReal = true, setFocus = "";
+  function openSettings(part) { if (tourIdx >= 0 && !tourPaused) pauseTour(true); relaxedWas = comfort.relaxed; setNote = pasteText = copyText = ""; pendingBackup = null; eraseArmed = false; const d = $("settings"); renderSettings(); if (!d.open) d.showModal(); d.scrollTop = 0; if (part) { const h = $("set-" + part); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
+  function setSay(text) { setNote = text; const p = $("set-status"); if (p) p.textContent = text; }
+  function renderSettings() {
+    const box = $("set-body"), keep = setFocus || (document.activeElement && box.contains(document.activeElement) && document.activeElement.id) || ""; setFocus = "";
+    const head = (id, text) => { const h = el("h3", null, text); h.id = "set-" + id; h.tabIndex = -1; return h; };
+    const pick = (key, label, list) => { const w = el("div", "field"), g = el("div", "chips"); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", label); list.forEach(([v, name, note], i) => g.append(chip("set-" + key, v, `set-${key}-${i}`, comfort[key] === v, name, note, () => setComfort(key, v)).lab)); w.append(el("span", "label", label), g); return w; };
+    const tick = (key, label, note, forced) => { const l = el("label", "check settick"), i = el("input"), t = el("span"); i.type = "checkbox"; i.id = "set-" + key; i.checked = forced || !!comfort[key]; i.disabled = !!forced; i.onchange = () => setComfort(key, i.checked); t.append(el("b", null, label), el("small", "muted", note)); l.append(i, t); return l; };
+    const out = [head("comfort", "Comfort"),
+      pick("size", "Text size", [[1, "Normal", ""], [1.15, "Large", ""], [1.3, "Larger", ""], [1.5, "Largest", ""]]),
+      pick("font", "Lettering", [["std", "Standard", ""], ["clear", "Clear shapes", "Letters that are harder to mix up"], ["open", "Wide and open", "More room between letters. Some people with dyslexia like it"]]),
+      tick("roomy", "More space between lines", "Easier to keep your place in longer text."),
+      tick("contrast", "High contrast", "Solid backgrounds, darker text, and stronger outlines."),
+      tick("still", "Reduce motion", deviceStill ? "Your device already asks for this, so it stays on." : "Stops the moving background and the animations.", deviceStill),
+      tick("noflash", "No shaking or flashes", "The screen stays steady when tension jumps."),
+      tick("relaxed", "Relaxed mode", `${RELAXED_TURNS} replies instead of ${MAX_TURNS}, no timers in drills, and nobody storms off. Challenges, bosses and Endless mode keep their own rules, and a relaxed round can't be sent as a challenge.`)];
+    const last = store.get("hyg.lastBackup", null), undo = undoCopy(), row = el("div", "row");
+    out.push(head("backup", "Back up your progress"), el("p", "muted", "Your progress lives only in this browser. A backup puts your rounds, XP, story, characters and settings in one file, so you can bring them back or move them to another device. API keys are never included."));
+    const l = el("label", "check"), i = el("input"); i.type = "checkbox"; i.id = "set-real"; i.checked = backupReal; i.onchange = () => { backupReal = i.checked; }; l.append(i, document.createTextNode(" Include real conversations and prep sheets")); out.push(l);
+    const name = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `hold-your-ground-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; };
+    if (canSaveFiles()) row.append(mk("Save a backup", "btn", async () => { const r = await saveFile(name(), new Blob([makeBackup(backupReal)], { type: "application/json" })); if (r.ok) store.set("hyg.lastBackup", Date.now()); renderSettings(); setSay(r.text); }));
+    row.append(mk("Copy it as text", "btn ghost", async () => { try { await navigator.clipboard.writeText(makeBackup(backupReal)); store.set("hyg.lastBackup", Date.now()); renderSettings(); setSay("Copied. Paste it somewhere safe, like a note to yourself."); } catch { copyText = makeBackup(backupReal); setFocus = "set-copy"; renderSettings(); $("set-copy").select(); setSay("Copying was blocked here. The backup is in the box and selected, so press Ctrl+C or Cmd+C."); } }));
+    const file = el("input", "sr"); file.type = "file"; file.id = "set-file"; file.accept = ".json,application/json"; file.tabIndex = -1; file.setAttribute("aria-label", "Backup file");
+    const take = (text) => { try { pendingBackup = readBackup(text); setNote = ""; setFocus = "set-confirm"; } catch (e) { pendingBackup = null; setNote = typeof e === "string" ? e : "That backup couldn't be read."; } renderSettings(); if (pendingBackup) $("set-confirm").scrollIntoView({ block: "nearest" }); };
+    file.onchange = async () => { const f = file.files[0]; if (!f) return; if (f.size > 25e6) return setSay("That file is too big to be a backup from here."); try { take(await f.text()); } catch { setSay("That file couldn't be opened."); } };
+    row.append(mk("Restore from a file", "btn ghost", () => file.click()), file); out.push(row);
+    if (copyText) { const c = el("textarea"); c.id = "set-copy"; c.rows = 3; c.readOnly = true; c.value = copyText; c.setAttribute("aria-label", "Your backup"); out.push(c); }
+    if (last) out.push(el("small", "muted", `Last backup: ${new Date(last).toLocaleDateString(undefined, { day: "numeric", month: "long", year: "numeric" })}.`));
+    const paste = el("details", "setpaste"), ta = el("textarea"); ta.rows = 3; ta.id = "set-paste"; ta.value = pasteText; ta.oninput = () => { pasteText = ta.value; }; paste.open = !!pasteText; ta.setAttribute("aria-label", "Paste a backup"); paste.append(el("summary", null, "Paste a backup instead"), ta, mk("Read it", "btn ghost sm", () => (ta.value.trim() ? take(ta.value.trim()) : ta.focus()))); out.push(paste);
+    if (pendingBackup) {
+      const c = el("div", "focuscard setconfirm"), now = JSON.parse(makeBackup(true)).data; c.id = "set-confirm"; c.tabIndex = -1; c.setAttribute("role", "group"); c.setAttribute("aria-label", "Restore this backup?");
+      const back = pendingBackup.undo, when = pendingBackup.saved ? new Date(pendingBackup.saved).toLocaleDateString() : "";
+      c.append(el("strong", null, back ? "Go back to how things were before the last restore?" : "Replace what's here with this backup?"), el("p", null, `${back ? "Going back to" : "In the backup"}: ${backupWords(pendingBackup.data)}${when ? `, ${back ? "as of" : "saved"} ${when}` : ""}.`), el("p", null, `Here now: ${backupWords(now)}.`),
+        el("p", "muted", (pendingBackup.noReal ? "This backup was made without real conversations, so the ones here stay. Everything else is replaced" : "The two aren't combined") + ". Afterward, you can undo it from this screen."),
+        row2(mk(back ? "Go back" : "Replace it", "btn", () => { try { startFresh(restoreBackup(pendingBackup)); } catch { pendingBackup = null; setNote = "There isn't enough room in this browser for that and a way to undo it. Nothing was changed."; setFocus = "set-b-restore-from-a-file"; renderSettings(); } }), mk("Keep what's here", "btn ghost", () => { pendingBackup = null; setFocus = "set-b-restore-from-a-file"; renderSettings(); setSay("Nothing was changed."); })));
+      c.querySelectorAll("button").forEach((b, n) => { b.id = "set-c-" + n; });
+      out.push(c);
+    } else if (undo) out.push(row2(mk("Undo the last restore", "btn ghost sm", () => { const d = {}; for (const k of Object.keys(BK)) if (undo.data[k]) try { const v = cleanEntry(k, JSON.parse(undo.data[k])); if (v !== undefined) d[k] = v; } catch {} pendingBackup = { undo: true, saved: undo.at, data: d }; setNote = ""; setFocus = "set-confirm"; renderSettings(); $("set-confirm").scrollIntoView({ block: "nearest" }); }), el("small", "muted", `From ${new Date(undo.at).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}`)));
+    if (WEB) {
+      out.push(head("app", "Install it as an app"));
+      if (installed()) out.push(el("p", "muted", "You're using the installed app. It opens without a connection, and you can play with the offline partner."));
+      else if (installAsk) out.push(el("p", "muted", "It gets its own icon and window, and it opens without a connection."), row2(mk("Install", "btn", async () => { const e = installAsk; installAsk = null; try { await e.prompt(); await e.userChoice; } catch {} renderSettings(); })));
+      else out.push(el("p", "muted", /iphone|ipad|ipod/i.test(navigator.userAgent) || (/mac/i.test(navigator.platform || "") && navigator.maxTouchPoints > 1) ? "In Safari, tap Share, then Add to Home Screen." : "In Chrome or Edge, open the browser menu and choose Install. On a Mac, Safari has Add to Dock in the File menu."));
+    }
+    out.push(head("over", "Start over"), el("p", "muted", "Deletes everything this site has saved in this browser: progress, characters, real conversations, settings and API keys. Save a backup first if you might want it back."));
+    if (!eraseArmed) out.push(row2(mk("Delete everything…", "btn danger", () => { eraseArmed = true; setFocus = "set-noerase"; renderSettings(); })));
+    else { const no = mk("Keep it", "btn ghost", () => { eraseArmed = false; setFocus = "set-b-delete-everything"; renderSettings(); }); no.id = "set-noerase"; out.push(el("p", null, "Delete it all? This can't be undone."), row2(mk("Yes, delete it all", "btn danger", eraseAll), no)); }
+    for (const o of out) for (const b of o.matches("button") ? [o] : o.querySelectorAll("button")) if (!b.id) b.id = "set-b-" + b.textContent.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""); // so focus survives a redraw
+    box.replaceChildren(...out); $("set-status").textContent = setNote;
+    if (keep && $(keep)) $(keep).focus({ preventScroll: true });
+  }
+  function eraseAll() {
+    storeMem.clear();
+    for (const s of ["localStorage", "sessionStorage"]) try { const b = window[s]; Object.keys(b).filter((k) => k.startsWith("hyg.")).forEach((k) => b.removeItem(k)); } catch {}
+    location.reload(); // also clears what the open page remembers, keys included
+  }
+
+  // ---------- relaxed mode ----------
+  const STAY = ["*long pause* I nearly ended this right there. Try that again.", "*takes a breath* No. I'm staying. But say it differently.", "*looks away, then back* One more go. What did you mean by that?"];
+  const relaxedNow = () => !!comfort.relaxed && !S.endless && !S.tutorial && !!S.scenario && !S.scenario.boss && !S.scenario.duel;
+  function relaxTurn(r, finalTurn) {
+    if (relaxedNow()) S.relaxed = true; // this round had the easier rules
+    if (!relaxedNow() || finalTurn || !r.ended || r.outcome !== "escalated") return;
+    r.reply = STAY[S.turns.filter((t) => t.who === "them" && STAY.includes(t.text)).length % STAY.length];
+    r.ended = false; r.outcome = r.endReason = ""; r.open = "x"; r.tension = Math.max(S.tension, Math.min(Number(r.tension) || 85, 85)); // an insult never brings it down
+    if (S.scenario.offline && S.eng) { S.eng.asked = ""; if ((S.eng.said || []).length) S.eng.said[S.eng.said.length - 1] = r.reply; }
   }
 
   // ---------- prep sheets: one page to bring to a real conversation ----------
@@ -7793,7 +8037,7 @@ Reply with only this JSON, every value a string (use \\n between questions):
       open.onclick = () => openPrep(getSheets().find((x) => x.id === sh.id) || sh); // Claude may have finished it since this list was drawn
       del.onclick = () => {
         if (!armed) { armed = true; del.textContent = "Click again to delete"; del.setAttribute("aria-label", `Click again to delete the prep sheet for ${sh.who}`); setTimeout(() => { armed = false; del.textContent = "Delete"; del.setAttribute("aria-label", `Delete the prep sheet for ${sh.who}`); }, 3000); return; }
-        store.set("hyg.sheets", getSheets().filter((x) => x.id !== sh.id)); if (sheet && sheet.id === sh.id) sheet = null; renderSheets();
+        dropUndo(); store.set("hyg.sheets", getSheets().filter((x) => x.id !== sh.id)); if (sheet && sheet.id === sh.id) sheet = null; renderSheets();
       };
       acts.append(open, del); row.append(el("div", "gradechip", initials(sh.who)), meta, acts); box.append(row);
     }
@@ -8578,7 +8822,7 @@ overall is 0-100.`;
     clear.onclick = () => {
       if (!armed) { armed = true; clear.textContent = `Click again to delete all ${list.length} rounds`; timer = setTimeout(() => { armed = false; clear.textContent = "Clear history"; }, 4000); return; }
       clearTimeout(timer);
-      store.set("hyg.history", []);
+      dropUndo(); store.set("hyg.history", []);
       renderHistory(); renderProgress();
     };
     clearRow.append(clear, el("span", "muted", "Your rank, XP, stars and streak stay. Progress is saved only in this browser."));
@@ -8657,7 +8901,7 @@ overall is 0-100.`;
           return;
         }
         clearTimeout(timer);
-        store.set("hyg.real", store.get("hyg.real", []).filter((x) => x.id !== r.id));
+        dropUndo(); store.set("hyg.real", store.get("hyg.real", []).filter((x) => x.id !== r.id));
         // the rounds played from it keep their scores for progress, but lose the private details
         store.set("hyg.history", store.get("hyg.history", []).map((h) =>
           h && h.real && h.scenario && h.scenario.realId === r.id ? { ...h, scenario: null, title: "Deleted rehearsal", name: "Someone" } : h));
@@ -9157,6 +9401,12 @@ Reply with only this JSON:
         ring: () => "Then you get your report card, starting with an overall grade.",
         bars: () => "You're scored on 12 skills, from composure to problem-solving, with a note on each.",
         moments: () => "You also see your best line, plus a better way to say your weakest one.",
+        help: () => "Stuck for words? Help shows how your reply might land before you send it, and that part is free. Hints cost a few points.",
+        story: () => "Story mode is a whole year in a new city. The people in it remember what you said to them.",
+        room: () => "The Practice room teaches one technique at a time, with worked examples.",
+        boss: () => "Six bosses, three stages each, and every stage has a rule. Save these for when you feel ready.",
+        more: () => "You can also send a friend the exact scene you just played, and compare scores.",
+        set: () => "Last thing. Settings has bigger text, a relaxed mode, and a way to back up your progress.",
         outro: () => "That's everything. Now it's your turn. Good luck holding your ground!",
       } },
     { name: "Rex", initial: "R", title: "Tough-love coach", bg: "linear-gradient(135deg, var(--hot), var(--ink))", voice: { pitch: "low", pace: "fast" },
@@ -9180,6 +9430,12 @@ Reply with only this JSON:
         ring: () => "Scoreboard. Overall grade first.",
         bars: () => "Twelve skills, each one graded. No hiding.",
         moments: () => "Your best shot, and the one you fumbled, with a better play.",
+        help: () => "Help button. Checks your reply before you send it. No charge. Hints cost points, so earn them.",
+        story: () => "Story mode. Twenty chapters. They don't forget what you said. Neither should you.",
+        room: () => "Practice room. Drill one move until it's boring. Then drill it again.",
+        boss: () => "Bosses. Three stages, one rule each. Break the rule and they hit back.",
+        more: () => "Got a friend who talks big? Challenge them. Same scene, two scores.",
+        set: () => "Settings. Back up your progress. A champ protects the record.",
         outro: () => "That's the drill. Your turn. Hold your ground.",
       } },
     { name: "June", initial: "J", title: "Calm coach", bg: "linear-gradient(135deg, var(--calm), var(--accent))", voice: { pitch: "medium", pace: "slow", soft: true },
@@ -9203,6 +9459,12 @@ Reply with only this JSON:
         ring: () => "Afterward comes a reflection, beginning with your overall grade.",
         bars: () => "Twelve skills, each with a note. Think of them as places to grow.",
         moments: () => "Here's a moment you handled well, and a kinder way to say the one that was harder.",
+        help: () => "If you're unsure, Help will show you how a reply may land. Take as long as you like with it.",
+        story: () => "Story mode follows one year of your life in a new city, and the people grow with you.",
+        room: () => "In the Practice room, you can learn one gentle skill at a time.",
+        boss: () => "The bosses are harder conversations in three parts. There's no hurry to meet them.",
+        more: () => "And if you'd like company, you can share a scene with a friend.",
+        set: () => "In Settings, you can make the text larger, calm the screen down, or save a backup.",
         outro: () => "That's all. Whenever you're ready, it's your turn. Breathe, listen, and hold your ground.",
       } },
     { name: "Ollie", initial: "O", title: "Hype coach", bg: "linear-gradient(135deg, var(--warn), var(--hot))", voice: { pitch: "high", pace: "fast" },
@@ -9226,6 +9488,12 @@ Reply with only this JSON:
         ring: () => "Report card time! Here's the big grade.",
         bars: () => "Twelve skills, all scored. Like a video game stat sheet!",
         moments: () => "Your highlight reel, plus a blooper with a better take.",
+        help: () => "Psst, the Help button! It tells you how your line's going to land BEFORE you say it. Basically a time machine.",
+        story: () => "Story mode! A whole year! Neighbors! Drama! A boiler! They remember everything!",
+        room: () => "Practice room! Learn a move, try the move, love the move.",
+        boss: () => "Boss fights! But with feelings! Three rounds each!",
+        more: () => "Challenge a friend with the same scene and find out who's smoother. Friendly rivalry! Mostly!",
+        set: () => "And Settings! Big letters, relaxed mode, and backups, so you never lose your stuff!",
         outro: () => "That's the show! Your turn. Go get 'em!",
       } },
     { name: "Dr. Vega", initial: "V", title: "Strategy coach", bg: "linear-gradient(135deg, var(--accent), var(--ink))", voice: { pitch: "low", pace: "medium" },
@@ -9249,6 +9517,12 @@ Reply with only this JSON:
         ring: () => "Output: the report card, starting with the overall grade.",
         bars: () => "Twelve sub-scores, each annotated with evidence.",
         moments: () => "Your most effective line, and a revised version of the least effective one.",
+        help: () => "The Help panel predicts how a draft will be received. It's an estimate, but a useful one.",
+        story: () => "Story mode is the longitudinal study: one year, one city, and subjects with excellent memories.",
+        room: () => "The Practice room isolates one variable at a time. Good method.",
+        boss: () => "Boss conversations add a constraint per stage. Three stages, controlled conditions.",
+        more: () => "To compare results with a colleague, send them the same scene.",
+        set: () => "Settings covers text size, motion, and backups. Always keep a copy of your data.",
         outro: () => "Demonstration complete. Your turn to run the experiment. Good luck.",
       } },
     { name: "Sage", initial: "S", title: "Wise coach", bg: "linear-gradient(135deg, var(--calm), var(--ink))", voice: { pitch: "low", pace: "slow" },
@@ -9272,6 +9546,12 @@ Reply with only this JSON:
         ring: () => "Then comes reflection. First, your overall grade.",
         bars: () => "Twelve skills, each with counsel. Each one is a path to walk further.",
         moments: () => "Your wisest words, and gentler words for the moment that stumbled.",
+        help: () => "When words will not come, Help shows where a reply may fall. Look before you step.",
+        story: () => "Story mode is a year in twenty chapters. What you say in spring is remembered in winter.",
+        room: () => "The Practice room is a quiet place to learn one thing well.",
+        boss: () => "The bosses are steep hills. Each has three bends, and a rule at every one.",
+        more: () => "A scene can be shared with a friend. Two travelers, one path.",
+        set: () => "In Settings, you may slow the world down, and keep a copy of your journey.",
         outro: () => "The lesson is complete. Now the path is yours. Hold your ground.",
       } },
     { name: "Max", initial: "M", title: "Executive coach", bg: "linear-gradient(135deg, var(--accent), var(--warn))", voice: { pitch: "medium", pace: "fast" },
@@ -9295,6 +9575,12 @@ Reply with only this JSON:
         ring: () => "Here's your performance review. Headline grade first.",
         bars: () => "Twelve competencies, each with feedback.",
         moments: () => "Your best talking point, plus a stronger version of your weakest one.",
+        help: () => "Help gives you a forecast on any draft before you commit. Zero cost. Hints do come off your score.",
+        story: () => "Story mode: a one-year engagement, twenty chapters, long-term relationships.",
+        room: () => "The Practice room is targeted upskilling. One framework at a time.",
+        boss: () => "Boss conversations: three stages, one constraint each. High difficulty, high return.",
+        more: () => "Challenge links let you benchmark against a peer on the same scene.",
+        set: () => "Settings. Accessibility options and backups. Protect your assets.",
         outro: () => "That's the walkthrough. You're up. Go hold your ground.",
       } },
     { name: "Captain Nova", initial: "N", title: "Mission commander", bg: "linear-gradient(135deg, var(--ink), var(--accent-2))", voice: { pitch: "medium", pace: "medium" },
@@ -9318,6 +9604,12 @@ Reply with only this JSON:
         ring: () => "Mission debrief. Overall rating first.",
         bars: () => "Twelve flight skills, each with a log entry.",
         moments: () => "Your best maneuver, and a corrected approach for your roughest one.",
+        help: () => "Help runs a simulation of your reply before launch. It costs nothing to check.",
+        story: () => "Story mode is the long mission: one year, twenty chapters, and a crew that remembers.",
+        room: () => "The Practice room is your flight simulator. One maneuver at a time.",
+        boss: () => "Bosses are hostile territory. Three stages, with one rule of engagement each.",
+        more: () => "Transmit a scene to a friend, and compare flight logs.",
+        set: () => "Settings adjusts the cabin for comfort, and backs up the ship's log. Do that regularly.",
         outro: () => "Training complete, cadet. The cockpit is yours. Hold your ground.",
       } },
     { name: "Pip", initial: "P", title: "Rookie coach", bg: "linear-gradient(135deg, var(--warn), var(--calm))", voice: { pitch: "high", pace: "medium" },
@@ -9341,6 +9633,12 @@ Reply with only this JSON:
         ring: () => "And here's the report card. Oh, I'm nervous. Overall grade first.",
         bars: () => "Twelve skills, each with a little note. Very thorough.",
         moments: () => "Your best line, and a better way to say the trickiest one.",
+        help: () => "Oh, this Help button is great. It guesses how your reply will go before you send it. I'd press it a lot.",
+        story: () => "Story mode is a whole year in a new city. They remember what you say. No pressure! Some pressure.",
+        room: () => "The Practice room teaches you one technique at a time. I've been in there for days.",
+        boss: () => "Bosses. Um. They're hard. Each part has a rule, and I'd write it on my hand.",
+        more: () => "You can send a friend the same scene. Mine beat me. I'm fine.",
+        set: () => "And Settings can make the text bigger or save a backup. I back up twice.",
         outro: () => "We did it! Your turn now. You've got this, honestly more than I do.",
       } },
     { name: "Detective Holloway", initial: "H", title: "Noir coach", bg: "linear-gradient(135deg, var(--muted), var(--ink))", voice: { pitch: "low", pace: "slow" },
@@ -9364,6 +9662,12 @@ Reply with only this JSON:
         ring: () => "The verdict. Overall grade up top.",
         bars: () => "Twelve skills on the record, each with a note.",
         moments: () => "Your best line, and a better one for where you slipped.",
+        help: () => "The Help button reads a line before you say it. Costs you nothing. Hints cost points.",
+        story: () => "Story mode. One city, one year, twenty chapters. Folks there have long memories.",
+        room: () => "The Practice room. That's where you learn the trade, one trick at a time.",
+        boss: () => "Six bosses. Three stages each, with a rule on every door. Mind the rules.",
+        more: () => "Send a friend the same case. See who cracks it cleaner.",
+        set: () => "Settings. Bigger print, softer lights, and a copy of your file. Always keep a copy of the file.",
         outro: () => "That's how it's done. The next case is yours. Hold your ground.",
       } },
   ];
@@ -9388,7 +9692,8 @@ Reply with only this JSON:
     const av = document.querySelector("#coach .coach-av");
     av.textContent = coach.initial; av.style.background = coach.bg;
     $("coach-name").textContent = coach.name; $("coach-title").textContent = coach.title;
-    // opt: true steps are left out at random, so tours run anywhere from 12 to 20 steps
+    const toTitle = async () => { if (S.screen !== "title") { show("title"); await wait(500); } };
+    // opt: true steps are left out at random, so tours run anywhere from 14 to 26 steps
     const steps = [
       { text: L.intro(), before: () => show("setup") },
       { target: "#groups", text: L.groups(g),
@@ -9404,6 +9709,7 @@ Reply with only this JSON:
         action: async (on) => { startTalk(); await wait(250); if (on()) await speakLineAndWait(0); await wait(100); } },
       { target: ".gauge", text: L.gauge() },
       { opt: true, target: "#ttsbtn", text: L.tts() },
+      { opt: true, target: "#toolsbtn", text: L.help(), before: () => { $("toolsbtn").hidden = false; } }, // hidden during the demo until now
       { target: ".inputcard", text: L.say1(), action: () => demoSay(demo.lines[0]) },
       { target: ".gauge", text: L.drop(), before: () => wait(80) },
       { target: ".inputcard", text: L.say2(), action: () => demoSay(demo.lines[1]) },
@@ -9413,10 +9719,15 @@ Reply with only this JSON:
       { target: ".ring", text: L.ring(), before: async (on) => { if (!S.ended) endDemoRound(); await waitFor(() => !on() || !!S.report); if (!on()) return; renderResults(); show("results"); await wait(700); } },
       { opt: true, target: ".bars", text: L.bars() },
       { opt: true, target: ".moments", text: L.moments() },
+      { target: "#t-story", text: L.story(), before: toTitle },
+      { opt: true, target: "#t-gym", text: L.room(), before: toTitle },
+      { opt: true, target: "#t-boss", text: L.boss(), before: toTitle },
+      { opt: true, target: "#t-duel", text: L.more(), before: toTitle },
+      { target: "#t-settings", text: L.set(), before: toTitle },
       { text: L.outro(), final: true },
     ];
     const optional = steps.filter((s) => s.opt);
-    const keep = { quick: rnd(0, 2), standard: rnd(3, 5), full: optional.length }[any(["quick", "standard", "full"])];
+    const keep = { quick: rnd(0, 2), standard: rnd(3, 5), full: rnd(6, optional.length) }[any(["quick", "standard", "full"])];
     const kept = new Set([...optional].sort(() => Math.random() - 0.5).slice(0, keep));
     return steps.filter((s) => !s.opt || kept.has(s));
   }
@@ -9480,8 +9791,22 @@ Reply with only this JSON:
     $("coachcard").classList.toggle("away", on);
     $("coach").classList.toggle("watching", on);
   }
+  let tourSnaps = []; // the round as it was when each step began, so Back can return to it
+  function backStep() {
+    if (tourRunning || tourIdx < 1 || $("coachcard").classList.contains("away")) return;
+    const i = tourIdx - 1, saved = JSON.parse(tourSnaps[i]);
+    stepToken++; tourSaid = -1; stopVoice(); pauseTour(true); // someone going back wants to read, not to be moved along
+    S = Object.assign(S, saved);
+    if (S.screen === "setup") { renderGroups(); renderCats(); const r = $("int-" + INTENSITIES.findIndex((t) => t.id === S.intensity)); if (r) r.checked = true; }
+    if (S.screen === "brief") renderBrief();
+    if (S.screen === "results") renderResults();
+    if (S.screen === "talk") { fxTension = null; setStageHeader(); renderedCount = S.turns.length; $("endslot").replaceChildren(); $("say").value = ""; }
+    show(S.screen);
+    if (S.screen === "talk") { renderTalk(); if (S.ended && !S.report) finish(); else if (S.ended) { const c = el("div", "endcard"); c.append(el("span", "label", "Conversation over"), el("strong", null, S.ended.reason), el("span", "muted", "Your report card is ready.")); $("endslot").append(c); } }
+    runStep(i);
+  }
   async function runStep(i) {
-    tourIdx = i;
+    tourIdx = i; tourSnaps[i] = JSON.stringify(S); $("coach-back").disabled = i === 0; $("coach-skip").hidden = !!TOUR[i].final;
     const tok = ++stepToken;
     const st = TOUR[i];
     const label = st.final ? "Start practicing" : "Next";
@@ -9539,7 +9864,7 @@ Reply with only this JSON:
     S.endless = null;
     S.tutorial = true; tourRun++; tourRunning = false;
     TOUR = buildTour();
-    tourSaid = -1; pauseTour(false);
+    tourSaid = -1; tourSnaps = []; pauseTour(false);
     coachAway(true);
     $("coach").hidden = false;
     renderedCount = 0;
@@ -9658,7 +9983,12 @@ Reply with only this JSON:
     $("coach-next").onclick = nextStep;
     $("coach-pause").onclick = () => pauseTour(!tourPaused);
     $("coach-skip").onclick = endTour;
-    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourIdx >= 0) endTour(); });
+    $("coach-back").onclick = backStep;
+    document.addEventListener("keydown", (e) => { if (tourIdx < 0 || e.ctrlKey || e.metaKey || e.altKey || $("settings").open) return; if (e.key === "ArrowLeft") { e.preventDefault(); backStep(); } else if (e.key === "ArrowRight" && !$("coach-next").disabled) { e.preventDefault(); nextStep(); } });
+    $("setbtn").onclick = () => openSettings(); $("t-settings").onclick = () => openSettings(); $("set-close").onclick = () => $("settings").close();
+    $("settings").addEventListener("click", (e) => { if (e.target === $("settings")) $("settings").close(); }); // a click outside the card
+    $("settings").addEventListener("close", () => { if (S.screen === "talk") renderTalk(busy && !S.ended); if (S.screen === "bolt" && comfort.relaxed !== relaxedWas) openBolt(); });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape" && tourIdx >= 0 && !$("settings").open) endTour(); });
     // browsers only allow sound after a click, so music starts on the first one
     const firstGesture = () => { if (musicWanted && !Music.on) { Music.start(); renderMusicBtn(); } };
     document.addEventListener("pointerdown", firstGesture, { once: true, capture: true });
@@ -9705,6 +10035,8 @@ Reply with only this JSON:
     else if (S.screen === "setup" && saved && saved.screen) show("setup");
     else { $("scr-title").hidden = true; show("title"); }
 
+    try { localStorage.removeItem("hyg.restored"); } catch {} // it started, so what was restored is fine
+    if (restoreNews) { FX.toast(restoreNews); restoreNews = ""; }
     readHash(true);
     window.claude?.hot?.snapshot?.(() => S);
   }
