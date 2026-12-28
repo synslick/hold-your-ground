@@ -825,6 +825,15 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
 .partyrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; } .partyrow select, .partyrow input, #pgroup, #on-name { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); min-width: 0; } @media (max-width: 460px) { .partyrow { grid-template-columns: 1fr 1fr; } }
 .secret { padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 12px; } .secret p { margin: 8px 0 0; } #face-say { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); } #facedlg h2, #party-body h2 { outline: none; }
 
+/* title groups, journal, phrasebook, calm kit, turning points, command menu */
+.tgroups { display: flex; flex-direction: column; gap: 18px; align-items: center; width: 100%; } .tgroup { display: flex; flex-direction: column; gap: 8px; align-items: center; width: 100%; }
+.jform { padding: 12px 0; } .partylist li p { margin: 4px 0 0; } .partylist li select { font: inherit; font-size: .9rem; padding: 7px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.field textarea, .field input[type="search"], #j-title, #cmd-in { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); min-width: 0; }
+.calmring { --k: .7; width: min(230px, 60vw); aspect-ratio: 1; margin: 18px auto; border-radius: 50%; display: grid; place-content: center; text-align: center; gap: 4px; background: radial-gradient(circle, var(--accent-soft), color-mix(in srgb, var(--calm) 30%, transparent)); border: 2px solid var(--calm); transform: scale(var(--k)); } .calmring b { font-size: 1.15rem; padding: 0 16px; } .calmring small { font-size: 1.4rem; min-height: 1.5em; }
+.tpstrip { display: flex; align-items: stretch; gap: 4px; height: 128px; padding: 4px 0; overflow-x: auto; } .tp { position: relative; flex: 1 0 30px; min-width: 30px; padding: 0; border: 0; background: linear-gradient(var(--line), var(--line)) center / 100% 1px no-repeat; color: var(--ink); cursor: pointer; border-radius: 8px; font: inherit; } .tp i { position: absolute; left: 22%; right: 22%; top: 50%; height: calc(var(--h) * 40px); background: var(--c); border-radius: 0 0 5px 5px; } .tp.up i { top: auto; bottom: 50%; border-radius: 5px 5px 0 0; } .tp small { position: absolute; left: 0; right: 0; top: 2px; font-size: .72rem; } .tp.up small { top: auto; bottom: 2px; } .tp.big small { font-weight: 800; } .tp[aria-pressed="true"] { outline: 2px solid var(--accent); outline-offset: -2px; background-color: var(--accent-soft); }
+.tpcard, .wicard { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); } .tpcard p, .wicard p { margin: 0; }
+.cmddlg { width: min(520px, calc(100vw - 24px)); margin-top: 10vh; } #cmd-list { list-style: none; margin: 8px 0; padding: 0; max-height: 46vh; overflow: auto; } #cmd-list li { padding: 11px 12px; border-radius: 10px; cursor: pointer; } #cmd-list li[aria-selected="true"] { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: -2px; } @media (pointer: coarse) { .cmdkeys { display: none; } }
+
 /* comfort settings */
 .fab-set { right: auto; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 .setdlg { border: 0; padding: 0; margin: auto; background: none; color: var(--ink); width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; border-radius: 18px; font: inherit; }
@@ -877,6 +886,18 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
 <dialog id="facedlg" class="setdlg" aria-label="Face to face">
   <div class="setcard"><div id="face-body" class="stack"></div></div>
 </dialog>
+<dialog id="whatif" class="setdlg" aria-label="What if">
+  <div class="setcard"><div id="whatif-body" class="stack"></div></div>
+</dialog>
+<dialog id="cmd" class="setdlg cmddlg" aria-label="Find anything">
+  <div class="setcard">
+    <label class="field" for="cmd-in"><span class="label">Find anything</span><input id="cmd-in" type="text" role="combobox" aria-expanded="true" aria-controls="cmd-list" aria-autocomplete="list" autocomplete="off" placeholder="Try “calm” or “daily”"></label>
+    <p id="cmd-say" class="err" role="alert"></p>
+    <ul id="cmd-list" role="listbox" aria-label="Places and actions"></ul>
+    <p id="cmd-none" class="muted" role="status" hidden>Nothing by that name.</p>
+    <small class="muted cmdkeys">Ctrl+K or ⌘K opens this anywhere. In a conversation, / jumps to the reply box.</small>
+  </div>
+</dialog>
 <dialog id="settings" class="setdlg" aria-labelledby="set-title">
   <div class="setcard">
     <div class="row sethead"><h2 id="set-title">Settings</h2><button class="hintclose" id="set-close" type="button" aria-label="Close settings">×</button></div>
@@ -928,19 +949,38 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <button class="btn ghost xl" id="t-story" type="button">Story mode</button>
         <button class="btn ghost xl" id="t-endless" type="button">Endless mode</button>
       </div>
-      <div class="row titlebtns">
-        <button class="btn ghost" id="t-daily" type="button">Daily challenge</button>
-        <button class="btn ghost" id="t-party" type="button">Play together</button>
-        <button class="btn ghost" id="t-online" type="button" hidden>Play online</button>
-        <button class="btn ghost" id="t-tour" type="button">Take the tutorial</button>
-        <button class="btn ghost" id="t-gym" type="button">Practice room</button>
-        <button class="btn ghost" id="t-boss" type="button">Boss conversations</button>
-        <button class="btn ghost" id="t-bolt" type="button">Lightning drills</button>
-        <button class="btn ghost" id="t-build" type="button">Character builder</button>
-        <button class="btn ghost" id="t-duel" type="button">Challenges</button>
-        <button class="btn ghost" id="t-real" type="button">Rehearse a real conversation</button>
-        <button class="btn ghost" id="t-progress" type="button">Your progress</button>
-        <button class="btn ghost" id="t-settings" type="button">Settings and backup</button>
+      <div class="tgroups">
+      <div class="tgroup" role="group" aria-label="More ways to play">
+        <span class="label" aria-hidden="true">More ways to play</span>
+        <div class="row titlebtns">
+          <button class="btn ghost" id="t-daily" type="button">Daily challenge</button>
+          <button class="btn ghost" id="t-party" type="button">Play together</button>
+          <button class="btn ghost" id="t-online" type="button" hidden>Play online</button>
+          <button class="btn ghost" id="t-boss" type="button">Boss conversations</button>
+          <button class="btn ghost" id="t-bolt" type="button">Lightning drills</button>
+          <button class="btn ghost" id="t-duel" type="button">Challenges</button>
+        </div>
+      </div>
+      <div class="tgroup" role="group" aria-label="Learn and prepare">
+        <span class="label" aria-hidden="true">Learn and prepare</span>
+        <div class="row titlebtns">
+          <button class="btn ghost" id="t-tour" type="button">Take the tutorial</button>
+          <button class="btn ghost" id="t-gym" type="button">Practice room</button>
+          <button class="btn ghost" id="t-real" type="button">Rehearse a real conversation</button>
+          <button class="btn ghost" id="t-build" type="button">Character builder</button>
+          <button class="btn ghost" id="t-calm" type="button">Calm-down kit</button>
+          <button class="btn ghost" id="t-phrases" type="button">Phrasebook</button>
+        </div>
+      </div>
+      <div class="tgroup" role="group" aria-label="Yours">
+        <span class="label" aria-hidden="true">Yours</span>
+        <div class="row titlebtns">
+          <button class="btn ghost" id="t-progress" type="button">Your progress</button>
+          <button class="btn ghost" id="t-journal" type="button">Journal</button>
+          <button class="btn ghost" id="t-settings" type="button">Settings and backup</button>
+          <button class="btn ghost" id="t-cmd" type="button">Find anything</button>
+        </div>
+      </div>
       </div>
       <div class="reach" id="reach" role="group" aria-label="Message" hidden></div>
       <button class="rankchip" id="rankchip" type="button"></button>
@@ -1156,6 +1196,21 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
     <div id="online-body" class="stack"></div>
   </section>
 
+  <section id="scr-journal" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Journal</span><button class="btn ghost sm" id="journal-back" type="button">Back</button></div>
+    <div id="journal-body" class="stack"></div>
+  </section>
+
+  <section id="scr-phrases" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Phrasebook</span><button class="btn ghost sm" id="phrases-back" type="button">Back</button></div>
+    <div id="phrases-body" class="stack"></div>
+  </section>
+
+  <section id="scr-calm" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Calm-down kit</span><button class="btn ghost sm" id="calm-back" type="button">Back</button></div>
+    <div id="calm-body" class="stack"></div>
+  </section>
+
   <!-- PRACTICE ROOM -->
   <section id="scr-gym" class="panel gym" hidden>
     <div class="row" style="justify-content:space-between"><span class="label">Practice room</span><button class="btn ghost sm" id="gym-back" type="button">Back</button></div>
@@ -1195,11 +1250,13 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
       </div>
     </div>
     <p id="b-tech" class="muted" hidden></p>
+    <p id="b-goalnote" class="muted" hidden></p>
     <div class="block" id="b-boss" hidden></div>
     <label class="check vo-pick" for="vo-toggle" id="vo-wrap" hidden><input type="checkbox" id="vo-toggle"> <span><b>Voice-only mode.</b> Talk out loud like a phone call: no chat, they speak and you answer.</span></label>
     <div class="row">
       <button class="btn" id="start">Start the conversation</button>
       <button class="btn ghost" id="b-watch" type="button">Watch an expert first</button>
+      <button class="btn ghost" id="b-calm" type="button">Calm-down kit</button>
       <button class="btn ghost" id="reroll">Different scenario</button>
       <button class="btn ghost" id="back1">Back</button>
     </div>
@@ -5164,7 +5221,7 @@ window.HYG_OFFLINE = (() => {
   function show(screen) {
     S.screen = screen;
     if ((screen === "setup" || screen === "title") && currentSeason() !== SEASON) { applySeason(); renderGroups(); renderCats(); renderSeasonUI(); } // the date moved past an event boundary
-    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "awards", "daily", "party", "online", "custom", "progress", "brief", "talk", "results"]) {
+    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "awards", "daily", "party", "online", "journal", "phrases", "calm", "custom", "progress", "brief", "talk", "results"]) {
       const n = $("scr-" + s), on = s === screen;
       if (on && n.hidden) { n.hidden = false; n.classList.remove("enter"); void n.offsetWidth; n.classList.add("enter"); }
       else if (!on) n.hidden = true;
@@ -5184,7 +5241,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
     if (screen === "brief" && S.scenario) setMood(tensionColor(S.scenario.startTension), 0.14);
-    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt", "awards", "daily", "party", "online"].includes(screen)) setMood("var(--accent)", 0.12);
+    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt", "awards", "daily", "party", "online", "journal", "phrases", "calm"].includes(screen)) setMood("var(--accent)", 0.12);
     if (screen === "prep") fitAllPrep();
     window.scrollTo({ top: 0 });
   }
@@ -5418,6 +5475,7 @@ Reply with only this JSON:
     const tq = TECH.find((t) => t.id === sc.tech); $("b-tech").hidden = !tq;
     if (tq) $("b-tech").textContent = `You're practicing ${tq.name}: ${tq.steps.map((s) => s.name).join(", ")}. The steps show above your reply box (not in voice-only mode).`;
     if (sc.daily && ruleOf(sc)) { $("b-tech").hidden = false; $("b-tech").textContent = `The rule: ${ruleOf(sc).text}`; }
+    const try1 = nextGoal(); $("b-goalnote").hidden = !try1; if (try1) $("b-goalnote").textContent = `From your journal, something to try: ${try1.next}`;
     $("b-past-wrap").hidden = !(sc.past && sc.past.length);
     $("b-past").replaceChildren(...(sc.past || []).map((x) => el("li", null, x)));
     $("b-int").textContent = (sc.intensity || S.intensity) + (sc.offline ? " · Offline mode" : " · Claude AI");
@@ -5445,12 +5503,13 @@ Reply with only this JSON:
   }
 
   function startTalk() {
+    if (sending) { sending = null; busy = false; } // a reply still on its way belongs to the round being left
     if (S.scenario && S.scenario.season) S.scenario.seasonKey = seasonIsLive(S.scenario.season) ? seasonKey(S.scenario.season) : null; // decided at the start, so midnight on the last day doesn't matter
     const sc = S.scenario;
     if ((sc.story || sc.person || sc.rare || sc.lib || sc.swap || sc.boss) && sampleDead) sc.offline = true;
     if (sc.libId && sc.character && !sc.character.hiddenNeed) { const full = OFF.sceneFrom(sc.libId, { diff: INTENSITIES[1], start: 40 }); if (full) for (const k of ["wants", "hiddenNeed", "triggers", "softeners"]) sc.character[k] = sc.character[k] || full.character[k]; } // saved before scenes kept these
     if (sc.online && onDone()[sc.online.g]) delete sc.online; // playing it again is just for yourself
-    S.twist = planTwist(sc); S.breath = null; S.bossAt = []; S.bossLog = []; S.bossNews = ""; if (sc.boss) sc.boss.stage = 0;
+    S.twist = planTwist(sc); S.breath = null; S.bossAt = []; S.bossLog = []; S.bossNews = ""; S.jid = ""; if (sc.boss) sc.boss.stage = 0;
     S.tech = !S.endless && !S.tutorial && TECH.some((t) => t.id === sc.tech) ? sc.tech : null;
     stopSpeaking();
     S.turns = [{ who: "them", text: sc.openingLine }];
@@ -5558,12 +5617,13 @@ Reply with only this JSON:
     S.eng = E;
     return true;
   }
+  let sending = null;
   async function send() {
     // still listening: let the last words arrive, then send (the mic's end handler calls back here)
     if (VoiceIn.listening && !VO.active) { micAutoSend = true; micStop(); return; }
     const text = $("say").value.trim();
     if (!text || busy || S.ended) return;
-    busy = true;
+    busy = true; const turns0 = sending = S.turns, gone = () => sending !== turns0 || S.scenario !== sc; // gone: another round started while this reply was on its way
     stopSpeaking();
     hideHint(); // the hint was for this reply; a pending one would be out of date
     hideRewindNote();
@@ -5625,17 +5685,17 @@ Reply with only this JSON:
     try {
       let r;
       if (sc.party && P && P.mode === "face") {
-        const seen = JSON.parse(JSON.stringify(S.eng)); r = await faceReply(text, finalTurn);
+        const seen = JSON.parse(JSON.stringify(S.eng)); r = await faceReply(text, finalTurn); if (gone()) return;
         S.eng = seen; OFF.respond(S.eng, sc, text, S.tension, used, maxTurns()); // only so the grader knows what was said
       } else if (sc.offline) {
-        await new Promise((res) => setTimeout(res, S.tutorial ? 350 : Math.min(2200, 700 + text.length * 10)));
+        await new Promise((res) => setTimeout(res, S.tutorial ? 350 : Math.min(2200, 700 + text.length * 10))); if (gone()) return;
         // remember the offline partner's memory as it was before this reply, so a rewind can restore it
         (S.engSnaps ||= [])[used - 1] = JSON.parse(JSON.stringify(S.eng));
         r = OFF.respond(S.eng, sc, text, S.tension, ...bossClock(used));
       } else {
         const s = await getSample();
         if (!s) throw { code: "not_granted" };
-        r = await s.json(prompt, { cache: false, modelTier: "quick" });
+        r = await s.json(prompt, { cache: false, modelTier: "quick" }); if (gone()) return;
       }
       if (!r || typeof r.reply !== "string" || !r.reply.trim()) throw { code: "invalid_json" };
       bossTurn(r, text, used);
@@ -5650,6 +5710,7 @@ Reply with only this JSON:
         S.ended = { reason: r.endReason || (finalTurn ? "The conversation ran its course" : "The conversation ended"), outcome: r.outcome || "unresolved", byUser: false };
       }
     } catch (e) {
+      if (gone()) return;
       // put the user's line back so they can resend it
       const mine = S.turns.pop();
       renderedCount = S.turns.length;
@@ -5657,7 +5718,8 @@ Reply with only this JSON:
       const msg = e && e.code === "stopped" ? "Stopped. You can send your reply again, or leave the game from the title screen." : errCopy(e);
       $("talk-err").textContent = carryOnOffline(e) ? (CK_MSG[e && e.code] ? msg + " " : "Claude isn't available any more. ") + "This scene carries on with the offline partner, so send your reply again." : msg;
     } finally {
-      busy = false;
+      const left = gone(); if (sending === turns0) { sending = null; busy = false; }
+      if (left) return;
       renderTalk();
       if (VO.active) VO.replied(spoke);
       else if (spoke && autoRead && !S.tutorial) speakLine(S.turns.length - 1);
@@ -5846,11 +5908,11 @@ Reply with only this JSON: {"hint":"..."}`;
     s.focus(); s.setSelectionRange(s.value.length, s.value.length);
   }
   function paintPhrases() {
-    const tabs = el("div", "ptabs"), list = el("div", "plist"), P = OFF.PHRASES;
+    const tabs = el("div", "ptabs"), list = el("div", "plist"), own = getPhrases().map((p) => p.text), P = own.length ? [...OFF.PHRASES, ["Your phrasebook", own]] : OFF.PHRASES;
     tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Kinds of phrases");
     const fill = () => {
       [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === phraseTab)));
-      list.replaceChildren(...P[phraseTab][1].map((x) => { const b = el("button", "phrase", x.trim() + " …"); b.type = "button"; b.onclick = () => putText(x); return b; }));
+      list.replaceChildren(...P[phraseTab][1].map((x) => { const b = el("button", "phrase", own.length && phraseTab === P.length - 1 ? x : x.trim() + " …"); b.type = "button"; b.onclick = () => putText(x); return b; }));
     };
     phraseTab = { repair: 1, heated: 0, feel: 0, own: 1, curious: 2, offer: 3, close: 7 }[stageNow()];
     P.forEach(([name], i) => { const b = el("button", "ptab", name); b.type = "button"; b.onclick = () => { phraseTab = i; fill(); }; tabs.append(b); });
@@ -6420,7 +6482,7 @@ Reply with only this JSON: {"hint":"..."}`;
     const k = S.turns.slice(0, i).filter((x) => x.who === "you").length; // replies before this one
     if (!canRewindTo(k)) return;
     if (S.twist && S.twist.on && k <= S.twist.on) { S.twist.good = false; if (k < S.twist.on) S.twist.on = 0; } // take it back too
-    S.rewound = { reply: k + 1, said: t.text, prev: S.report ? S.report.overall : null };
+    S.jid = ""; S.rewound = { reply: k + 1, said: t.text, prev: S.report ? S.report.overall : null };
     S.turns = S.turns.slice(0, i);
     S.tensionHistory = S.tensionHistory.slice(0, k + 1);
     S.tension = Number.isFinite(S.tensionHistory[k]) ? S.tensionHistory[k] : S.scenario.startTension;
@@ -7387,7 +7449,7 @@ Reply with only this JSON: {"hint":"..."}`;
   }
   function startBolt(kind, calm) {
     stopBolt(); B = { kind, calm, qs: boltQs(kind), i: 0, score: 0, right: 0, run: 0, top: 0, miss: [], left: BOLT_SECS * 1000, live: false, next: 0 };
-    boltQ(); if (!calm) { let last = performance.now(); boltTick = setInterval(() => { const now = performance.now(), d = now - last; last = now; if (!B || S.screen !== "bolt") return stopBolt(); if (!B.live || document.hidden || $("settings").open) return; B.left -= d; boltClock(); if (B.left <= 0) boltEnd(); }, 100); }
+    boltQ(); if (!calm) { let last = performance.now(); boltTick = setInterval(() => { const now = performance.now(), d = now - last; last = now; if (!B || S.screen !== "bolt") return stopBolt(); if (!B.live || document.hidden || document.querySelector("dialog[open]")) return; B.left -= d; boltClock(); if (B.left <= 0) boltEnd(); }, 100); }
   }
   function boltClock() { const t = $("bolt-time"), f = $("bolt-fill"); if (!t) return; const s = Math.max(0, Math.ceil(B.left / 1000)); if (t.textContent !== s + "s") t.textContent = s + "s"; f.style.width = Math.max(0, B.left / (BOLT_SECS * 10)) + "%"; }
   function boltQ() {
@@ -7414,7 +7476,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (run.miss.length) { const ul = el("ul", "boltmiss"); run.miss.slice(0, 12).forEach((q) => { const li = el("li"); li.append(el("strong", null, `"${q.line}"`), el("span", null, `${q.a.replace(/[.!?]$/, "")}. ${q.why}`)); ul.append(li); }); box.append(el("h3", null, "Worth another look"), ul); }
     box.append(row2(mk("Go again", "btn", () => startBolt(run.kind, run.calm)), mk("All drills", "btn ghost", openBolt))); if (pay) gymXP(pay, "Lightning drill"); else if (run.right >= 5 && g.runs >= BOLT_RUNS) box.append(el("small", "muted", `Drills give XP ${BOLT_RUNS} times a day. You can keep playing for points.`)); h.focus({ preventScroll: true });
   }
-  document.addEventListener("keydown", (e) => { if (S.screen !== "bolt" || !B || !B.live || $("settings").open || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const b = document.querySelectorAll("#bolt-body .wchoices button")[e.key - 1]; if (b) { e.preventDefault(); b.click(); } });
+  document.addEventListener("keydown", (e) => { if (S.screen !== "bolt" || !B || !B.live || document.querySelector("dialog[open]") || e.ctrlKey || e.metaKey || e.altKey || !/^[1-4]$/.test(e.key)) return; const b = document.querySelectorAll("#bolt-body .wchoices button")[e.key - 1]; if (b) { e.preventDefault(); b.click(); } });
 
   const bossClock = (used) => { if (!S.scenario.boss) return [used, maxTurns()]; const at = (S.bossAt || []).slice(-1)[0] || 0; return [used - at, BOSS_TURNS - at]; }; // each stage counts its own replies
 
@@ -7805,7 +7867,7 @@ Reply with only this JSON: {"hint":"..."}`;
   // what a backup may hold, and what kind of value each entry must be. Anything else in a file is ignored. API keys are never in it.
   const BK = {};
   for (const [type, names] of Object.entries({
-    list: "coachBag days eggs recent recentOffline sawend watched", things: "party badges cast castDrafts history real sheets",
+    list: "coachBag days eggs recent recentOffline sawend watched", things: "party journal phrases badges cast castDrafts history real sheets",
     object: "awards tally online daily bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
     number: "xp watchSpeed", string: "ckModel coach gfx name season world xpDay", boolean: "aurora autosend boltCalm music toured tts voiceonly watchGuess",
   })) names.split(" ").forEach((n) => { BK["hyg." + n] = type; });
@@ -7813,6 +7875,8 @@ Reply with only this JSON: {"hint":"..."}`;
   const okScene = (c) => isObj(c) && isObj(c.character) && (c.daily == null || (/^\d{4}-\d\d?-\d\d?$/.test(c.daily.day) && RULES.some((r) => r.id === c.daily.rule))) && [c.title, c.intensity, c.character.name].every((x) => typeof x === "string") && [c, c.character].every((o) => Object.entries(o).every(([k, v]) => ["title", "category", "setting", "yourRole", "situation", "goal", "openingLine", "name", "role", "personality", "speechStyle", "wants", "hiddenNeed", "triggers", "softeners"].includes(k) ? v == null || typeof v === "string" : true));
   // one check per list: gives back a safe entry, or nothing
   const ENTRY = {
+    "hyg.journal": (e) => (typeof e.id === "string" && Number.isFinite(e.date) ? { ...e, ...Object.fromEntries(["title", "name", "hard", "good", "next", "felt"].map((k) => [k, typeof e[k] === "string" ? e[k] : ""])) } : null),
+    "hyg.phrases": (p) => (typeof p.id === "string" && typeof p.text === "string" ? { ...p, tag: typeof p.tag === "string" ? p.tag : "Other", from: typeof p.from === "string" ? p.from : "" } : null),
     "hyg.history": (h) => (typeof h.title === "string" && Number.isFinite(h.overall) && typeof h.letter === "string" && Number.isFinite(h.date) ? { ...h, scenario: okScene(h.scenario) ? h.scenario : null, factors: isObj(h.factors) ? h.factors : {} } : null),
     "hyg.badges": (b) => ([b.key, b.season, b.name, b.event].every((x) => typeof x === "string") ? b : null),
     "hyg.sheets": (h) => (typeof h.id === "string" && typeof h.who === "string" && isObj(h.v) && isObj(h.f) ? { ...h, f: Object.fromEntries(Object.entries(h.f).filter(([, v]) => typeof v === "string")) } : null),
@@ -7835,10 +7899,11 @@ Reply with only this JSON: {"hint":"..."}`;
     const data = {};
     for (const k of Object.keys(BK)) {
       const raw = rawOf(k); if (raw == null) continue;
-      if (!withReal && (k === "hyg.real" || k === "hyg.sheets")) continue;
+      if (!withReal && (k === "hyg.real" || k === "hyg.sheets" || k === "hyg.journal")) continue;
       let v; try { v = cleanEntry(k, JSON.parse(raw)); } catch { continue; }
       if (v === undefined) continue;
       if (!withReal && k === "hyg.history") v = v.filter((h) => !h.real);
+      if (!withReal && k === "hyg.phrases") v = v.filter((p) => !p.real);
       data[k] = v;
     }
     return JSON.stringify({ app: "hold-your-ground", version: 1, saved: Date.now(), real: !!withReal, data });
@@ -7852,7 +7917,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (!Object.keys(data).length) throw "That backup is empty.";
     return { saved: Number.isFinite(b.saved) ? b.saved : null, noReal: b.real === false, data };
   }
-  const backupWords = (d) => { const n = (d["hyg.history"] || []).length, xp = d["hyg.xp"]; return `${n} ${n === 1 ? "round" : "rounds"}${Number.isFinite(xp) ? `, ${fmt(xp)} XP (${rankFor(xp).name})` : ""}${(d["hyg.real"] || []).length ? `, ${d["hyg.real"].length} real ${d["hyg.real"].length === 1 ? "conversation" : "conversations"}` : ""}`; };
+  const backupWords = (d) => { const n = (d["hyg.history"] || []).length, xp = d["hyg.xp"]; return `${n} ${n === 1 ? "round" : "rounds"}${Number.isFinite(xp) ? `, ${fmt(xp)} XP (${rankFor(xp).name})` : ""}${(d["hyg.real"] || []).length ? `, ${d["hyg.real"].length} real ${d["hyg.real"].length === 1 ? "conversation" : "conversations"}` : ""}${[["hyg.journal", "journal entry", "journal entries"], ["hyg.phrases", "saved phrase", "saved phrases"]].map(([k, a, z]) => ((d[k] || []).length ? `, ${d[k].length} ${d[k].length === 1 ? a : z}` : "")).join("")}`; };
   // What's on disk and what's only in memory (when storage was full) are kept apart, so putting things back can't fail halfway.
   const EXTRA = ["hyg.undo", "hyg.restored", "hyg.onres"];
   function clearSaved() { for (const k of [...Object.keys(BK), ...EXTRA]) { storeMem.delete(k); try { localStorage.removeItem(k); } catch {} } }
@@ -7865,9 +7930,11 @@ Reply with only this JSON: {"hint":"..."}`;
     const was = savedNow(), before = {}, data = { ...b.data }, raws = {};
     for (const k of Object.keys(BK)) { const r = was.mem[k] ?? was.disk[k]; if (r != null) before[k] = r; }
     if (b.noReal) { // the file was made without real conversations, so the ones here stay
-      for (const k of ["hyg.real", "hyg.sheets"]) if (before[k]) raws[k] = before[k];
+      for (const k of ["hyg.real", "hyg.sheets", "hyg.journal"]) if (before[k]) raws[k] = before[k];
       data["hyg.history"] = [...(data["hyg.history"] || []), ...store.get("hyg.history", []).filter((h) => h && h.real)].sort((x, y) => y.date - x.date);
     }
+    if (!b.undo) for (const k of ["hyg.journal", "hyg.phrases"]) if (!data[k] && before[k]) raws[k] = before[k]; // older backups have neither, so nothing here is lost
+    if (b.noReal && data["hyg.phrases"]) data["hyg.phrases"] = [...getPhrases().filter((p) => p.real), ...data["hyg.phrases"]];
     for (const [k, v] of Object.entries(data)) raws[k] = JSON.stringify(v);
     if (!raws["hyg.comfort"]) raws["hyg.comfort"] = JSON.stringify(comfort); // never take someone's text size away
     if (!canStore() && !Object.keys(was.disk).length) { clearSaved(); for (const k in raws) storeMem.set(k, raws[k]); return false; } // no storage here at all: it lasts until the page closes
@@ -7878,7 +7945,7 @@ Reply with only this JSON: {"hint":"..."}`;
     return true;
   }
   function startFresh(lasting) { // so every screen reads the new data
-    Object.assign(S, { screen: "title", scenario: null, turns: [], ended: null, report: null, endless: null, drill: null });
+    Object.assign(S, { jd: {}, jid: "", screen: "title", scenario: null, turns: [], ended: null, report: null, endless: null, drill: null });
     if (lasting) location.reload(); else { $("settings").close(); show("title"); }
   }
 
@@ -7912,7 +7979,7 @@ Reply with only this JSON: {"hint":"..."}`;
       tick("relaxed", "Relaxed mode", `${RELAXED_TURNS} replies instead of ${MAX_TURNS}, no timers in drills, and nobody storms off. Challenges, bosses, Endless mode and games with other people keep their own rules, and a relaxed round can't be sent as a challenge.`)];
     const last = store.get("hyg.lastBackup", null), undo = undoCopy(), row = el("div", "row");
     out.push(head("backup", "Back up your progress"), el("p", "muted", "Your progress lives only in this browser. A backup puts your rounds, XP, story, characters and settings in one file, so you can bring them back or move them to another device. API keys are never included."));
-    const l = el("label", "check"), i = el("input"); i.type = "checkbox"; i.id = "set-real"; i.checked = backupReal; i.onchange = () => { backupReal = i.checked; }; l.append(i, document.createTextNode(" Include real conversations and prep sheets")); out.push(l);
+    const l = el("label", "check"), i = el("input"); i.type = "checkbox"; i.id = "set-real"; i.checked = backupReal; i.onchange = () => { backupReal = i.checked; }; l.append(i, document.createTextNode(" Include real conversations, prep sheets and your journal")); out.push(l);
     const name = () => { const d = new Date(), p = (n) => String(n).padStart(2, "0"); return `hold-your-ground-backup-${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}.json`; };
     if (canSaveFiles()) row.append(mk("Save a backup", "btn", async () => { const r = await saveFile(name(), new Blob([makeBackup(backupReal)], { type: "application/json" })); if (r.ok) store.set("hyg.lastBackup", Date.now()); renderSettings(); setSay(r.text); }));
     row.append(mk("Copy it as text", "btn ghost", async () => { try { await navigator.clipboard.writeText(makeBackup(backupReal)); store.set("hyg.lastBackup", Date.now()); renderSettings(); setSay("Copied. Paste it somewhere safe, like a note to yourself."); } catch { copyText = makeBackup(backupReal); setFocus = "set-copy"; renderSettings(); $("set-copy").select(); setSay("Copying was blocked here. The backup is in the box and selected, so press Ctrl+C or Cmd+C."); } }));
@@ -7927,7 +7994,7 @@ Reply with only this JSON: {"hint":"..."}`;
       const c = el("div", "focuscard setconfirm"), now = JSON.parse(makeBackup(true)).data; c.id = "set-confirm"; c.tabIndex = -1; c.setAttribute("role", "group"); c.setAttribute("aria-label", "Restore this backup?");
       const back = pendingBackup.undo, when = pendingBackup.saved ? new Date(pendingBackup.saved).toLocaleDateString() : "";
       c.append(el("strong", null, back ? "Go back to how things were before the last restore?" : "Replace what's here with this backup?"), el("p", null, `${back ? "Going back to" : "In the backup"}: ${backupWords(pendingBackup.data)}${when ? `, ${back ? "as of" : "saved"} ${when}` : ""}.`), el("p", null, `Here now: ${backupWords(now)}.`),
-        el("p", "muted", (pendingBackup.noReal ? "This backup was made without real conversations, so the ones here stay. Everything else is replaced" : "The two aren't combined") + ". Afterward, you can undo it from this screen."),
+        el("p", "muted", (pendingBackup.noReal ? "This backup was made without private things, so your real conversations, prep sheets, journal and phrases from rehearsals here stay. Everything else is replaced" : "The two aren't combined" + (!back && ["hyg.journal", "hyg.phrases"].some((k) => !pendingBackup.data[k] && (now[k] || []).length) ? ", but a journal or phrasebook that isn't in the backup stays as it is here" : "")) + ". Afterward, you can undo it from this screen."),
         row2(mk(back ? "Go back" : "Replace it", "btn", () => { try { startFresh(restoreBackup(pendingBackup)); } catch { pendingBackup = null; setNote = "There isn't enough room in this browser for that and a way to undo it. Nothing was changed."; setFocus = "set-b-restore-from-a-file"; renderSettings(); } }), mk("Keep what's here", "btn ghost", () => { pendingBackup = null; setFocus = "set-b-restore-from-a-file"; renderSettings(); setSay("Nothing was changed."); })));
       c.querySelectorAll("button").forEach((b, n) => { b.id = "set-c-" + n; });
       out.push(c);
@@ -8507,6 +8574,172 @@ Reply with only this JSON: {"hint":"..."}`;
   }
   let onSure = "";
 
+  // ---------- journal, phrasebook and calm-down kit: side pages that go back to where you were ----------
+  const ASIDES = ["journal", "phrases", "calm"], ASIDE_FROM = ["results", "brief", "talk", "daily", "custom"];
+  function goAside(to) { if (!ASIDES.includes(S.screen)) S.aside = ASIDE_FROM.includes(S.screen) ? S.screen : "title"; show(to); }
+  function asideBack() {
+    calmStop(); const to = S.aside; S.aside = "title";
+    if (to === "results" && S.report && S.scenario && S.ended) { renderResults(); show("results"); }
+    else if (to === "talk" && S.scenario && S.turns.length) { setStageHeader(); renderedCount = S.turns.length; show("talk"); renderTalk(); if (S.ended && !S.report && !$("endslot").children.length) finish(); else if (!S.ended) $("say").focus(); }
+    else if (to === "brief" && S.scenario) { renderBrief(); show("brief"); }
+    else show(to === "daily" || to === "custom" ? to : "title");
+  }
+  const midTalk = () => !!S.scenario && !S.ended && S.turns.length > 0 && (S.screen === "talk" || (ASIDES.includes(S.screen) && S.aside === "talk"));
+  const drafts = () => (S.jd && typeof S.jd === "object" ? S.jd : (S.jd = {})); // journal text not saved yet
+  const FELT = ["Calm", "Nervous", "Frustrated", "Hurt", "Proud", "Drained", "Relieved"], J_MAX = 300;
+  const listOf = (k) => { const l = store.get(k, []); return Array.isArray(l) ? l.filter((x) => x && typeof x === "object" && typeof x.id === "string") : []; };
+  const getJournal = () => listOf("hyg.journal"), setJournal = (l) => store.set("hyg.journal", l);
+  const area = (id, label, value, max, rows = 2, ph = "") => { const f = el("label", "field"), t = el("textarea"); t.id = id; t.rows = rows; t.maxLength = max; t.value = value || ""; t.placeholder = ph; f.htmlFor = id; f.append(el("span", "label", label), t); return { f, t }; };
+  // the last thing they said they'd try, shown before the next round until they mark it done
+  const nextGoal = () => getJournal().find((e) => e.next && !e.did);
+  function journalForm(e0, key, finished) { // a new or saved entry; what's typed is kept under key until it's saved or cancelled
+    const e = { ...e0, ...(drafts()[key] || {}) }, pre = key === "round" ? "jc-" : "j-", done = (n) => { delete drafts()[key]; finished(n); };
+    const box = el("div", "stack jform"), feel = el("div", "chips"), err = el("p", "err"), real = !e0.title0; let felt = e.felt || ""; err.setAttribute("role", "alert");
+    const who = el("label", "field"), wi = el("input"); wi.type = "text"; wi.id = pre + "title"; wi.maxLength = 80; wi.value = e.title || ""; wi.placeholder = "Talk with my landlord about the heating"; who.htmlFor = wi.id; who.append(el("span", "label", "What conversation was this?"), wi);
+    feel.setAttribute("role", "radiogroup"); feel.setAttribute("aria-label", "How did you feel afterward?"); FELT.forEach((x, i) => feel.append(chip(pre + "felt", x, pre + "felt-" + i, x === felt, x, "", () => { felt = x; keep(); }).lab));
+    const a = area(pre + "hard", "What was the hardest moment?", e.hard, 600), b = area(pre + "good", "What did you do well?", e.good, 600), c = area(pre + "next", "One thing to try next time", e.next, 200, 2, "Ask a question before I explain myself"), keep = () => { drafts()[key] = { title: real ? wi.value : e0.title, hard: a.t.value, good: b.t.value, next: c.t.value, felt }; }; box.oninput = keep;
+    if (real) box.append(who); box.append(el("span", "label", "How did you feel afterward?"), feel, a.f, b.f, c.f, err, row2(mk("Save", "btn sm", () => {
+      const v = { hard: a.t.value.trim(), good: b.t.value.trim(), next: oneLine(c.t.value, 200) }, title = real ? oneLine(wi.value, 80) : e0.title;
+      if (real && !title) { err.textContent = "Say what conversation this was."; wi.focus(); return; } if (!v.hard && !v.good && !v.next && !felt) { err.textContent = "Fill in at least one of these."; a.t.focus(); return; }
+      const l = getJournal(), n = { ...e0, ...v, title, felt, id: e0.id || uid(), date: e0.date || Date.now() }; if (n.next !== e0.next) n.did = 0; delete n.title0; const i = l.findIndex((x) => x.id === n.id); if (i >= 0) l[i] = n; else { if (l.length >= J_MAX) { err.textContent = "Your journal is full. Delete an old entry first, and this one will still be here."; return; } l.unshift(n); } setJournal(l); done(n);
+    }), mk("Cancel", "btn ghost sm", () => done(null)))); return box;
+  }
+  function journalCard() { // on the report card
+    const c = el("div", "focuscard storycard"), sc = S.scenario, had = S.jid && getJournal().find((e) => e.id === S.jid), goal = nextGoal();
+    const paint = (kids, focus) => { c.replaceChildren(el("span", "label", "Journal"), ...kids); if (focus) { const t = c.querySelector("textarea, input, button"); if (t) t.focus({ preventScroll: true }); } };
+    const write = (e) => journalForm(e ? { ...e, title0: 1 } : { title: sc.title, name: sc.character.name, o: S.report.overall, title0: 1, ...(sc.real ? { realId: sc.realId || "" } : {}) }, "round", (n) => { if (n) S.jid = n.id; idle(n || e, true); });
+    const idle = (e, focus) => paint([el("p", null, e ? "Saved in your journal." : "Two minutes of writing helps a lesson stick. Only you can see it."), row2(mk(e ? "Edit" : "Write about this round", "btn ghost sm", () => paint([write(e)], true)), mk("Open journal", "btn ghost sm", openJournal))], focus);
+    if (drafts().round) paint([write(had)]); else idle(had); if (goal && goal.id !== S.jid && !had) { const p = el("p", null, `Last time you wanted to try: "${goal.next}". Did you?`); c.append(p, row2(mk("I did", "btn ghost sm", () => { setJournal(getJournal().map((x) => (x.id === goal.id ? { ...x, did: Date.now() } : x))); idle(had, true); FX.toast("Nice. It's ticked off in your journal."); }))); } return c;
+  }
+  let jEdit = "", jFind = "";
+  function openJournal() { jFind = ""; const d = drafts(); jEdit = d.new ? "new" : (getJournal().find((e) => d[e.id]) || {}).id || ""; renderJournal(); goAside("journal"); }
+  function renderJournal(focus) {
+    const box = $("journal-body"), all = getJournal(), goals = all.filter((e) => e.next && !e.did); box.replaceChildren(el("h2", null, "Journal"), el("p", "muted", "What happened, what worked and what to try next. It's saved only in this browser. Your backup file includes it if you choose to."));
+    const back = (id) => { jEdit = ""; renderJournal(); const b = $(id) || $("j-new") || $("j-title"); if (b) b.focus(); };
+    if (jEdit === "new") box.append(journalForm({}, "new", () => back("j-new"))); else { const b = mk("Write about a real conversation", "btn", () => { jEdit = "new"; renderJournal(); $("j-title").focus(); }); b.id = "j-new"; box.append(row2(b)); }
+    if (goals.length) { const s = el("div", "sect"), ul = el("ul", "partylist"); s.append(el("h3", null, "Things to try")); goals.slice(0, 5).forEach((e) => { const li = el("li"); li.append(el("strong", null, e.next), el("small", "muted", e.title), row2(mk("I tried it", "btn ghost sm", () => { setJournal(getJournal().map((x) => (x.id === e.id ? { ...x, did: Date.now() } : x))); renderJournal(); ($("j-new") || $("j-title")).focus(); }, `I tried it: ${e.next}`))); ul.append(li); }); s.append(ul); box.append(s); }
+    const s = el("div", "sect"), ul = el("ul", "partylist"); ul.id = "j-list"; s.append(el("h3", null, "Entries")); if (all.length > 5 || jFind) { const f = el("label", "field"), i = el("input"); i.type = "search"; i.id = "j-find"; i.value = jFind; i.oninput = () => { jFind = i.value; paint(); }; f.htmlFor = i.id; f.append(el("span", "label", "Search"), i); s.append(f); }
+    const paint = () => {
+      const q = jFind.trim().toLowerCase(), l = all.filter((e) => !q || [e.title, e.name, e.hard, e.good, e.next, e.felt].some((x) => String(x || "").toLowerCase().includes(q))); ul.replaceChildren();
+      if (!l.length) ul.append(el("li", "muted", all.length ? "Nothing matches that." : "Nothing here yet. You can also write an entry from any report card."));
+      l.forEach((e) => {
+        const li = el("li"); if (jEdit === e.id) { li.append(journalForm(e, e.id, () => back("j-e-" + e.id))); ul.append(li); return; }
+        li.append(el("strong", null, e.title || "A conversation"), el("small", "muted", [new Date(e.date).toLocaleDateString(), Number.isFinite(e.o) ? `scored ${e.o}` : "", e.felt].filter(Boolean).join(" · "))); for (const [k, n] of [["hard", "Hardest moment"], ["good", "Did well"], ["next", "Next time"]]) if (e[k]) { const p = el("p"); p.append(el("b", null, n + ": "), String(e[k]) + (k === "next" && e.did ? " ✓ tried" : "")); li.append(p); }
+        const ed = mk("Edit", "btn ghost sm", () => { jEdit = e.id; renderJournal(); const t = ul.querySelector("textarea, input"); if (t) t.focus(); }, `Edit ${e.title}`), rm = mk("Delete", "btn ghost sm", () => { if (rm.dataset.sure) { setJournal(getJournal().filter((x) => x.id !== e.id)); delete drafts()[e.id]; if (S.jid === e.id) S.jid = ""; dropUndo(); renderJournal(); ($("j-new") || $("j-title")).focus(); } else { rm.dataset.sure = 1; rm.textContent = "Click again to delete"; rm.setAttribute("aria-label", `Click again to delete ${e.title}`); } }, `Delete ${e.title}`); ed.id = "j-e-" + e.id; li.append(row2(ed, rm)); ul.append(li);
+      });
+    }; paint(); s.append(ul); box.append(s);
+  }
+
+  // ---------- phrasebook ----------
+  const PTAGS = ["Listening", "Owning it", "Asking", "Offering", "Saying no", "Other"];
+  const getPhrases = () => listOf("hyg.phrases").filter((p) => typeof p.text === "string");
+  const tagFor = (t) => { const f = OFF.forecast({ stubborn: 1 }, [], t, 50, null).good.join(" "); return /clear limit/.test(f) ? "Saying no" : /owns/.test(f) ? "Owning it" : /way forward/.test(f) ? "Offering" : /see their side/.test(f) ? "Listening" : /asks/.test(f) ? "Asking" : "Other"; };
+  function addPhrase(text, from, real) { const t = oneLine(text, 300), l = getPhrases(); if (!t) return { msg: "" }; if (l.some((p) => p.text.toLowerCase() === t.toLowerCase())) return { ok: true, msg: "It's already in your phrasebook." }; if (l.length >= 300) return { msg: "Your phrasebook is full. Delete a few phrases first." }; store.set("hyg.phrases", [{ id: uid(), text: t, tag: tagFor(t), from: from || "", date: Date.now(), ...(real ? { real: 1 } : {}) }, ...l]); return { ok: true, msg: "Saved to your phrasebook." }; }
+  // lines from a rehearsal of a real conversation are marked, so a backup can leave them out, and its title isn't kept
+  const saveLine = (text) => saveBtn(text, S.scenario.real ? "a rehearsal of a real conversation" : S.scenario.title, S.scenario.real);
+  function saveBtn(text, from, real) { const b = mk("Save phrase", "btn ghost sm", () => { const r = addPhrase(text, from, real); if (r.ok) { FX.toast(r.msg); b.textContent = "Saved"; b.disabled = true; } else if (!b.nextElementSibling || !b.nextElementSibling.matches(".savenote")) { const n = el("small", "err savenote", r.msg); n.setAttribute("role", "alert"); b.after(n); } }, `Save to phrasebook: ${oneLine(text, 80)}`); if (getPhrases().some((p) => p.text === oneLine(text, 300))) { b.textContent = "Saved"; b.disabled = true; } return b; }
+  let pTag = "All", pFind = "";
+  function openPhrases() { pTag = "All"; pFind = ""; renderPhrases(); goAside("phrases"); }
+  function renderPhrases() {
+    const box = $("phrases-body"), all = getPhrases(), add = area("p-new", "Add one of your own", "", 300, 2, "I want to hear you out, and I need a minute first."), say = el("p", "muted"), pick = el("div", "chips"), ul = el("ul", "partylist"); say.setAttribute("role", "status");
+    box.replaceChildren(el("h2", null, "Phrasebook"), el("p", "muted", "Lines worth keeping. Save them from a report card, or write your own. During a round, find them under Help, then Phrases."), add.f, row2(mk("Add", "btn sm", () => { const r = addPhrase(add.t.value, ""); if (!r.ok) { say.textContent = r.msg || "Write a phrase first."; add.t.focus(); return; } renderPhrases(); $("p-say").textContent = r.msg; $("p-new").focus(); })), say); say.id = "p-say";
+    if (all.length > 5 || pFind) { const f = el("label", "field"), i = el("input"); i.type = "search"; i.id = "p-find"; i.value = pFind; i.oninput = () => { pFind = i.value; paint(); }; f.htmlFor = i.id; f.append(el("span", "label", "Search"), i); box.append(f); }
+    const tags = ["All", ...PTAGS.filter((t) => all.some((p) => p.tag === t))]; if (!tags.includes(pTag)) pTag = "All"; pick.setAttribute("role", "radiogroup"); pick.setAttribute("aria-label", "Kind of phrase"); if (tags.length > 2) { tags.forEach((t, i) => pick.append(chip("ptag", t, "ptag-" + i, t === pTag, t, "", () => { pTag = t; paint(); }).lab)); box.append(pick); }
+    const paint = () => {
+      const q = pFind.trim().toLowerCase(), l = all.filter((p) => (pTag === "All" || p.tag === pTag) && (!q || p.text.toLowerCase().includes(q))); ul.replaceChildren(); if (!l.length) ul.append(el("li", "muted", all.length ? "Nothing matches that." : "Nothing saved yet."));
+      l.forEach((p) => {
+        const li = el("li"), sel = el("select"); PTAGS.forEach((t) => { const o = el("option", null, t); o.value = t; o.selected = t === p.tag; sel.append(o); }); sel.setAttribute("aria-label", `Kind of phrase: ${oneLine(p.text, 60)}`); sel.onchange = () => { store.set("hyg.phrases", getPhrases().map((x) => (x.id === p.id ? { ...x, tag: sel.value } : x))); p.tag = sel.value; };
+        const cp = mk("Copy", "btn ghost sm", async () => { try { await navigator.clipboard.writeText(p.text); say.textContent = "Copied."; } catch { say.textContent = "Copying isn't allowed here. Select the text instead."; } }, `Copy: ${oneLine(p.text, 60)}`), rm = mk("Delete", "btn ghost sm", () => { store.set("hyg.phrases", getPhrases().filter((x) => x.id !== p.id)); dropUndo(); renderPhrases(); $("p-say").textContent = "Deleted."; $("p-new").focus(); }, `Delete: ${oneLine(p.text, 60)}`);
+        li.append(el("strong", null, p.text)); if (p.from) li.append(el("small", "muted", `From ${p.from}`)); li.append(row2(sel, cp, rm)); ul.append(li);
+      });
+    }; paint(); box.append(ul);
+  }
+
+  // ---------- calm-down kit ----------
+  const BREATHS = [["Longer out than in", [["Breathe in", 4], ["Breathe out", 6]], "The simplest one, and it works mid-conversation. Nobody can tell."], ["Box breathing", [["Breathe in", 4], ["Hold", 4], ["Breathe out", 4], ["Hold", 4]], "Steady and even. Good for the minutes before a hard talk."], ["Double inhale", [["Breathe in", 2], ["Sip in a little more", 1], ["Breathe out slowly", 6]], "Two breaths in through the nose, one long one out. Good when you're very wound up."]];
+  const GROUND = [[5, "things you can see"], [4, "things you can feel, like your feet on the floor"], [3, "things you can hear"], [2, "things you can smell"], [1, "slow breath, all the way out"]];
+  const BUYTIME = ["I want to answer that properly. Give me a minute.", "I'm getting heated, and I don't want to say something I'll regret. Can we take ten minutes?", "I hear you. Let me think about that before I answer.", "This matters, so I'd like to come back to it at 6 when I'm calmer.", "I'm not walking away from this. I need some air, and then I'll be back."];
+  const LOOSEN = ["Drop your shoulders.", "Unclench your jaw and let your tongue rest.", "Press both feet into the floor for five seconds, then let go.", "Make two fists, hold for five seconds, then open your hands.", "Look at something far away until your eyes relax."];
+  let calmRun = 0;
+  const calmStop = () => { calmRun++; };
+  function openCalm() { calmStop(); renderCalm(); goAside("calm"); }
+  function renderCalm() {
+    const box = $("calm-body"), pick = el("div", "chips"), ring = el("div", "calmring"), word = el("b", null, "Ready when you are"), count = el("small", null, ""), say = el("p", "sr"); let at = 0; say.setAttribute("role", "status"); ring.append(word, count);
+    box.replaceChildren(el("h2", null, "Calm-down kit"), el("p", "muted", "For before a hard conversation, in the middle of one, or after it.")); pick.setAttribute("role", "radiogroup"); pick.setAttribute("aria-label", "Breathing pattern");
+    const reset = () => { calmStop(); word.textContent = "Ready when you are"; count.textContent = ""; ring.style.transition = ""; ring.style.setProperty("--k", ".7"); go.textContent = "Start"; };
+    BREATHS.forEach(([n, , d], i) => pick.append(chip("cbreath", n, "cbreath-" + i, i === at, n, d, () => { at = i; reset(); }).lab));
+    const go = mk("Start", "btn", async () => {
+      if (go.textContent === "Stop") { reset(); return; } const my = ++calmRun, steps = BREATHS[at][1], alive = () => my === calmRun && S.screen === "calm"; go.textContent = "Stop"; let big = 0;
+      for (let turn = 0; turn < 6 && alive(); turn++) for (const [w, s] of steps) {
+        if (!alive()) return; word.textContent = w; if (turn < 2) say.textContent = w; if (/in/.test(w) && !/out/.test(w)) big = /Sip/.test(w) ? 1.08 : 1; else if (/out/.test(w)) big = 0.7;
+        ring.style.transition = reduceMotion ? "none" : `transform ${s}s ease-in-out`; ring.style.setProperty("--k", String(big || 0.7)); for (let k = s; k > 0; k--) { if (!alive()) return; count.textContent = String(k); await wait(1000); }
+      }
+      if (alive()) { reset(); word.textContent = "Nicely done"; say.textContent = "Done. Start again if you'd like another minute."; }
+    });
+    const list = (title, items, tag = "ul") => { const s = el("div", "sect"), l = el(tag, "tips"); items.forEach((x) => l.append(typeof x === "string" ? el("li", null, x) : x)); s.append(el("h3", null, title), l); return s; };
+    const buy = BUYTIME.map((t) => { const li = el("li", null, t + " "); li.append(saveBtn(t, "the calm-down kit")); return li; });
+    box.append(el("h3", null, "Breathe"), pick, ring, row2(go), say, list("Come back to the room", GROUND.map(([n, t]) => `${n} ${t}`)), list("Let go of the tension", LOOSEN), list("Say this to buy time", buy), el("p", "muted", "If someone makes you feel unsafe, you don't owe them a conversation. Leave if you can, and call someone you trust or your local emergency number."));
+  }
+
+  // ---------- turning points ----------
+  // what each reply did, in a few words, from the same reading the offline partner uses
+  function movesIn(R) {
+    const mine = R.turns.map((t, i) => ({ t, i })).filter((x) => x.t.who === "you"), H = R.tensionHistory;
+    return mine.map(({ t, i }, k) => { const from = H[k] - (R.breath && R.breath.at === k ? R.breath.n || 0 : 0), to = H[k + 1] ?? from, f = OFF.forecast(R.scenario, mine.slice(0, k).map((x) => x.t.text), t.text, from || 0, null), next = R.turns[i + 1], tired = f.watch.filter((x) => / may land softer/.test(x)); return { k, i, text: t.text, from, to, d: to - from, stage: (R.bossAt || []).includes(k + 1), reply: next && next.who === "them" ? next.text : "", good: f.good, watch: f.watch.filter((x) => !tired.includes(x)), tired }; }).filter((m) => Number.isFinite(m.from));
+  }
+  function turningPoints() {
+    const all = movesIn(S), s = el("div", "sect"); if (all.length < 2) return null; const down = all.filter((m) => !m.stage && m.d <= -5).sort((a, b) => a.d - b.d).slice(0, 2), up = all.filter((m) => !m.stage && m.d >= 5).sort((a, b) => b.d - a.d).slice(0, 2), pts = [...down, ...up].sort((a, b) => a.k - b.k);
+    s.append(el("h3", null, "Turning points")); if (!pts.length) { s.append(el("p", "muted", "No single reply moved things much. It was a steady conversation.")); return s; }
+    const name = S.scenario.character.name.split(" ")[0], strip = el("div", "tpstrip"), out = el("div", "tpcard"); out.setAttribute("aria-live", "polite");
+    const showIt = (m) => {
+      [...strip.children].forEach((b) => b.setAttribute("aria-pressed", String(Number(b.dataset.k) === m.k))); const why = (m.stage ? [] : m.d < 0 ? m.good : m.d > 0 ? m.watch : []).slice(0, 3);
+      out.replaceChildren(el("span", "label", `Reply ${m.k + 1} · tension ${m.from} → ${m.to}`), el("q", null, m.text)); if (why.length) out.append(el("p", null, `What likely did it: your reply ${why.length > 1 ? why.slice(0, -1).join(", ") + " and " + why[why.length - 1] : why[0]}.`)); if (m.stage) out.append(el("p", null, "This reply beat the stage. The next one starts with fresh tension, so the jump isn't held against you.")); else if (m.d > 0 && m.tired.length) out.append(el("p", null, m.tired[0] + ".")); if (m.reply) out.append(el("p", "muted", `${name}: ${m.reply.replace(/\*/g, "")}`));
+      const r = row2(saveLine(m.text)); if (canWhatIf(m.k)) r.append(mk("What if I'd said…", "btn ghost sm", () => openWhatIf(m))); out.append(r);
+    };
+    all.forEach((m) => { const b = mk("", "tp" + (pts.includes(m) ? " big" : ""), () => showIt(m), m.stage ? `Reply ${m.k + 1}: beat the stage` : `Reply ${m.k + 1}: tension ${m.d < 0 ? `down ${-m.d}` : m.d ? `up ${m.d}` : "unchanged"}`); b.dataset.k = m.k; b.style.setProperty("--c", m.stage ? "var(--accent)" : m.d <= -5 ? "var(--calm)" : m.d >= 5 ? "var(--hot)" : "var(--line)"); b.style.setProperty("--h", String(m.stage ? 0.12 : Math.max(0.12, Math.min(1, Math.abs(m.d) / 30)))); b.append(el("i"), el("small", null, m.stage ? "✓" : m.d > 0 ? `+${m.d}` : m.d < 0 ? `−${-m.d}` : "0")); if (m.d > 0 && !m.stage) b.classList.add("up"); strip.append(b); });
+    s.append(el("p", "muted", "Each bar is one of your replies. Green brought the tension down, and red pushed it up. Pick one to see what happened."), strip, out); showIt(pts.reduce((a, b) => (Math.abs(b.d) > Math.abs(a.d) ? b : a))); return s;
+  }
+
+  // ---------- what if: try another line without changing the round ----------
+  const canWhatIf = (k) => !S.tutorial && !S.scenario.party && !S.scenario.boss && (S.scenario.offline ? !!(S.engSnaps && S.engSnaps[k]) : !sampleDead);
+  let wiToken = 0;
+  function openWhatIf(m) {
+    const d = $("whatif"), R = S, sc = S.scenario, name = sc.character.name.split(" ")[0], box = $("whatif-body"), before = R.turns.slice(0, m.i), h = el("h2", null, "What if…"), inp = area("wi-say", "What you could have said instead", "", 600, 3), out = el("div", "stack"), st = el("p", "err"); st.setAttribute("role", "status"); out.setAttribute("aria-live", "polite");
+    const cell = (label, said, reply, from, to) => { const c = el("div", "wicard"); c.append(el("span", "label", label), el("q", null, said), el("p", null, `${name}: ${String(reply).replace(/\*/g, "")}`), el("strong", null, `Tension ${from} → ${to}`)); return c; };
+    const go = mk("See what happens", "btn", async () => {
+      const text = oneLine(inp.t.value, 600); if (!text) { st.textContent = "Write a different line first."; inp.t.focus(); return; } const my = ++wiToken; go.disabled = true; st.textContent = `${name} is thinking…`;
+      try {
+        let r; if (sc.offline) { const E = JSON.parse(JSON.stringify(R.engSnaps[m.k])); await wait(500); r = OFF.respond(E, sc, text, m.from, m.k + 1, 99); } else {
+          const s = await getSample(); if (!s) throw { code: "not_granted" }; const c = sc.character;
+          r = await s.json(`You are an actor role-playing ${c.name} in a confrontation-practice exercise. The user finished this conversation and wants to see how ONE different line would have landed. Reply only as ${c.name}, in character.\n\n${c.name}: ${c.role}. ${c.personality} ${c.speechStyle || ""}\nWants: ${c.wants || ""}\nHidden need (reveal only if earned): ${c.hiddenNeed || ""}\nAngered by: ${c.triggers || ""}\nCalmed by: ${c.softeners || ""}\nScene: ${sc.situation}\nThe user is: ${sc.yourRole}\nDifficulty: ${sc.intensity}\n\nTension before this line (0 calm, 100 furious): ${m.from}\n\nCONVERSATION SO FAR\n${before.map((t) => (t.who === "you" ? "You" : c.name) + ": " + t.text).join("\n")}\nYou: ${text}\n\nBe realistic: one good line rarely fixes everything, and a dismissive or insulting one makes things worse. 1-4 short sentences.\nReply with only this JSON:\n{"reply":"${c.name}'s next line","tension":0}`, { cache: false, modelTier: "quick" });
+        }
+        if (my !== wiToken || !d.open) return; if (!r || typeof r.reply !== "string" || !r.reply.trim()) throw { code: "invalid_json" };
+        let to = Math.round(clamp(Number(r.tension) || 0, 0, 100)); if (R.relaxed && r.ended && r.outcome === "escalated") { r.reply = STAY[0]; to = Math.max(m.from, Math.min(to, 85)); } const twist = R.twist && R.twist.on && (R.twist.on === m.k + 1 || R.twist.on === m.k), diff = to - m.to, c = cell("What if", text, r.reply, m.from, to); c.append(el("p", null, twist ? "There was a plot twist around here, so the two aren't directly comparable." : Math.abs(diff) < 4 ? "About the same as what you said." : diff < 0 ? `${-diff} points calmer than what you said.` : `${diff} points more tense than what you said.`), row2(saveLine(text))); out.prepend(c); st.textContent = "";
+      } catch (e) { if (my === wiToken) st.textContent = errCopy(e); } finally { if (my === wiToken) go.disabled = false; }
+    });
+    box.replaceChildren(h, el("p", "muted", "Try as many lines as you like. Your score and the conversation stay as they are."), cell("What you said", m.text, m.reply, m.from, m.to), inp.f, row2(go, mk("Close", "btn ghost", () => d.close())), st, out); d.showModal(); inp.t.focus();
+  }
+
+  // ---------- command menu ----------
+  const press = (id) => () => $(id).click();
+  const COMMANDS = () => {
+    const talk = S.screen === "talk" && !S.ended && !busy, L = [];
+    if (talk) L.push(["Write a reply", "Slash", () => $("say").focus()], ["Get a hint", "", press("hintbtn")], ["Help with this reply", "", press("toolsbtn")]);
+    L.push(["Start practicing", "choose scenario random", press("t-start")], ["Daily challenge", "today rule calendar", openDaily], ["Story mode", "chapters", () => openStory()], ["Endless mode", "lives", press("t-endless")], ["Play together", "party friends one device tag face", openParty]);
+    if (NET) L.push(["Play online", "rooms leaderboard", openOnline]);
+    L.push(["Practice room", "techniques objections gym", () => openGym()], ["Boss conversations", "", openBoss], ["Lightning drills", "fast quick", openBolt], ["Rehearse a real conversation", "prep sheet custom", () => openCustom()], ["Character builder", "create person", () => openBuild()], ["Challenges", "friends links duel", () => openDuels()], ["Calm-down kit", "breathe breathing anxious relax", openCalm], ["Journal", "write reflect notes", openJournal], ["Phrasebook", "lines saved", openPhrases], ["Your progress", "rank xp stats history", openProgress], ["Awards", "achievements medals", openAwards], ["Settings", "text size contrast motion", () => openSettings()], ["Back up your progress", "export save file", () => openSettings("backup")], ["Take the tutorial", "help learn", press("t-tour")], ["Turn music on or off", "sound", () => toggleMusic()], ["Title screen", "home", press("home")]);
+    return L.map(([name, words, fn]) => ({ name, words, fn }));
+  };
+  function openMenu() {
+    const d = $("cmd"); if (document.querySelector("dialog[open]") || tourIdx >= 0) return; const inp = $("cmd-in"), ul = $("cmd-list"); let l = [], at = 0;
+    const paint = () => { const q = inp.value.trim().toLowerCase().split(/\s+/).filter(Boolean); l = COMMANDS().filter((c) => q.every((w) => (c.name + " " + c.words).toLowerCase().includes(w))); if (q[0]) l.sort((a, b) => Number(b.name.toLowerCase().startsWith(q[0])) - Number(a.name.toLowerCase().startsWith(q[0]))); at = 0; ul.replaceChildren(...l.map((c, i) => { const li = el("li", null, c.name); li.id = "cmd-" + i; li.setAttribute("role", "option"); li.onclick = () => run(c); li.onmousemove = () => mark(i); return li; })); $("cmd-none").hidden = !!l.length; mark(0); };
+    const mark = (i) => { at = i; [...ul.children].forEach((x, k) => x.setAttribute("aria-selected", String(k === i))); const x = ul.children[i]; if (x) { inp.setAttribute("aria-activedescendant", x.id); x.scrollIntoView({ block: "nearest" }); } else inp.removeAttribute("aria-activedescendant"); };
+    const stays = (c) => ["Write a reply", "Get a hint", "Help with this reply", "Settings", "Back up your progress", "Turn music on or off"].includes(c.name), leaves = (c) => midTalk() && !stays(c) && !["Calm-down kit", "Journal", "Phrasebook"].includes(c.name); let sure = null;
+    const run = (c) => { if (busy && !stays(c)) { $("cmd-say").textContent = S.screen === "talk" ? "They're still answering. Try again in a moment." : "Still working on that. Try again in a moment."; return; } if (leaves(c) && sure !== c.name) { sure = c.name; $("cmd-say").textContent = `This leaves your conversation. Choose ${c.name} again to go ahead.`; return; } d.close(); c.fn(); };
+    inp.value = ""; $("cmd-say").textContent = ""; inp.oninput = () => { sure = null; $("cmd-say").textContent = ""; paint(); }; inp.onkeydown = (e) => { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (l.length) mark((at + (e.key === "ArrowDown" ? 1 : l.length - 1)) % l.length); } else if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); if (l[at]) run(l[at]); } };
+    d.showModal(); paint(); inp.focus();
+  }
+
   // ---------- prep sheets: one page to bring to a real conversation ----------
   const PREP = [
     ["when", "When and where", 2], ["opener", "Your first line", 2], ["facts", "What happened, facts only", 3], ["impact", "How it affects you", 2], ["ask", "What you're asking for", 2],
@@ -8966,6 +9199,7 @@ overall is 0-100.`;
       }
       // in the tutorial, Kai decides when to open the report card
       if (S.tutorial) card.replaceChildren(el("span", "label", "Conversation over"), el("strong", null, S.ended.reason), el("span", "muted", "Your report card is ready."));
+      else if (ASIDES.includes(S.screen)) { S.aside = "results"; FX.toast("Your report card is ready. Press Back to see it."); }
       else { renderResults(); show("results"); }
     } catch (e) {
       if (movedOn()) return;
@@ -9135,6 +9369,7 @@ overall is 0-100.`;
     tr.append(el("span", "label", `${c.name.split(" ")[0]}'s tension`), el("span", "label", `${S.tensionHistory[0]} → ${S.tensionHistory[S.tensionHistory.length - 1]}`));
     tens.append(tr, sparkline(S.tensionHistory));
     box.append(tens);
+    const tp = S.tutorial ? null : turningPoints(); if (tp) box.append(tp);
 
     const mom = el("div", "moments");
     if (g.bestMoment && g.bestMoment.quote) {
@@ -9145,7 +9380,7 @@ overall is 0-100.`;
     if (g.missedMoment && g.missedMoment.quote) {
       const m = el("div", "moment");
       m.append(el("span", "label", "Could have gone better"), el("q", null, g.missedMoment.quote));
-      if (g.missedMoment.better) { m.append(el("span", "label", "Try instead"), el("p", "better", g.missedMoment.better)); }
+      if (g.missedMoment.better) { m.append(el("span", "label", "Try instead"), el("p", "better", g.missedMoment.better)); if (!S.tutorial) m.append(row2(saveLine(g.missedMoment.better))); }
       m.append(el("p", "muted", g.missedMoment.why || ""));
       mom.append(m);
     }
@@ -9170,6 +9405,8 @@ overall is 0-100.`;
       t.append(el("span", "label", `Hints from ${hintCoach().name}`), ol);
       box.append(t);
     }
+
+    if (!S.tutorial) box.append(journalCard());
 
     const canRewind = !S.endless && !S.tutorial;
     const det = el("details");
@@ -9516,6 +9753,7 @@ overall is 0-100.`;
         // the rounds played from it keep their scores for progress, but lose the private details
         store.set("hyg.history", store.get("hyg.history", []).map((h) =>
           h && h.real && h.scenario && h.scenario.realId === r.id ? { ...h, scenario: null, title: "Deleted rehearsal", name: "Someone" } : h));
+        setJournal(getJournal().map((x) => (x.realId === r.id ? { ...x, title: "A real conversation", name: "" } : x)));
         store.set("hyg.sheets", getSheets().filter((x) => x.realId !== r.id)); if (sheet && sheet.realId === r.id) sheet = null;
         if (realEditing === r.id) { realEditing = null; $("c-build").textContent = "Build my rehearsal"; }
         renderSaved(); renderHistory();
@@ -10550,6 +10788,10 @@ Reply with only this JSON:
     $("boss-back").onclick = () => show("title");
     $("bolt-back").onclick = () => { if (B || !$("bolt-calm")) openBolt(); else show("title"); };
     $("t-duel").onclick = () => openDuels(); $("t-daily").onclick = openDaily; $("t-party").onclick = openParty; $("t-online").onclick = openOnline; $("online-back").onclick = () => show("title");
+    $("t-journal").onclick = openJournal; $("t-phrases").onclick = openPhrases; $("t-calm").onclick = $("b-calm").onclick = openCalm; $("t-cmd").onclick = openMenu;
+    $("journal-back").onclick = $("phrases-back").onclick = $("calm-back").onclick = asideBack;
+    $("cmd").onclick = (e) => { if (e.target === $("cmd")) $("cmd").close(); }; $("whatif").addEventListener("close", () => { wiToken++; });
+    document.addEventListener("keydown", (e) => { if ((e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k") { e.preventDefault(); if ($("cmd").open) $("cmd").close(); else openMenu(); } else if (e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey && S.screen === "talk" && !document.querySelector("dialog[open]") && !(e.target && e.target.closest && e.target.closest("input, textarea, select"))) { e.preventDefault(); $("say").focus(); } });
     $("awards-back").onclick = () => openProgress(); $("daily-back").onclick = () => show("title"); $("party-back").onclick = () => show("title");
     $("facedlg").addEventListener("cancel", (e) => e.preventDefault()); $("facedlg").addEventListener("close", () => { if (faceDone) faceDone(); });
     $("build-back").onclick = buildBack;
@@ -10646,6 +10888,9 @@ Reply with only this JSON:
     else if (S.screen === "online") show("title");
     else if (S.screen === "awards") openAwards();
     else if (S.screen === "watch" && S.scenario) { if (S.report) { renderResults(); show("results"); } else { renderBrief(); show("brief"); } }
+    else if (S.screen === "journal") openJournal();
+    else if (S.screen === "phrases") openPhrases();
+    else if (S.screen === "calm") openCalm();
     else if (S.screen === "boss") openBoss();
     else if (S.screen === "bolt") openBolt();
     else if (S.screen === "story") openStory();

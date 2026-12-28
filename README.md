@@ -21,6 +21,9 @@ Practice difficult conversations. Someone is upset with you, and you talk your w
 - **Play together on one device**: take turns, team up, or have one person play the other side
 - **Online rooms and a daily leaderboard**, in the claude.ai version only
 - **105 awards**, a few of them hidden
+- **Turning points** on every report card, and **What if I'd said…** to try a different line without changing your score
+- **Journal, phrasebook and calm-down kit** for before, during and after a hard conversation
+- **Find anything** with Ctrl+K or ⌘K
 - **Prep sheets** for a real conversation you have coming up
 - **Comfort settings**: text size, easier lettering, high contrast, reduced motion, and a relaxed mode with no timers
 - **Backups** of your progress in one file, without your API keys
