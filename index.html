@@ -405,6 +405,27 @@ body:not([data-screen="setup"]) header.top { gap: 8px; }
   background: var(--surface); border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: var(--shadow-sm);
 }
 .hintbox .avatar { width: 38px; height: 38px; font-size: .95rem; color: var(--accent-ink); }
+.toolbox { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--line); border-radius: 16px; background: color-mix(in srgb, var(--surface) 94%, transparent); box-shadow: var(--shadow-md); }
+.toolbox[hidden], .toolout[hidden], .techbar[hidden] { display: none; }
+.toolrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; }
+@media (max-width: 860px) { .toolrow { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.toolbtn { display: flex; flex-direction: column; gap: 1px; min-height: 46px; padding: 7px 10px; text-align: left; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; font-size: .92rem; cursor: pointer; }
+.toolbtn small, .toolbtn span { color: var(--muted); font-size: .8rem; } .toolbtn small { font-weight: 600; } .technext { flex-basis: 100%; }
+@media (max-width: 520px) { .toolrow { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; } } .toolbtn[aria-pressed="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); } .toolbtn:disabled { opacity: .55; cursor: default; }
+.toolout { display: flex; flex-direction: column; gap: 8px; max-height: 38vh; overflow: auto; padding: 4px 2px; } .toolout p { margin: 0; overflow-wrap: anywhere; }
+.fcbar { position: relative; height: 10px; border-radius: 99px; background: linear-gradient(90deg, var(--calm), var(--warn), var(--hot)); opacity: .9; } .fcbar i { position: absolute; top: 50%; width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--surface); transform: translate(-50%, -50%); box-shadow: var(--shadow-md); transition: left .25s ease; }
+.ptabs, .plist { display: flex; flex-wrap: wrap; gap: 6px; } .ptab, .phrase { font: inherit; font-size: .9rem; min-height: 34px; padding: 5px 12px; border-radius: 99px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); cursor: pointer; text-align: left; } .phrase { border-radius: 10px; } .ptab[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.orb { flex: none; width: 84px; height: 84px; margin: 14px auto; border-radius: 50%; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--calm) 50%, white), var(--calm)); transform: scale(.7); } .orb.in { transform: scale(1.15); transition: transform 4s ease-in-out; } .orb.out { transform: scale(.7); transition: transform 6s ease-in-out; } .orbword { text-align: center; font-weight: 600; }
+@media (prefers-reduced-motion: reduce) { .orb.in, .orb.out { transition: none; transform: none; } }
+.says, .alt { display: flex; gap: 10px; align-items: flex-start; } .says .avatar { color: var(--accent-ink); flex: none; } .alt { justify-content: space-between; padding: 10px; border: 1px solid var(--line); border-radius: 12px; } .alt > div { min-width: 0; } .alt .btn { flex: none; }
+.techbar { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .techstep { padding: 3px 10px; border-radius: 99px; border: 1px dashed var(--line); font-size: .85rem; color: var(--muted); background: var(--surface); } .techstep.got { border: 1px solid var(--calm); color: var(--ink); }
+#gym-body { display: flex; flex-direction: column; gap: 16px; } #gym-body p { margin: 0; } #gym-body h2:focus { outline: none; } #gym-body > .btn { align-self: flex-start; }
+.gymgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 10px; }
+.gymcard { display: flex; flex-direction: column; gap: 5px; padding: 14px; text-align: left; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; cursor: pointer; } .gymcard:hover { border-color: var(--accent); } .gymcard small { margin-top: auto; }
+.steps { display: grid; gap: 8px; margin: 0; padding-left: 1.4em; } .steps li > * { display: block; } .steps em { color: var(--muted); } .slips { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.bigq { margin: 0; padding: 14px 18px; border-left: 4px solid var(--accent); border-radius: 0 12px 12px 0; background: var(--surface-2); font-size: 1.15rem; font-weight: 600; }
+.answer { display: flex; flex-direction: column; gap: 8px; } .answer textarea { width: 100%; padding: 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); font: inherit; resize: vertical; } .answer .btn { align-self: flex-start; }
+.gymout { display: flex; flex-direction: column; gap: 12px; } .gymout > .btn { align-self: flex-start; } .checks { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; } .checks li { padding: 8px 12px; border-radius: 10px; border-left: 4px solid var(--warn); background: var(--surface-2); } .checks li.yes { border-color: var(--calm); } .checks li strong, .checks li span { display: block; } .btn.right { border-color: var(--calm) !important; box-shadow: inset 0 0 0 1px var(--calm); }
 .hintbody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .hintbody p { font-size: 1rem; overflow-wrap: anywhere; }
 .hintbody p.thinking { color: var(--muted); }
@@ -848,6 +869,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
       </div>
       <div class="row titlebtns">
         <button class="btn ghost" id="t-tour" type="button">Take the tutorial</button>
+        <button class="btn ghost" id="t-gym" type="button">Practice room</button>
         <button class="btn ghost" id="t-real" type="button">Rehearse a real conversation</button>
         <button class="btn ghost" id="t-progress" type="button">Your progress</button>
       </div>
@@ -1014,6 +1036,12 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
     <div class="row noprint"><button class="btn" id="prep-copy" type="button">Copy</button><button class="btn ghost" id="prep-print" type="button">Print</button><button class="btn ghost" id="prep-tailor" type="button" hidden>Tailor with Claude</button></div>
   </section>
 
+  <!-- PRACTICE ROOM -->
+  <section id="scr-gym" class="panel gym" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Practice room</span><button class="btn ghost sm" id="gym-back" type="button">Back</button></div>
+    <div id="gym-body"></div>
+  </section>
+
   <!-- PROGRESS -->
   <section id="scr-progress" class="panel progress" hidden>
     <div class="row" style="justify-content:space-between">
@@ -1046,6 +1074,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <p id="b-person" class="muted"></p>
       </div>
     </div>
+    <p id="b-tech" class="muted" hidden></p>
     <label class="check vo-pick" for="vo-toggle" id="vo-wrap" hidden><input type="checkbox" id="vo-toggle"> <span><b>Voice-only mode.</b> Talk out loud like a phone call: no chat, they speak and you answer.</span></label>
     <div class="row">
       <button class="btn" id="start">Start the conversation</button>
@@ -1102,6 +1131,12 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         </div>
         <button class="hintclose" id="hint-close" type="button" aria-label="Hide hint">×</button>
       </div>
+      <div class="toolbox" id="toolbox" role="region" aria-label="Help for your next reply" hidden>
+        <div class="toolrow" id="toolrow"></div>
+        <div class="toolout" id="toolout" tabindex="-1" hidden></div>
+        <p class="sr" id="toolsay" role="status"></p>
+      </div>
+      <div class="techbar" id="techbar" hidden></div>
       <label for="say" class="sr">What you say</label>
       <div class="inputcard">
         <textarea id="say" rows="3" placeholder="Say something… Enter to send, Shift+Enter for a new line."></textarea>
@@ -1113,6 +1148,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
               <span class="lbl">Speak</span>
             </button>
+            <button class="btn ghost" id="toolsbtn" type="button" aria-expanded="false" aria-controls="toolbox">Help</button>
             <button class="btn ghost" id="hintbtn" type="button">Hint</button>
             <button class="btn" id="send">Say it <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12 14-7-5 14-2-6-7-1Z"/></svg></button>
           </div>
@@ -2474,7 +2510,7 @@ window.HYG_OFFLINE = (() => {
 
   const R = {
     insult: /\b(stupid|idiot\w*|dumb|moron|shut up|psycho|loser|pathetic|f+u+c+k\w*|shit\w*|bitch\w*|asshole|bastard|jerk|clown|crybaby|grow up|get a life|screw you|go away)\b/,
-    dismiss: /\b(calm down|relax|chill|overreact\w*|not a big deal|no big deal|so what|who cares|(don'?t|couldn'?t|could) care( less)?|get over it|dramatic|deal with it|whatever|too sensitive|not my problem)\b/,
+    dismiss: /\b(calm down|relax|chill|overreact\w*|not a big deal|no big deal|so what(?=\s*([.!?,]|$))|who cares|(don'?t|couldn'?t|could) care( less)?|get over it|dramatic|deal with it|whatever|too sensitive|not my problem)\b/,
     blame: /\b(your fault|you always|you never|you should(n'?t)? have|you'?re the one|that'?s on you|not my fault|you started|you made me)\b/,
     excuse: /\b(but i|i didn'?t mean|technically|i was (busy|just|only)|it wasn'?t (my|that)|i had no choice|i didn'?t know|i forgot)\b/,
     apology: /\b(sorry|apologi[sz]e|my (bad|fault|mistake)|i was wrong|that'?s on me|i messed up|i screwed up|i should have|i shouldn'?t have)\b/,
@@ -2520,10 +2556,10 @@ window.HYG_OFFLINE = (() => {
     a.leave = a.refuse && /\b(i'?m (so )?(done|finished|out|leaving|walking away)|goodbye|we'?re done|forget it)\b/.test(t);
     if (a.refuse && a.apology) a.apology = R.apology.test(left);
     // "I can't pay you" isn't an offer (though "I won't do it again" is), and a threat is worse than none
-    const offerText = left.replace(/\bi('ll| will|'m going to) (go|leave|fight|expect|wait|be (late|honest|clear|blunt|frank)|stop talking|sue|ignore|remember this)\b/g, "").replace(/\b(i (can'?t|cannot|won'?t|will not|could never|refuse to|don'?t)|i'?m not (going to|gonna|willing to))\b[^.,;!?]*?(?=\bbut\b|[.,;!?]|$)/g, (x) => (/\b(again|anymore|ever|next time)\b/.test(x) ? "i promise" : "")).replace(/\bi('ll| will| can) (think about|look into|see what|try|consider)\b/g, "");
+    const offerText = left.replace(/\bi can (really |totally |definitely )?((see|imagine|understand|hear|feel|appreciate) (why|how|that|you'?re|you are|it|this|what|where|your)|tell (you|that|how|this|it)('?re|'?s)?)\b(?! (the|my|a|on|at|this|next|tomorrow|today) )/g, "").replace(/\bi('ll| will|'m going to) (go|leave|fight|expect|wait|be (late|honest|clear|blunt|frank)|stop talking|sue|ignore|remember this)\b/g, "").replace(/\b(i (can'?t|cannot|won'?t|will not|could never|refuse to|don'?t)|i'?m not (going to|gonna|willing to))\b[^.,;!?]*?(?=\bbut\b|[.,;!?]|$)/g, (x) => (/\b(again|anymore|ever|next time)\b/.test(x) ? "i promise" : "")).replace(/\bi('ll| will| can) (think about|look into|see what|try|consider)\b/g, "");
     a.solution = R.solution.test(offerText);
     a.vague = /\bi('ll| will| can) (think about|look into|see what|try|consider)\b/.test(t);
-    if (/\b(call(ing)? (the )?(police|cops|security)|sue you|see you in court|(get|have) you (fired|evicted|arrested|removed)|fire you|kick you out|evict you|report you|block you|hurt you|hit you|punch|kill you|make you (pay|regret|sorry))\b/.test(t)) { a.blame = true; a.solution = false; }
+    if (/\b(call(ing)? (the )?(police|cops|security)|sue you|see you in court|(get|have) you (fired|evicted|arrested|removed)|fire you|kick you out|evict you|report you|block you|(i'll|i will|i'm going to|i'm gonna|gonna|want to|i could) (just )?(hurt|hit|punch|kill) you|make you (pay|regret|sorry))\b/.test(t)) { a.blame = true; a.solution = false; }
     if (a.refuse && a.solution) a.refuse = false; // "I can't do Friday, but I'll do Saturday" is still an offer
     a.question = (/\?/.test(t) || /^(so |ok(ay)?,? |but )?(what|how|why|can you|could you|tell me|help me)\b/.test(t)) && /\b(what|how|why|can|could|would|is|are|do|did|tell me|help me understand|walk me through)\b/.test(t);
     a.short = words < 4 && !a.question;
@@ -2604,20 +2640,15 @@ window.HYG_OFFLINE = (() => {
     return { counts, used: [], cu: [], demanded: 0, asked: "", probes: 0, specific: false, revealed: false, log: [], said: [] };
   }
 
-  function respond(E, sc, text, tension, turnNo, maxTurns) {
-    const L = { ...byId(sc.libId), ...sc.alt }, A = ARCH[L.arche];
-    const a = analyze(text, L.kw);
-    const rep = (k) => Math.pow(0.6, E.counts[k] || 0);
-    const hostile = a.insult || a.dismiss || a.blame;
-    // short answers count for what they answer: "Deal." to a demand, "Tomorrow at nine." to "When?"
-    const offeredBefore = E.counts.solution > 0;
-    const agree = !hostile && (a.yes && (E.demanded || offeredBefore) || a.mildYes && (E.asked === "demand" || E.asked === "trust" || E.asked === "detail"));
-    const answers = !hostile && a.time && (offeredBefore || ["demand", "fix", "detail", "trust"].includes(E.asked));
-    if (agree || answers) { a.solution = true; a.short = false; }
-    if (a.thanks && !hostile) a.short = false;
+  // is this a yes to what they asked for, or an answer to "When?"
+  const saysYes = (a, E, hostile, offeredBefore) => ({
+    agree: !hostile && !!(a.yes && (E.demanded || offeredBefore) || a.mildYes && ["demand", "trust", "detail"].includes(E.asked)),
+    answers: !hostile && !!a.time && (offeredBefore || ["demand", "fix", "detail", "trust"].includes(E.asked)),
+  });
+  // how much one reply moves their tension, before luck
+  function shift(a, counts, tension, arche, stub, agree, offeredBefore) {
+    const rep = (k) => Math.pow(0.6, counts[k] || 0), hostile = a.insult || a.dismiss || a.blame;
     const positive = a.thanks || a.asksOk || a.apology || a.empathy || a.question || a.solution || a.boundary || a.collab;
-    if (a.refuse) E.specific = false; // whatever was on the table is off it
-
     let d = 0;
     if (a.insult) d += 16;
     if (a.dismiss) d += 11;
@@ -2635,14 +2666,29 @@ window.HYG_OFFLINE = (() => {
       if (a.asksOk && offeredBefore) down += 4;
       if (a.collab) down += 2;
       if (a.relevant) down += 2;
-      if (L.arche === "proud") down *= 0.85;
-      const stub = sc.stubborn || 1;
-      down = Math.min(down * stub, 14 * stub);
+      if (arche === "proud") down *= 0.85;
+            down = Math.min(down * stub, 14 * stub);
       d -= down;
       if (a.boundary) d += tension > 65 ? 3 : -3;
       if (a.refuse) d += a.empathy || a.apology ? 2 : 6;
       if (!positive && !a.short && !a.excuse) d += 2;
     }
+    return d;
+  }
+
+  function respond(E, sc, text, tension, turnNo, maxTurns) {
+    const L = { ...byId(sc.libId), ...sc.alt }, A = ARCH[L.arche];
+    const a = analyze(text, L.kw);
+    const hostile = a.insult || a.dismiss || a.blame;
+    // short answers count for what they answer: "Deal." to a demand, "Tomorrow at nine." to "When?"
+    const offeredBefore = E.counts.solution > 0;
+    const { agree, answers } = saysYes(a, E, hostile, offeredBefore);
+    if (agree || answers) { a.solution = true; a.short = false; }
+    if (a.thanks && !hostile) a.short = false;
+    const positive = a.thanks || a.asksOk || a.apology || a.empathy || a.question || a.solution || a.boundary || a.collab;
+    if (a.refuse) E.specific = false; // whatever was on the table is off it
+
+    let d = shift(a, E.counts, tension, L.arche, sc.stubborn || 1, agree, offeredBefore);
     d += rnd(-2, 2);
     let t = clamp(Math.round(tension + d), 0, 100);
 
@@ -2847,7 +2893,346 @@ window.HYG_OFFLINE = (() => {
     return "You're close. Sum up what you've agreed on and check that they're happy with it.";
   }
 
-  return { PEOPLE, RARES, TWISTS, castScenario, promiseIn, flipBack, caring, STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
+  // ---------- the practice room: five techniques, each with worked examples and graded situations ----------
+  const FEELINGS = "(upset|hurt|worried|frustrated|anxious|stressed|tired|exhausted|sad|angry|embarrassed|overwhelmed|nervous|scared|disappointed|lonely|left out|uneasy|uncomfortable|stuck|annoyed|confused|rushed|taken aback|torn|tense|awful|on edge|relieved|glad|flustered|irritated|worn out|burned out|burnt out|drained|grateful|shaken|discouraged)";
+  const SAW = /\b(when (i|you|the|we|that|your|my|it)|i (noticed|saw|heard|found|got|read)|yesterday|last (night|week|month|year|time|friday|weekend)|this (morning|week|month)|(once|twice|two|three|four|five|six|\d+) (times?|days?|weeks?|nights?|hours?|minutes?|emails?|messages?|months?)|on (mon|tues|wednes|thurs|fri|satur|sun)day)\b/;
+  const FELT_I = new RegExp("\\b(i('m| am| feel| felt| was| get| got| end up| have been|'ve been)|left me|leaves me|makes? it)\\b[^.!?]{0,30}\\b" + FEELINGS + "\\b");
+  const ASKS = /\b(would you|could you|can you|are you (open|willing)|can we|could we|will you|how would you feel about)\b[^.!]*\?/;
+  // each step: name, what it is, a starter, a test for the wording. The test can't judge meaning, only whether the step is there.
+  const ST = (name, what, starter, test) => ({ name, what, starter, test });
+  const EX = (scene, them, model) => ({ scene, them, model });
+  const TECHNIQUES = [
+    { id: "nvc", name: "NVC", full: "Nonviolent Communication", by: "Marshall Rosenberg", tag: "Say what's wrong without it sounding like an attack.",
+      about: "Most complaints arrive as verdicts: \"You're so inconsiderate.\" People defend themselves against verdicts. NVC swaps the verdict for four things that are hard to argue with: what happened, how you felt, what you need, and what you're asking for.",
+      when: "Someone close to you keeps doing something that bothers you, and you want the relationship to be fine afterwards.",
+      not: "Someone is threatening you, or has used what you've told them against you before. Openness needs some safety first.",
+      slips: ["\"I feel like you don't care\" is a verdict in disguise. After \"I feel\", use one emotion word.", "A request can be answered with no. If only yes is allowed, it's a demand, and people hear the difference.", "\"You always\" isn't an observation. Say what a camera would have recorded."],
+      steps: [
+        ST("Observation", "What happened, the way a camera would have seen it.", "When I saw …", (t) => SAW.test(t)),
+        ST("Feeling", "One emotion of your own.", "I felt …", (t) => FELT_I.test(t) && !/\bi feel (like|that) you\b/.test(t)),
+        ST("Need", "What matters to you underneath it.", "because I need …", (t) => /\b(i (really )?need(ed)?\b(?! you\b)|matters? (a lot )?to me|important to me|i value|i (count|rely) on|i care about|i'd love to feel|i want to feel)\b/.test(t)),
+        ST("Request", "One thing they could do, asked as a real question.", "Would you be willing to …?", (t) => ASKS.test(t)),
+      ],
+      practice: [
+        EX("Your partner has looked at their phone through dinner three nights in a row.", "What? I'm listening.", "When you were on your phone at dinner three nights this week, I felt lonely, because time together matters to me. Would you be willing to leave it in the other room while we eat?"),
+        EX("Your roommate had friends over until 2 a.m. the night before your exam.", "It was one night. Relax.", "Last night I heard music until two, and I was exhausted at my exam. I need sleep before big days. Could you check with me before having people over on a weeknight?"),
+        EX("Your sister told the whole family about your job interview before you'd heard back.", "I was excited for you!", "When I heard Mom ask about the interview, I felt embarrassed, because it's important to me to share that news myself. Would you let me tell people first next time?"),
+        EX("A teammate rewrote your section of the report without telling you.", "It just needed tidying up.", "I noticed my section was different this morning, and I felt confused. I need to know what's going out under my name. Could you message me before changing it?"),
+        EX("Your dad has turned up without calling twice this week.", "I need an appointment to see my own kid?", "Dad, when you came by twice this week without calling, I felt rushed, because I care about giving you my full attention. Could you text me an hour before?"),
+      ] },
+    { id: "dearman", name: "DEAR MAN", full: "DEAR MAN", by: "Marsha Linehan, from dialectical behavior therapy", tag: "Ask for something, or say no, and hold your ground.",
+      about: "The letters are a plan for a hard request: Describe, Express, Assert, Reinforce, then stay Mindful, Appear confident and Negotiate. The first half is what you say. The second half is how you keep saying it when they push.",
+      when: "You need something specific, like a raise, a day off, a refund or a boundary, and you expect pushback.",
+      not: "The other person is too upset to hear a request yet. Calm things down first, then ask.",
+      slips: ["People describe and express, then forget to ask. If they could reply \"So what do you want?\", the Assert is missing.", "Reinforce means what they gain, not a threat about what they'll lose.", "Hedges like \"sorry to bother you\" and \"I was just sort of wondering\" shrink the request before they've heard it."],
+      steps: [
+        ST("Describe", "The facts, in a sentence.", "On Friday, …", (t) => SAW.test(t) || /\b(since|for (the (past|last)|\w+ (days|weeks|months|years))|right now|currently|at the moment|the (schedule|bill|receipt|contract|plan) (says|shows))\b/.test(t)),
+        ST("Express", "How it affects you.", "I've been feeling …", (t) => FELT_I.test(t) || /\bit('s| is| has been|'s been) (hard|difficult|a lot|stressful|exhausting)\b/.test(t)),
+        ST("Assert", "The actual ask, out loud.", "I'd like you to …", (t) => /\b(i('d| would) (like|love|want)|i want|i'm asking|i need you to|please|can you|could you|can i|could i|would you|i need to|i won't be able to)\b/.test(t)),
+        ST("Reinforce", "What's good about it for them.", "That way …", (t) => /\b(that way|so that|so (you|we|i)('ll| will| can)|it (would|will|'ll) (help|mean|save|make)|then (you|we|i)('ll| will| can)|you('ll| will) (get|have|know|be)|in return|in exchange|you'd (get|have|know|be)|i('d| would) be glad to)\b/.test(t)),
+        ST("Appear confident", "No apologies for asking, and no shrinking words.", "(Leave out \"just\", \"sorry to bother you\" and \"kind of\".)", (t, w) => w >= 12 && !/\b(sorry (to|for) (bother|ask|be)|(i('m| was)|was) just|kind of|sort of|i guess|maybe i|if it's not too much|probably (stupid|silly|dumb)|no worries if not)\b/.test(t)),
+        ST("Negotiate", "A second option, or a question about theirs.", "If that doesn't work, …", (t) => /\b(if (that|it)( day| time|'s)? ?(doesn't|does not|isn't|won't|not) ?(work|possible|doable)?|i('m| am) open to|what would work|would it work|or (we|i|you) could|how about|i could also|i'm willing to|what do you think|another option|if (now|it|that)('s| is) (not|too)|if not( now)?,|if the \w+('s| is) (tight|full|frozen|gone))\b/.test(t)),
+      ],
+      practice: [
+        EX("You've covered five weekend shifts this month. You want this Saturday off.", "I don't have anyone else.", "I've worked five weekends this month, and I'm exhausted. I'd like this Saturday off. That way I'll be sharp for the holiday week. If that doesn't work, I could take Sunday instead."),
+        EX("Your friend borrowed $200 three months ago. Rent is due.", "Oh, right, that. Things are tight.", "I lent you two hundred dollars three months ago, and I'm stressed about rent. I'd like it back by Friday. Then we can stop thinking about it and get back to normal. If it's not possible all at once, how about half now and half on the first?"),
+        EX("You took on a second person's job six months ago. You want a raise.", "The budget's frozen.", "For the past six months I've covered both roles, and it's been a lot. I'm asking for a ten percent raise. It would mean you keep one person who knows both jobs. If the budget isn't possible until spring, I'm open to setting a date now."),
+        EX("Your landlord hasn't fixed the heat. It's been nine days.", "The guy's backed up. What do you want from me?", "The heat has been out for nine days, and it's been hard to sleep. I need you to get someone here by tomorrow. That way we avoid a frozen pipe, which costs us both more. If it doesn't work with your guy, I'm willing to call one and send you the bill."),
+        EX("Your in-laws expect you for the full week. You want to stay three days.", "But we planned the whole week!", "Last year we stayed the week, and I was overwhelmed by the end. This time I'd like to stay three days. That way you'll get us at our best. If the weekend is better for you, we could come Friday to Sunday. What do you think?"),
+      ] },
+    { id: "biff", name: "BIFF", full: "Brief, Informative, Friendly, Firm", by: "Bill Eddy, High Conflict Institute", tag: "Answer a hostile message without starting round two.",
+      about: "A hostile message contains a lot of bait and usually one real question. BIFF answers the question and leaves the bait alone. It's mostly for writing: emails, texts and co-parenting apps, where a long reply just gives them more to argue with.",
+      when: "Someone sends angry, accusing messages, and you still have to deal with them.",
+      not: "A person you're close to is hurt and wants to talk. A BIFF reply to that feels like a form letter.",
+      slips: ["Defending yourself point by point. Every point is a new argument.", "Avoid the three As: advice, admonishments (\"you need to calm down\") and long apologies.", "Ending with \"What do you think?\" reopens it. Offer two choices or give a time instead."],
+      steps: [
+        ST("Brief", "A few sentences. Under about 60 words.", "(Two to four sentences.)", (t, w) => w >= 8 && w <= 60),
+        ST("Informative", "The one useful fact: a time, a place, a number, a decision.", "Pickup is at 5 …", (t) => /\d|\b(at|by) (one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|\b(two|three|four|five|ten) (business )?days\b|\b(mon|tues|wednes|thurs|fri|satur|sun)day|\b(today|tomorrow|tonight|noon|attached|the (invoice|receipt|report|schedule|refund|form|forms|package|fence|survey|notes) (is|are|was|were|will|went|shows?))\b/.test(t)),
+        ST("Friendly", "One warm phrase. One is plenty.", "Thanks for letting me know.", (t) => /\b(thanks(?! for (nothing|another|yet))|thank you(?! for (nothing|another|yet))|hi|hello|appreciate|hope|glad|good (morning|to)|all the best|have a good|happy to)\b/.test(t)),
+        ST("Firm", "It ends the back-and-forth: a decision or a choice with a deadline.", "Please let me know by … which works.", (t) => (!/\?/.test(t) || /\bor\b[^?]*\?/.test(t) || /\bor\b.*\bwhich\b[^?]*\?/.test(t)) && /\b(please (let|reply|confirm|send|use|choose)|i('ll| will) (be|have|send|go|pick|drop|bring|assume|keep|see)|let me know by|see you (then|there|at|on)|which (one )?works|is (at|final|confirmed|set)|will (be|stay|go)|that's (the|my) (plan|final|decision))\b/.test(t)),
+      ],
+      practice: [
+        EX("Your ex, by text, about Sunday's pickup.", "You are ALWAYS late and the kids are sick of it. What time are you even coming, or should I guess like usual??", "Hi. Thanks for checking. I'll be there at 5 on Sunday, and I'll text when I'm ten minutes away."),
+        EX("A coworker, by email, with your boss copied in.", "As usual, nobody on your team bothered to send the numbers. Some of us have real deadlines.", "Hi Dana, thanks for the nudge. The report is attached, with the March numbers on page 2. I'll send April's by noon on Friday."),
+        EX("A client, by email.", "This is the worst service I have ever had. Where is my refund? You people are thieves.", "Thank you for writing. The refund of $84 went out on Tuesday and takes five business days. If it isn't there by the 14th, please reply here and I'll trace it the same day."),
+        EX("Your neighbor, in the group chat.", "Funny how SOME people think the rules about the fence don't apply to them.", "Hi Carl. The survey is booked for Thursday at 10, and I'll send everyone a copy that evening. Thanks for your patience."),
+        EX("Your brother, by text, about your mother's appointment.", "Must be nice to just disappear and let me do everything. Are you taking her or not?", "Thanks for handling last week. I can take her Tuesday at 2 or Thursday at 9. Please let me know by tonight which one, and I'll confirm it with the clinic."),
+      ] },
+    { id: "fff", name: "Feel, Felt, Found", full: "Feel, Felt, Found", by: "Long used in sales and customer service", tag: "Answer \"I don't trust this\" without arguing.",
+      about: "Three beats: I see how you feel, others have felt the same, and here's what they found. It tells someone their worry is normal and gives them a story instead of a sales pitch. It only works if the story is true.",
+      when: "Someone is hesitant or suspicious about a change, a fix or a plan, and you know how it has turned out for others.",
+      not: "They've been wronged. \"Other people felt that way too\" sounds like you're shrugging it off. Own it instead.",
+      slips: ["Reciting it word for word. Plenty of people know this one, so say it your own way.", "Inventing the other customer. If nobody has found it, say what you'll do if it goes wrong.", "Skipping \"feel\" because you're in a hurry to get to \"found\"."],
+      steps: [
+        ST("Feel", "Name their worry, and mean it.", "I can see why you'd feel …", (t) => /\b(i (can |do |totally |completely )?(see|understand|get|hear|know) (how|why|that|it|the)\b|makes sense|i'd (feel|be|worry)|understandable|you feel)\b/.test(t)),
+        ST("Felt", "Someone else, or you, has been there.", "Other parents felt the same …", (t) => /\b(i|we|they|he|she|others?|people|customers?|parents?|everyone|team|folks|neighbors?|tenants?|patients?)\b[^.!?]{0,40}\b(felt|worried|thought|had the same|were (nervous|unsure|skeptical|scared)|was (nervous|unsure|skeptical|scared)|wondered)\b/.test(t)),
+        ST("Found", "What actually happened next.", "What they found was …", (t) => /\b(found|learned|realized|turned out|it turns out|ended up|discovered|after (a|one|two|three) (week|month|day|weeks|months|days))\b/.test(t)),
+      ],
+      practice: [
+        EX("You run a daycare. A parent is nervous about the new drop-off rule.", "He's going to scream the place down if I leave him at the door.", "I can see why you'd worry about that. Other parents felt the same when we started. What they found was that the crying stopped a minute after the door closed. I'll text you a photo at ten past nine."),
+        EX("Your team is moving to new software. A coworker hates the idea.", "The old one works. This is going to waste a month.", "That makes sense, you're fast on the old one. I felt the same in the pilot. After two weeks I found the reports took me ten minutes and not an hour. Can I sit with you on day one?"),
+        EX("You're a contractor. The customer wants to skip the inspection.", "It's just another way to charge me.", "I get why it looks that way. A lot of customers felt it was a fee for nothing. Two of them last year found a leak behind the wall before it cost them a floor. I'll show you the price before anyone comes."),
+        EX("Your friend is thinking about seeing a therapist.", "I'd feel ridiculous. My problems aren't that bad.", "I understand that. I felt ridiculous too, sitting in that waiting room. What I found was that nobody was measuring whether it was bad enough. You could go once and never go back."),
+        EX("You manage a building. A tenant objects to the new key system.", "So now you can track when I come and go?", "I hear why that bothers you. Other tenants felt uneasy about it too. When we went through it together, they found it keeps a log for only 30 days and nobody sees it without a request. I'll show you your own."),
+      ] },
+    { id: "lara", name: "LARA", full: "Listen, Affirm, Respond, Add", by: "Developed for dialogue training by Bonnie Tinker of Love Makes a Family", tag: "Talk across a real disagreement and still be talking after.",
+      about: "When someone says something you strongly disagree with, the reflex is to answer first. LARA puts two steps before the answer: show you heard it, and find one thing in it you honestly share. Then respond to what they asked, and add what you've seen yourself.",
+      when: "Politics at dinner, a values clash, a tense public meeting, or a question that sounds like an attack.",
+      not: "They want a decision, not a discussion. Give the answer first, then talk.",
+      slips: ["Affirming something you don't believe. Find a smaller thing you do share.", "Turning Listen into a trap: \"So you're saying you don't care about children?\"", "Dodging the question. Respond means answering it, even with \"I don't know\"."],
+      steps: [
+        ST("Listen", "Say back what you heard, so they'd nod.", "It sounds like …", (t) => /\b(sounds like|i('m| am) hearing|what i hear|so you('re| are) (saying|worried|asking|frustrated)|you('re| are) (worried|saying|asking|concerned)|i hear (that )?you|so (the|your) (worry|concern|question) is)\b/.test(t)),
+        ST("Affirm", "One thing you honestly share.", "I care about that too.", (t) => /\b(i (agree|share|care about|want|worry about|love)[^.!?]*\b(too|that|as well|also|same)|we both|you('re| are) right (that|about)|i('d| would) want (that|the same)|that matters to me|fair (question|point)|so do i|so am i|i am too|me too|same here)\b/.test(t)),
+        ST("Respond", "Answer what they actually asked.", "To answer your question, …", (t) => /\b(to answer|the (honest |short )?answer|here's (why|what|how|where)|my (view|answer|reason) is|the reason|honestly|i (voted|decided|chose|think|don't think|don't know|support|believe)|yes, |no, )/.test(t)),
+        ST("Add", "Something from your own experience, not a statistic to win with.", "One thing I've seen …", (t) => /\b(one thing i('ve| have)|what i('ve| have) seen|i('ve| have) (also )?(seen|found|noticed|learned)|i'd add|in my (own )?(experience|family|case)|for me|something (that )?changed|my (cousin|brother|sister|uncle|aunt|friend|neighbor|grandmother|grandfather|mom|dad|kid|son|daughter|mother|father)\b|my own (kid|mother|father|son|daughter|family))\b/.test(t)),
+      ],
+      practice: [
+        EX("Your uncle, at a family dinner, about your not eating meat.", "So we're all murderers now, is that it?", "It sounds like you feel judged when I pass the plate. I love these dinners too, so I don't want that. To answer you, no, I don't think you're a murderer. For me it started when I worked on a farm one summer."),
+        EX("A parent at the school meeting, about changing start times.", "Do any of you even have jobs? Who's going to be home at 9?", "So your worry is who watches the kids until nine. We both need this to work around a shift. Honestly, I don't know yet how the early care gets paid for. One thing I've seen is my own kid falling asleep on the bus at 6:40."),
+        EX("A coworker, about the company's new hiring policy.", "So now it's not about who's best at the job?", "You're worried it stops being fair. I care about that too. Here's what changes: everyone gets the same questions, in the same order. What I've seen is that my last panel remembered the people who told good jokes."),
+        EX("Your neighbor, about the shelter opening on your street.", "You wouldn't support it if you had little kids.", "It sounds like you're thinking about your kids walking past it. I'd want the same thing, a safe street. My answer is that I support it, with the lighting and the night staff written in. In my family, someone needed a place like that once."),
+        EX("Your friend, about the way you voted.", "I honestly don't understand how you could.", "I hear that you're disappointed, maybe even worried about what comes next. We both want this town to be livable. The reason I voted that way was the clinic. One thing I've learned this year is how far the next one is."),
+      ] },
+  ];
+  // extra lines for "spot the step", where the worked examples fold two steps into one sentence
+  const SPOT = {
+    nvc: [["Observation", "You came home at eleven on Tuesday, and I'd heard nine."], ["Observation", "I saw three dishes in the sink this morning."], ["Feeling", "I feel worried."], ["Feeling", "I was pretty hurt, to be honest."]],
+    dearman: [["Describe", "I've worked five weekends this month."], ["Describe", "On Monday the schedule changed without a note."], ["Express", "It's been stressful, and I'm not sleeping well."]],
+    biff: [["Firm", "Please reply here if the address changes."], ["Firm", "That's my final decision."]],
+  };
+  const VERDICT = /\b(you('re| are| were)( being)?( so| just| such an?| an?| very| really| always)* (lazy|rude|selfish|liar|ridiculous|wrong|crazy|childish|impossible|inconsiderate|thoughtless|controlling|unreasonable|hopeless|murderer|thief)|(you|,) liar|yes, you are|whining|(someone|people) like you)\b/;
+  const verdict = (t) => VERDICT.test(t.replace(/\b(don't think|not saying|never said|don't mean)( that)? you('re| are| were)[^.!?]*/g, ""));
+  const THREAT = /\b(or i('ll| will)|or else|you'll (regret|be sorry)|you'll have nobody)\b/;
+  // Grade a written answer against a technique. Only looks for the wording of each step, and says so.
+  function gradeTechnique(id, text) {
+    const T = TECHNIQUES.find((x) => x.id === id), clean = String(text).replace(/[’‘]/g, "'").trim(), t = clean.toLowerCase(), words = t.split(/\s+/).filter(Boolean).length;
+    const lines = clean.match(/[^.!?]+[.!?]*/g) || [clean], a = analyze(clean, []);
+    const steps = T.steps.map((s) => {
+      const got = words >= 3 && !!s.test(t, words), hit = got && lines.map((x) => x.trim()).find((x) => s.test(x.toLowerCase(), x.split(/\s+/).length));
+      return { name: s.name, got, quote: got && !["Brief", "Appear confident"].includes(s.name) && hit || "", tip: s.what, starter: s.starter };
+    });
+    const flaws = [];
+    if (a.insult) flaws.push("There's an insult in it, and that's the only part they'll hear.");
+    if (a.dismiss) flaws.push("Part of it waves their feelings away.");
+    if (a.blame || /\byou (always|never)\b/.test(t)) flaws.push("\"You always\", \"you never\" and \"your fault\" invite a defense, so name one specific time.");
+    if (a.shout) flaws.push("Capitals and extra exclamation marks read as shouting.");
+    if (verdict(t)) flaws.push("It tells them what they are, which people defend against. Say what they did.");
+    if (THREAT.test(t)) flaws.push("There's a threat in it. Say what's good about a yes, and leave out what happens after a no.");
+    if (id === "biff" && /\b(you (need|should|ought)|get (some )?help)\b/.test(t)) flaws.push("It gives them advice, which hands them something new to fight about.");
+    if (id === "biff" && (t.match(/\b(sorry|apologi)/g) || []).length > 1) flaws.push("One sorry is plenty here. More reads as an opening.");
+    const share = steps.filter((s) => s.got).length / steps.length;
+    return { steps, flaws, words, score: Math.round(clamp(share * 100 - flaws.length * 30, 0, 100)) };
+  }
+
+  // ---------- the objection gym: sixty things people say to push back ----------
+  // moves: what a good answer needs. Each entry is one move, or several where any will do.
+  const O = (ctx, line, model) => ({ ctx, line, model });
+  const OBJECTIONS = [
+    { id: "money", name: "Money", need: [["ack"], ["offer", "ask", "firm"]], tip: "Don't defend the price first. Show you heard that it hurts, then give them something real: a reason, an option or a question.",
+      items: [
+        O("You're quoting for a kitchen repair.", "That's twice what I expected to pay.", "I can see why that's a shock. What number did you have in mind? I can show you which parts of the job we could leave out."),
+        O("You're asking a friend for money they owe you.", "Wow. I didn't know we were counting.", "I get that it feels awkward, and it does for me too. I need it for rent, so could you do half this week?"),
+        O("You're a freelancer sending a final invoice.", "My nephew would've done this for free.", "I understand it's a real cost. The price is what we agreed on in May, and I can split it into two payments."),
+        O("You're asking your manager for a raise.", "Everyone's asking. There's no money.", "I hear you, that sounds like a hard spot. What would need to be true by June for it to be possible?"),
+        O("You work the front desk. A guest sees a resort fee.", "This is a scam. I'm not paying it.", "I'd be annoyed too if I saw it for the first time here. Let me check whether it was shown when you booked, and if it wasn't, I'll take it off."),
+        O("You're splitting a trip with friends.", "You picked the expensive place, so you should pay more.", "That makes sense to raise. You're right that I picked it. How about I cover the parking and we split the rest evenly?"),
+      ] },
+    { id: "trust", name: "Broken trust", need: [["ack", "own"], ["offer"]], tip: "They're not asking for a better promise. Own the last one, then offer something they can check.",
+      items: [
+        O("You promised to be home on time, again.", "You said that last time.", "You're right, I did say that, and I wasn't. Tonight I'll send you my location when I leave at six, so you don't have to guess."),
+        O("You're a contractor who missed two dates.", "Why should I believe you this time?", "I understand why you wouldn't. I'll be there at eight on Thursday, and if I'm not, that day's labor is free."),
+        O("You told a friend's secret.", "I can't tell you anything anymore.", "I'm sorry. I broke that, and it makes sense that you're careful now. I'll tell Priya today that it wasn't mine to share."),
+        O("You're asking your team to try your plan again.", "We did it your way before, and it blew up.", "That's fair, it did, and I should have listened sooner. This time we'll test it with one client for two weeks before anyone else touches it."),
+        O("Your teenager, after you read their messages.", "You went through my phone. Why would I talk to you?", "I was wrong to do that, and I'd be angry too. From now on I'll ask you first, even when I'm scared."),
+        O("You work for the airline that lost their bag.", "That's what the last person told me.", "I can see why that means nothing by now. I'll write down my name and direct number, and I'll call you at four whether we've found it or not."),
+      ] },
+    { id: "boss", name: "Get me your manager", need: [["ack"], ["offer", "ask"]], tip: "It's rarely about rank. They want someone who can fix it, so show what you can do, and don't make the manager a prize they have to win.",
+      items: [
+        O("You work at a returns desk.", "Get me your manager.", "I can do that, and I understand why you're asking. She'll be about ten minutes. If you tell me what happened, I might be able to fix it sooner."),
+        O("You answer the phone at a clinic.", "I want someone who actually knows something.", "I hear you, you've been passed around enough. Let me get the nurse on the line, and I'll stay on until she picks up."),
+        O("You're a junior lawyer meeting a client.", "How old are you? I want a partner.", "That's understandable, it's your case and it matters. A partner reads everything I send. What would you most like her to look at first?"),
+        O("You're a teacher, by the classroom door.", "I'm going straight to the principal.", "You're right to want this sorted out, and you can talk to her. Before you do, could you tell me what Eli said happened?"),
+        O("You manage a restaurant floor.", "I know the owner, you know.", "I can see tonight hasn't gone the way it should. What can I do right now that would make it better?"),
+        O("You're a bank teller.", "Is there anyone here with a brain?", "I can tell this has been frustrating. I can look at the hold myself, and if I can't lift it, I'll bring over the person who can."),
+      ] },
+    { id: "stall", name: "Not now", need: [["ack"], ["offer", "ask"]], tip: "Respect the no, and don't let it become never. Agree on when.",
+      items: [
+        O("You want to talk to your partner about money.", "Can we not do this right now?", "I can see you're wiped out. Tonight's not the time, so how about Saturday morning with coffee?"),
+        O("You need your boss to decide on something.", "I'll get back to you.", "I understand you've got a lot on. Can I put ten minutes on your calendar for Wednesday? The vendor needs an answer on Thursday."),
+        O("You want your dad to see a doctor.", "I'll go when I have time.", "I hear you, it's calving season and you're flat out. What if I book the first slot in March and drive you?"),
+        O("Your roommate, about the unpaid gas bill.", "Ugh, later. I just walked in.", "That makes sense, sit down first. Could we do it at eight? It's five minutes, I promise."),
+        O("A client keeps delaying the contract.", "Let's circle back after the holidays.", "I get that December is a mess. If the date is the problem, I can hold your price until January 10. Does that work?"),
+        O("Your sister, about your mother's care.", "I can't think about this today.", "I understand. It's a lot, and I don't want to think about it either. Can we each write down what we could do and swap on Sunday?"),
+      ] },
+    { id: "personal", name: "Personal attacks", need: [["ack", "firm"], ["firm", "ask", "offer"]], tip: "Don't defend your character and don't return it. Name the line if you need to, then go back to the subject.",
+      items: [
+        O("In a meeting, about your proposal.", "You're too emotional about this.", "I do care about it, that's true. I'd appreciate it if you'd stick to the plan itself. Which part of it worries you?"),
+        O("Your brother, about selling the house.", "You've always been selfish.", "I can see you're really hurt by this. I'm not going to argue about who I am, but I'll talk about the house for as long as you want."),
+        O("A customer, at your counter.", "Are you stupid, or just new?", "I understand you're upset about the order. Please don't speak to me like that. I can have a new one ready in five minutes."),
+        O("Your ex, on the phone.", "No wonder nobody can live with you.", "I hear that you're angry. I'm not willing to do insults. Can we go back to the school pickup?"),
+        O("A teammate, in front of others.", "Of course you'd say that. You don't do any of the real work.", "It sounds like the load feels unfair to you, and I want to hear it. Can we go through who has what after this meeting?"),
+        O("Your teenager.", "You're the worst parent I know.", "I can see how angry you are. The answer on the party is still no, and I won't yell about it. What's the part that hurts the most?"),
+      ] },
+    { id: "wall", name: "The wall", need: [["ack"], ["ask", "offer"]], tip: "\"I'm fine\" and silence usually mean it doesn't feel safe or worth it. Lower the stakes and leave the door open.",
+      items: [
+        O("Your partner has been quiet since the party.", "I'm fine.", "Okay. I can see something's sitting with you, and it makes sense if you're not ready. Would it help if I just sat here for a bit?"),
+        O("You manage someone who has gone quiet.", "It doesn't matter what I think.", "I understand why it might feel that way after last month. It matters to me. What's one thing you'd change first?"),
+        O("Your son, after school.", "Nothing happened. Leave me alone.", "I hear you. I'll leave you be. Can I bring you a sandwich in half an hour, no questions?"),
+        O("Your friend, after you canceled again.", "Whatever. Do what you want.", "That sounds like I've let you down more than once. Can you tell me what it's been like?"),
+        O("A student who stopped turning in work.", "I don't know.", "I get that it's hard to say. We could start small. Is it the work itself, or something around it?"),
+        O("Your father, about his license.", "There's nothing to discuss.", "I can see this feels like losing something big. What would you miss the most if you weren't driving?"),
+      ] },
+    { id: "guilt", name: "Guilt", need: [["ack"], ["firm", "offer"]], tip: "You can care about the feeling and still keep the no. Do both in the same breath.",
+      items: [
+        O("Your mother, about the holidays.", "I suppose I'll just eat alone, then.", "I understand it'll feel quiet, and I'm going to miss you too. We're staying home this year. I'll call you at noon, and we'll come on the second."),
+        O("Your boss, about a weekend.", "I thought you were a team player.", "I get that you're short this weekend. I can't work Saturday. I can stay late on Thursday to get us ahead."),
+        O("A friend, about helping them move.", "I'd do it for you.", "I know you would, and I can see you're stressed. I won't be able to lift with my back, but I'll bring lunch for everyone."),
+        O("Your sister, about lending money.", "So you're going to let your nephew go without.", "I can see how scared you are about the month. I'm not going to lend money again. I'll take him shopping for school things on Saturday."),
+        O("A volunteer organizer.", "If you quit, the whole thing falls apart.", "I understand it leaves a hole, and I care about it too. I can't keep doing it after May. I'll write everything down and train whoever's next."),
+        O("Your partner, about your night out.", "Go on, have fun without me.", "It sounds like you're feeling left out, and I hear that. I'm going tonight, and I'd love tomorrow to be just us. I'll book the place you like."),
+      ] },
+    { id: "whatabout", name: "What about you?", need: [["own", "ack"], ["offer", "firm", "ask"]], tip: "Give their point its own place so it isn't a dodge, then finish the one you started.",
+      items: [
+        O("You asked your partner to be on time.", "Oh, and you're never late?", "You're right, I was late on Tuesday. I want to talk about that too. Can we do yours first, then mine?"),
+        O("You asked a coworker to stop interrupting.", "You interrupt people all the time.", "That's fair, and I should work on it. Let's both do it: in the next meeting, we each finish our sentence."),
+        O("You asked your roommate to clean the kitchen.", "What about your stuff all over the couch?", "Fair point, that's mine. I'll clear the couch tonight. Can you do the kitchen by then too?"),
+        O("You told your brother that he forgot Dad's birthday.", "You forgot it two years ago.", "I did, and I was wrong. I still think he'd love a call from you tonight. What if we did it together?"),
+        O("You asked your neighbor to turn the music down.", "Your dog wakes me up at six.", "I'm sorry, I didn't realize he was that loud. I'll keep him in until seven. Could the music stop at eleven?"),
+        O("You asked an employee about a missed deadline.", "You changed the brief twice.", "You're right, I did, and that cost you days. Let's set a new date from today's version. What's realistic?"),
+      ] },
+    { id: "rules", name: "That's the rule", need: [["ack"], ["ask", "offer"]], tip: "The person quoting the rule usually didn't write it. Get on their side of the desk and ask what they can do.",
+      items: [
+        O("You're a day late returning a jacket.", "Thirty days. That's the policy.", "I understand you don't set it. I was in the hospital on day thirty. Is there anyone who can make an exception, or could I get store credit?"),
+        O("Your flight was canceled. You're at the desk.", "There's nothing I can do.", "I can see you've had a line of angry people all night. What would you try if it were your sister's flight?"),
+        O("The school won't move your child's class.", "We don't take requests.", "I get why you can't do it for everyone. Could you tell me how the decision is made, and who I should write to?"),
+        O("Your building won't let you add a ramp.", "It's not in the bylaws.", "I understand the board has to follow them. What's the process for a disability request? I can send the form today."),
+        O("Your HR contact, about leave.", "You used all your days.", "I hear you, and I know the count is right. Are there other kinds of leave I could ask for?"),
+        O("The insurance agent, on the phone.", "It's not covered.", "I know you're only reading what's in front of you. Could you tell me which line it's under, and how I'd appeal it?"),
+      ] },
+    { id: "never", name: "You never listen", need: [["ack", "own"], ["ask"]], tip: "\"Always\" and \"never\" aren't claims to fact-check. They mean \"this has happened too many times\". Ask about one of them.",
+      items: [
+        O("Your partner, in the car.", "You never listen to me.", "It sounds like this has been building up. I want to hear it. What did I miss?"),
+        O("Your direct report, in a one-to-one.", "You always take her side.", "I can see why it looks like that. Can you tell me about the last time it happened?"),
+        O("Your daughter, about college.", "You've never supported anything I do.", "That must feel awful, and I'm sorry. When did you feel it the most?"),
+        O("Your best friend.", "It's always about you.", "You're right that I talked about the breakup for a month. What's been going on with you?"),
+        O("A regular customer.", "Every single time I come here, it's wrong.", "I'm sorry, that's not okay for a place you keep coming back to. What went wrong today?"),
+        O("Your co-parent.", "You always leave the hard stuff to me.", "I hear you, and I can see how tired you are. Which part is the heaviest right now?"),
+      ] },
+  ];
+  const MOVES = { ack: "Acknowledge", own: "Own your part", ask: "Ask", offer: "Offer something specific", firm: "Hold your line" };
+  const HEARD = /\b(i (can |do |totally |completely )?(see|understand|get|hear|know) (how|why|that|it|this|what|you'?re (upset|angry|tired|worried|hurt|busy|scared|frustrated|short)|you (would|don'?t|set|want|need|care|have|had))\b|i (understand|hear you|get it)(?=\s*([.,!]|and\b|but\b|$))|i (can|could) (see|tell)\b|makes sense|sounds like|that sounds|must (feel|be|have)|you'?re right|(that'?s|totally|completely) (fair|true|understandable|hurtful)|^(true|fair|of course|no problem|okay)\b|fair (point|enough)|you have every (right|reason)|i'?m sorry|you'?ve (waited|had|been)|you'?re (exhausted|tired|worn out|wiped)|i appreciate|i realize|i'?d (be|feel|love)|i do care|i'?m going to miss|i know (the|you'?re only))/;
+  const FIRM = /\b(i'?m not (going|willing)|i (won'?t|can'?t|will not|cannot)|please don'?t|i'?d appreciate|we'?re (staying|not)|i'?m (going|staying)|the answer|the price is|is still|i need (it|you|to)|i still think|not okay|i'?d like to keep)\b/;
+  // Grade one answer: did it hear them, did it make the move, and did it stay clean?
+  function gradeObjection(cat, text) {
+    const C = OBJECTIONS.find((x) => x.id === cat), t = String(text).replace(/[’‘]/g, "'").toLowerCase(), a = analyze(String(text), []);
+    const has = { ack: a.empathy || HEARD.test(t), own: a.apology || /\b(i did|i do\b|i was (wrong|late)|that'?s mine|i broke|i should|i let you down|i blew it|i lost your trust|guilty)\b|^yes, i\b/.test(t), ask: /\?/.test(t) && a.words >= 4 || /\btell me\b/.test(t), offer: a.solution || /\b(i can|i'?ll|we'?ll|how about|what if|could we|can we|would it help|let'?s|here'?s|i'?m here)\b/.test(t), firm: FIRM.test(t) || a.boundary };
+    const needs = C.need.map((any) => ({ label: any.map((m, i) => (i ? (i === any.length - 1 ? " or " : ", ") + MOVES[m].toLowerCase() : MOVES[m])).join(""), got: any.some((m) => has[m]) }));
+    if (C.need[0].some((m) => C.need[1].includes(m)) && needs.every((n) => n.got) && new Set(C.need.flat().filter((m) => has[m])).size < 2) needs[1].got = false; // one move can't count twice
+    const flaws = [];
+    if (a.insult) flaws.push("It hits back. They'll answer the insult and nothing else.");
+    if (a.dismiss) flaws.push("It brushes them off.");
+    if (!a.insult && (verdict(t) || /\b(how about you leave|broke\b.*\bcan'?t help|not my)\b/.test(t))) flaws.push("There's a dig in it, and that's what they'll answer.");
+    if (a.blame) flaws.push("It puts the blame on them.");
+    if (a.excuse && !has.own && !has.ack) flaws.push("It starts with a defense, so they'll argue with the excuse.");
+    if (a.words > 70) flaws.push("It's long. The answer gets lost after about 60 words.");
+    const got = needs.filter((n) => n.got).length;
+    return { needs, flaws, score: a.words < 3 ? 0 : clamp(got * 50 - flaws.length * 40, 0, 100) };
+  }
+
+  // ---------- help in the moment ----------
+  // where the conversation stands, which decides the advice
+  function stageOf(sc, lines, tension, revealed) {
+    const c = {}; for (const k of SIGNALS) c[k] = 0;
+    let last = null;
+    for (const x of lines) { last = analyze(String(x), []); for (const k of SIGNALS) if (last[k]) c[k]++; }
+    if (last && (last.insult || last.dismiss || last.blame)) return "repair";
+    if (tension >= 75 && !c.empathy) return "heated";
+    if (!c.empathy) return "feel";
+    if (!c.apology && !c.boundary) return "own";
+    if (!revealed && c.question < 2) return "curious";
+    if (!c.solution) return "offer";
+    return "close";
+  }
+  // how a draft is likely to land, worked out the same way as the offline partner, minus the luck
+  function forecast(sc, lines, draft, tension, E) {
+    const a = analyze(draft, []), counts = {}; for (const k of SIGNALS) counts[k] = 0;
+    for (const x of lines) { const b = analyze(String(x), []); for (const k of SIGNALS) if (b[k]) counts[k]++; }
+    const arche = sc.offline ? (byId(sc.libId) || {}).arche : "", hostile = a.insult || a.dismiss || a.blame, y = saysYes(a, E || {}, hostile, counts.solution > 0), yes = y.agree || y.answers;
+    if (yes) { a.solution = true; a.short = false; }
+    if (a.thanks && !hostile) a.short = false;
+    const d = shift(a, counts, tension, arche, sc.stubborn || 1, y.agree, counts.solution > 0);
+    const good = [], watch = [];
+    if (a.empathy) good.push("shows you see their side"); if (a.apology) good.push("owns your part"); if (a.question) good.push("asks them something");
+    if (yes) good.push(y.agree ? "says yes" : "answers when"); else if (a.solution && !a.refuse) (tension <= 60 ? good : watch).push(tension <= 60 ? "offers a way forward" : "offers a fix while they may still be too upset to hear it"); if (a.boundary) good.push("sets a clear limit");
+    if (a.insult) watch.push("has an insult in it"); if (a.dismiss) watch.push("waves away how they feel"); if (a.blame) watch.push("blames them"); if (a.shout) watch.push("reads as shouting");
+    if (a.excuse && !a.apology) watch.push("sounds like an excuse"); if (a.refuse) watch.push("is a flat no"); if (a.vague) watch.push("promises something vague");
+    for (const [k, w] of [["empathy", "Understanding"], ["apology", "Another apology"], ["question", "Another question"]]) if (a[k] && counts[k] >= 2) watch.push(`${w} may land softer by now, since you've done it ${counts[k]} times`);
+    return { d, band: d <= -8 ? "calms" : d <= -3 ? "eases" : d < 3 ? "flat" : d < 9 ? "stirs" : "burns", good, watch };
+  }
+  // three other ways to say a draft. Works in whole sentences, so nothing comes out half-rewritten.
+  // The openers never admit, promise or agree to anything the player didn't.
+  const OPENERS = {
+    repair: "Let me try that again.", heated: "I can see how upset you are.", feel: "I can see this matters to you.", own: "I want to understand how this looks from your side.",
+    curious: "I want to make sure I understand this.", offer: "I'd like to sort this out.", close: "I'd like us to get this settled.",
+  };
+  function sentences(x) {
+    const safe = String(x).replace(/[’‘]/g, "'").replace(/\b([ap])\.\s?m\b\.?/gi, "$1m").replace(/\b(dr|mr|mrs|ms|st|vs|etc)\./gi, "$1\u0001");
+    return (safe.match(/[^]+?[.!?]+["')]*(?=\s|$)|[^]+$/g) || []).map((s) => s.replace(/\u0001/g, ".").trim()).filter(Boolean);
+  }
+  // null when nothing in the draft is worth keeping
+  function rephrase(draft, stage) {
+    const parts = sentences(draft), cap = (x) => x[0].toUpperCase() + x.slice(1);
+    const hot = (x) => { const a = analyze(x, []); return a.insult || a.dismiss || a.blame || /\byou (always|never)\b/i.test(x); };
+    const tidy = (x) => cap(/[A-Z]{4,}/.test(x) && x === x.toUpperCase() ? x.toLowerCase().replace(/\bi\b/g, "I") : x).replace(/!+$/, ".").replace(/[^.!?"')]$/, "$&.");
+    const kept = []; let cut = 0, gap = false;
+    for (const x of parts) {
+      if (hot(x)) { cut++; gap = true; continue; }
+      kept.push(tidy(gap ? x.replace(/^(so|but|and|because|then|which is why|that's why),?\s+/i, "") : x)); gap = false; // its other half is gone
+    }
+    if (!kept.length) return null;
+    const body = kept.join(" "), a = analyze(body, []), no = a.refuse;
+    const worth = (x) => { const b = analyze(x, []); return x.split(/\s+/).length < 3 && !b.apology ? 0 : 1 + (b.refuse || b.solution ? 4 : b.question ? 3 : b.apology ? 2 : b.empathy ? 1 : 0); };
+    const main = kept.reduce((m, x) => (worth(x) > worth(m) ? x : m));
+    const open = a.empathy || a.apology ? "" : (no ? OPENERS.feel : OPENERS[stage]) + " ";
+    const out = [{ name: "Warmer", why: no ? "Same answer, with some care in front of it." : "Shows you're listening, and ends with a question.", text: open + body + (no || /\?/.test(body) ? "" : " What would help the most right now?") }];
+    if (kept.length > 1) out.push({ name: "Shorter", why: "Just your most useful sentence.", text: main });
+    out.push(no ? { name: "Firmer", why: "A clear no, without a fight.", text: body + " My answer won't change, and I don't want to fight about it." }
+      : { name: "Firmer", why: "Kind, with a clear limit.", text: body + " I want to work this out, and I need us both to stay respectful while we do." });
+    return { cut, list: out };
+  }
+  const PHRASES = [
+    ["Show you heard them", ["I can see why you'd feel ", "It sounds like ", "That must have been ", "You're right that ", "If that happened to me, I'd be ", "I hear that you're ", "What I'm hearing is that ", "It makes sense that you "]],
+    ["Own your part", ["I'm sorry that I ", "I should have ", "You're right, and I was wrong to ", "I didn't think about how it would ", "That's on me. I ", "I can't undo it, but I want you to know that I ", "Looking back, I "]],
+    ["Get curious", ["What was it like when ", "Can you tell me more about ", "What matters most to you about ", "What did you need from me when ", "When did this start to ", "Is there something about this I'm not ", "What am I missing about "]],
+    ["Offer something", ["What if I ", "By tomorrow I can ", "Here's what I can do today: ", "How about we ", "Would it help if I ", "From now on, I'll ", "Let me take care of ", "I could start by "]],
+    ["Say no kindly", ["I can't do that, but I can ", "I care about you, and I'm not able to ", "That doesn't work for me because ", "The answer is no for now, and here's why: ", "I wish I could. What I can do is ", "I won't be able to "]],
+    ["Set a limit", ["I want to keep talking, and I need you to ", "Please don't ", "I'm not comfortable with ", "If the shouting keeps going, I'll take a break and ", "I'm happy to talk about this when ", "I'd appreciate it if you "]],
+    ["Slow things down", ["Can we take a minute? I want to ", "Let me make sure I've got this right: ", "I need a second to think about ", "Can we go one thing at a time, starting with ", "I don't want to say something I'd regret, so "]],
+    ["Wrap it up", ["So we've agreed that ", "Does it work for you if ", "Just to be sure, you'll ", "Can we check in again on ", "Thank you for telling me about ", "Are we okay about "]],
+  ];
+  // the panel: every coach has a way of seeing it. One line for each stage.
+  const PANEL = {
+    "Kai": { repair: "Go back to that last line. Say it came out wrong, and mean it.", heated: "Don't fix anything yet. Let them feel that you're on their side of the table.", feel: "They haven't heard you say how this must feel. Start there.", own: "Is any bit of this yours? Say that bit out loud.", curious: "There's something soft under this. Ask, then wait.", offer: "They trust you a little now. Offer something small and real.", close: "Say what you two agreed on, warmly, and check they feel okay." },
+    "Rex": { repair: "You swung. Own it in five words and move on.", heated: "Stand still. Don't match the volume, and don't back up either.", feel: "Skip the defense. Say what they're mad about, in one line.", own: "If it's your mess, say so. If it isn't, say what you won't accept.", curious: "Stop guessing. Ask them straight what this is about.", offer: "Enough talk. What are you going to do, and by when?", close: "Ask for the yes, then stop talking." },
+    "June": { repair: "Breathe first. Then a short, plain apology for how that landed.", heated: "Slow your sentences right down. Theirs tend to follow.", feel: "Name the feeling quietly. You don't have to agree with it.", own: "One honest sentence about your part will take a lot of air out of this.", curious: "Ask one open question, and leave some silence after it.", offer: "Offer one thing. A list will feel like pressure.", close: "You're nearly there. Ask gently whether this feels right to them." },
+    "Ollie": { repair: "Everyone fumbles one! Pick it up: \"Let me try that again.\"", heated: "Big feelings mean they care! Show them you care that much too.", feel: "Tell them you get it! Nobody's said it to them yet.", own: "Owning it is a power move. Go for it!", curious: "Ask the question nobody's asked them today!", offer: "Time to bring something to the table. Make it specific!", close: "So close! Say the plan back and get that yes!" },
+    "Dr. Vega": { repair: "Your last line raised their guard. Repair costs one sentence and saves four.", heated: "At this tension, reasons don't register. Spend this turn on acknowledgment only.", feel: "You've shared facts. They're waiting for recognition. Trade in the right currency.", own: "Concede the true part of their complaint. It removes their strongest argument.", curious: "You know their position, not their interest. Ask why it matters.", offer: "Tie your offer to the reason they gave you, and put a time on it.", close: "Test the agreement: ask what could still go wrong with it." },
+    "Sage": { repair: "A thrown stone can't be called back. You can still walk over and help.", heated: "Don't argue with a storm. Let it know that you're not leaving.", feel: "Be the first one here who listens.", own: "The part that's yours is the only part you can carry. Pick it up.", curious: "Anger often stands in front of something else. Ask what it's guarding.", offer: "Small and certain is better than grand and someday.", close: "Leave the door open a little wider than you found it." },
+    "Max": { repair: "Acknowledge the misstep, reset the tone, continue. Ten seconds.", heated: "Your job this turn is stability. Lower voice, short sentences.", feel: "Summarize their concern better than they did. Then you've earned the floor.", own: "Take accountability before you're asked for it.", curious: "Find out what a good result looks like for them.", offer: "Owner, action, date. Give them all three.", close: "Confirm the decision, and who does what." },
+    "Captain Nova": { repair: "We've taken damage from that last one. Patch it with an apology before you accelerate.", heated: "Red alert. Shields are fine, weapons stay off. Acknowledge their signal.", feel: "They're transmitting, and nobody has answered. Say \"I read you.\"", own: "Log your own error first. It keeps the crew's trust.", curious: "Run a deeper scan. One open question should do it.", offer: "Plot a course. Give a heading and an arrival time.", close: "Docking now. Go slowly, and confirm both sides are locked on." },
+    "Pip": { repair: "Oops. I've done that too! I'd say sorry and try again.", heated: "They're really mad, so I'd just say, \"I can see you're really mad.\"", feel: "I think they want you to say it makes sense that they're upset?", own: "Maybe say which bit was your fault? I always feel better when people do.", curious: "I'd ask them what happened. There's always more to it!", offer: "Could you offer to do one thing? Like, an actual thing?", close: "I'd ask, \"Are we good?\" and see what they say!" },
+    "Detective Holloway": { repair: "You left fingerprints on that last line. Confess, and the room gets warmer.", heated: "They're loud because somebody didn't listen the first time. Don't be the second.", feel: "The clue's in their voice, not their words. Tell them you caught it.", own: "Every case has a guilty party. If part of it's you, say so before they prove it.", curious: "The story they're telling isn't the whole story. Ask what happened before it.", offer: "You've got the motive. Now make them an offer that fits it.", close: "Case is nearly closed. Read the statement back and get their signature." },
+  };
+  const WAITING = { demand: "They've told you what they want. They're waiting to hear whether you'll do it.", fix: "They're waiting for you to suggest something.", detail: "They like the idea, but want to know exactly what and when.", trust: "They're deciding whether to believe you. A detail they can check would help.", feel: "They want to know that you understand how it felt, not just the facts.", complaint: "They've just raised something specific. Answer that before anything else.", reveal: "They've told you something that was hard to say. Respond to that first.", twist: "Something just changed for them. Deal with that before you go back to your point." };
+  // read the room, offline
+  function readRoom(sc, E, tension, history) {
+    const mood = tension >= 80 ? "furious, and close to walking out" : tension >= 62 ? "angry, and mostly hearing threats" : tension >= 45 ? "upset, but still listening" : tension >= 28 ? history.length < 2 ? "wary, but calm enough to talk" : "wary, and starting to loosen up" : "calm enough to agree to something";
+    const d = history.length > 1 ? history[history.length - 1] - history[history.length - 2] : 0, first = sc.character.name.split(" ")[0];
+    return [`${first} seems ${mood}.`, history.length < 2 ? "You haven't answered yet, so your first line sets the tone." : d <= -3 ? "Your last reply helped." : d >= 3 ? "Your last reply made it worse." : "Your last reply didn't change much.",
+      E && WAITING[E.asked] || "They're waiting to see whether you'll take this seriously.", E ? (E.revealed ? "They've told you the real reason, so use it." : "There's something underneath this that they haven't told you yet.") : ""].filter(Boolean);
+  }
+
+  return { SPOT, TECHNIQUES, OBJECTIONS, PHRASES, PANEL, gradeTechnique, gradeObjection, stageOf, forecast, rephrase, readRoom, PEOPLE, RARES, TWISTS, castScenario, promiseIn, flipBack, caring, STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
 })();
 </script>
 <script>
@@ -4192,7 +4577,7 @@ window.HYG_OFFLINE = (() => {
   function show(screen) {
     S.screen = screen;
     if ((screen === "setup" || screen === "title") && currentSeason() !== SEASON) { applySeason(); renderGroups(); renderCats(); renderSeasonUI(); } // the date moved past an event boundary
-    for (const s of ["title", "setup", "story", "prep", "custom", "progress", "brief", "talk", "results"]) {
+    for (const s of ["title", "setup", "story", "prep", "gym", "custom", "progress", "brief", "talk", "results"]) {
       const n = $("scr-" + s), on = s === screen;
       if (on && n.hidden) { n.hidden = false; n.classList.remove("enter"); void n.offsetWidth; n.classList.add("enter"); }
       else if (!on) n.hidden = true;
@@ -4206,12 +4591,12 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup") { firstPanel(); renderUnlocks(); renderHistory(); } // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
-    if (screen !== "talk") { VO.end(); stopSpeaking(); hideHint(); micStop(); setScenarioOpen(false); } // a hint or the mic belongs to the screen being left
+    if (screen !== "talk") { VO.end(); stopSpeaking(); hideHint(); closeTools(); micStop(); setScenarioOpen(false); } // a hint or the mic belongs to the screen being left
     if (screen === "title") setMood("var(--hot)", 0.12);
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
     if (screen === "brief" && S.scenario) setMood(tensionColor(S.scenario.startTension), 0.14);
-    if (screen === "story" || screen === "prep") setMood("var(--accent)", 0.12);
+    if (screen === "story" || screen === "prep" || screen === "gym") setMood("var(--accent)", 0.12);
     if (screen === "prep") fitAllPrep();
     window.scrollTo({ top: 0 });
   }
@@ -4442,6 +4827,8 @@ Reply with only this JSON:
   function renderBrief() {
     const sc = S.scenario, c = sc.character;
     $("b-cat").textContent = sc.rare ? "Rare encounter" : sc.person ? `${sc.person.i ? "Someone you know" : "Someone new"} · ${sc.category}` : sc.story ? `Your First Year · chapter ${sc.story.ch + 1}` : sc.category || "";
+    const tq = TECH.find((t) => t.id === sc.tech); $("b-tech").hidden = !tq;
+    if (tq) $("b-tech").textContent = `You're practicing ${tq.name}: ${tq.steps.map((s) => s.name).join(", ")}. The steps show above your reply box (not in voice-only mode).`;
     $("b-past-wrap").hidden = !(sc.past && sc.past.length);
     $("b-past").replaceChildren(...(sc.past || []).map((x) => el("li", null, x)));
     $("b-int").textContent = (sc.intensity || S.intensity) + (sc.offline ? " · Offline mode" : " · Claude AI");
@@ -4470,7 +4857,8 @@ Reply with only this JSON:
     if (S.scenario && S.scenario.season) S.scenario.seasonKey = seasonIsLive(S.scenario.season) ? seasonKey(S.scenario.season) : null; // decided at the start, so midnight on the last day doesn't matter
     const sc = S.scenario;
     if ((sc.story || sc.person || sc.rare) && sampleDead) sc.offline = true;
-    S.twist = planTwist(sc);
+    S.twist = planTwist(sc); S.breath = null;
+    S.tech = !S.endless && !S.tutorial && TECH.some((t) => t.id === sc.tech) ? sc.tech : null;
     stopSpeaking();
     S.turns = [{ who: "them", text: sc.openingLine }];
     S.tension = sc.startTension;
@@ -4684,11 +5072,12 @@ Reply with only this JSON:
   const hintsUsed = () => (S.hints || []).length;
   const repliesSoFar = () => S.turns.filter((t) => t.who === "you").length;
   // one hint per reply: once you have it, the button just shows it again, free
-  const hintForNow = () => (S.hints || []).find((h) => h.at === repliesSoFar());
+  const hintForNow = () => (S.hints || []).find((h) => h.at === repliesSoFar() && !h.tool);
 
   function renderHintBtn() {
     const b = $("hintbtn"), used = hintsUsed(), left = HINT_MAX - used, have = hintForNow();
     b.hidden = !!S.tutorial;
+    renderTools(); renderTechBar();
     if (have) {
       b.disabled = busy || !!S.ended || !$("hintbox").hidden;
       b.textContent = "Show hint";
@@ -4719,6 +5108,7 @@ Reply with only this JSON:
     if (busy || hintBusy || S.ended || S.tutorial) return;
     const sc = S.scenario, c = sc.character, coach = hintCoach();
     const hadFocus = document.activeElement === $("hintbtn");
+    closeTools();
     const have = hintForNow();
     if (have) { showHint(coach, have.text); renderHintBtn(); if (hadFocus) $("say").focus(); return; } // already paid for this reply
     if (hintsUsed() >= HINT_MAX) return;
@@ -4777,6 +5167,338 @@ Reply with only this JSON: {"hint":"..."}`;
     renderHintBtn();
     if (hadFocus) $("say").focus(); // the button just disabled itself; keep keyboard users in the reply box
     if (autoRead && canSpeak() && !VoiceIn.listening) speakVoice(text, "coach:" + coach.name, 5, () => {}, coach.voice); // the mic would type what it hears
+  }
+
+  // ---------- help for your next reply ----------
+  // Free: forecast, phrases, breathe. The other three cost the same as a hint and share its limit.
+  const TOOLS = [
+    { id: "forecast", name: "Forecast", free: true, note: "See how your draft is likely to land, as you type" },
+    { id: "phrases", name: "Phrases", free: true, note: "Sentence starters to build on" },
+    { id: "breathe", name: "Breathe", free: true, note: "Three slow breaths, once a round" },
+    { id: "room", name: "Read the room", note: "What they're feeling and waiting for" },
+    { id: "panel", name: "Ask the panel", note: "Three coaches, three opinions" },
+    { id: "rephrase", name: "Rephrase", note: "Other ways to say your draft" },
+  ];
+  let tool = null, toolBusy = false, toolToken = 0, breathing = null, phraseTab = 0, sayTimer = null;
+  const myLines = () => S.turns.filter((t) => t.who === "you").map((t) => t.text);
+  const stageNow = () => OFF.stageOf(S.scenario, myLines(), S.tension, !!(S.eng && S.eng.revealed));
+  function closeTools() {
+    toolToken++; toolBusy = false; tool = null;
+    if (breathing) { clearTimeout(breathing); breathing = null; }
+    $("toolbox").hidden = true; $("toolout").hidden = true; $("toolsbtn").setAttribute("aria-expanded", "false");
+  }
+  function toggleTools() {
+    const open = $("toolbox").hidden;
+    closeTools();
+    if (open) { hideHint(); $("toolbox").hidden = false; $("toolsbtn").setAttribute("aria-expanded", "true"); }
+    renderHintBtn();
+  }
+  // what a paid tool already said for this reply: showing it again is free
+  const paidFor = (id) => { const d = $("say").value.trim(), n = TOOLS.find((t) => t.id === id).name; return (S.hints || []).find((h) => h.at === repliesSoFar() && h.tool === n && (id !== "rephrase" || h.draft === d)); };
+  function renderTools() {
+    const b = $("toolsbtn");
+    b.hidden = !!S.tutorial; b.disabled = busy || !!S.ended;
+    if (busy || S.ended) { if (!$("toolbox").hidden) closeTools(); return; }
+    if ($("toolbox").hidden) return;
+    const row = $("toolrow"), left = HINT_MAX - hintsUsed(), focus = document.activeElement && document.activeElement.dataset.tool;
+    row.replaceChildren(...TOOLS.map((t) => {
+      const have = !t.free && paidFor(t.id), done = t.id === "breathe" && S.breath, x = el("button", "toolbtn"); x.type = "button"; x.dataset.tool = t.id;
+      x.append(el("b", null, t.name), el("small", null, done ? "Used" : t.free ? "Free" : have ? "Show again" : left > 0 ? `−${HINT_COST} points` : "None left"), el("span", null, t.note)); x.setAttribute("aria-pressed", String(tool === t.id));
+      x.disabled = !!(done || toolBusy || breathing || (!t.free && !have && left <= 0));
+      x.onclick = () => useTool(t.id);
+      return x;
+    }));
+    if (focus) { const f = row.querySelector(`[data-tool="${focus}"]`); if (f && !f.disabled) f.focus({ preventScroll: true }); }
+  }
+  function toolOut(...kids) { const o = $("toolout"); o.replaceChildren(...kids); o.scrollTop = 0; if (o.hidden) { o.hidden = false; $("toolbox").scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" }); } }
+  function useTool(id) {
+    if (busy || S.ended || toolBusy) return;
+    if (tool === id && !$("toolout").hidden) { tool = null; $("toolout").hidden = true; renderTools(); return; }
+    tool = id;
+    if (id === "forecast") paintForecast();
+    else if (id === "phrases") paintPhrases();
+    else if (id === "breathe") breathe();
+    else paidTool(id);
+    renderTools();
+    if (id === "breathe") { const b = $("toolout").querySelector("button"); if (b) b.focus({ preventScroll: true }); }
+    else if (id !== "phrases" && id !== "forecast" && !$("toolout").hidden) $("toolout").focus({ preventScroll: true });
+  }
+  const BANDS = { calms: ["Likely to calm them", "var(--calm)", 12], eases: ["Likely to ease things a little", "var(--calm)", 32], flat: ["Probably won't change much", "var(--warn)", 50], stirs: ["Likely to stir things up", "var(--hot)", 70], burns: ["Likely to make it worse", "var(--hot)", 90] };
+  function paintForecast() {
+    const draft = $("say").value.trim();
+    if (draft.split(/\s+/).length < 2 && !/\w[.!?]$/.test(draft)) return toolOut(el("p", "muted", "Start typing your reply, and this will show how it's likely to land."));
+    const f = OFF.forecast(S.scenario, myLines(), draft, S.tension, S.eng), [label, color, at] = BANDS[f.band];
+    const m = el("div", "fcbar"), dot = el("i"); dot.style.left = at + "%"; dot.style.background = color; m.append(dot); m.setAttribute("aria-hidden", "true");
+    const kids = [el("strong", null, label), m];
+    if (f.good.length) kids.push(el("p", null, `It ${f.good.join(", and ")}.`));
+    if (f.watch.length) kids.push(el("p", null, `Watch out: it ${f.watch.filter((x) => /^[a-z]/.test(x)).join(", and ") || "may land softer than you hope"}.`), ...f.watch.filter((x) => /^[A-Z]/.test(x)).map((x) => el("p", "muted", x + ".")));
+    if (!f.good.length && !f.watch.length) kids.push(el("p", null, "It doesn't acknowledge, ask or offer anything yet."));
+    kids.push(el("small", "muted", "This is a guess from your wording. It can't tell sarcasm or what only the two of you know."));
+    toolOut(...kids);
+    clearTimeout(sayTimer); sayTimer = setTimeout(() => { if (tool === "forecast") $("toolsay").textContent = label; }, 900);
+  }
+  function putText(text, replace) {
+    const s = $("say"), v = s.value;
+    s.value = replace ? text : v + (v && !/\s$/.test(v) ? " " : "") + text;
+    s.dispatchEvent(new Event("input", { bubbles: true }));
+    s.focus(); s.setSelectionRange(s.value.length, s.value.length);
+  }
+  function paintPhrases() {
+    const tabs = el("div", "ptabs"), list = el("div", "plist"), P = OFF.PHRASES;
+    tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Kinds of phrases");
+    const fill = () => {
+      [...tabs.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === phraseTab)));
+      list.replaceChildren(...P[phraseTab][1].map((x) => { const b = el("button", "phrase", x.trim() + " …"); b.type = "button"; b.onclick = () => putText(x); return b; }));
+    };
+    phraseTab = { repair: 1, heated: 0, feel: 0, own: 1, curious: 2, offer: 3, close: 7 }[stageNow()];
+    P.forEach(([name], i) => { const b = el("button", "ptab", name); b.type = "button"; b.onclick = () => { phraseTab = i; fill(); }; tabs.append(b); });
+    fill(); toolOut(el("p", "muted", "Pick one to add it to your reply, then finish it in your own words."), tabs, list);
+  }
+  function breathe() {
+    if (S.breath) return;
+    const turns = S.turns, orb = el("div", "orb"), word = el("p", "orbword"), stop = el("button", "btn ghost sm", "Stop"); stop.type = "button"; orb.setAttribute("aria-hidden", "true");
+    let i = 0;
+    stop.onclick = () => { clearTimeout(breathing); breathing = null; tool = null; $("toolout").hidden = true; renderTools(); $("say").focus(); };
+    const step = () => {
+      if (S.turns !== turns || S.ended || $("toolbox").hidden) { breathing = null; return; }
+      if (i === 6) {
+        breathing = null; const cool = Math.min(4, S.tension); S.breath = { at: repliesSoFar(), n: cool }; S.tension -= cool; // kept apart from the history, so it isn't credited to a reply
+        renderTalk(); tool = "breathe";
+        toolOut(el("strong", null, "That's better."), el("p", null, "A pause gives both of you a second, so the tension drops a little. It works in real conversations too. Try saying, \"Give me a second, I want to get this right.\""));
+        $("say").focus(); return;
+      }
+      const inn = i % 2 === 0; word.textContent = inn ? "Breathe in" : "Breathe out, slowly"; orb.className = "orb " + (inn ? "in" : "out"); i++;
+      breathing = setTimeout(step, inn ? 4000 : 6000);
+    };
+    toolOut(orb, word, el("small", "muted", "Three breaths, about 30 seconds."), stop);
+    breathing = setTimeout(step, 50);
+  }
+  function panelOf() { // three open coaches, not the one already on call, the same three for the whole reply
+    const open = unlocked().coaches.filter((c) => c.name !== S.hintCoach && OFF.PANEL[c.name]), n = repliesSoFar();
+    return [0, 1, 2].map((i) => open[(n + i) % open.length]).filter((c, i, a) => c && a.indexOf(c) === i);
+  }
+  async function paidTool(id) {
+    const T = TOOLS.find((t) => t.id === id), draft = $("say").value.trim(), have = paidFor(id);
+    if (have) return showPaid(id, have.data);
+    if (id === "rephrase" && draft.split(/\s+/).length < 3) return toolOut(el("p", "muted", "Write a draft first, even a bad one. Then this will show you other ways to say it. You haven't been charged."));
+    if (hintsUsed() >= HINT_MAX) return;
+    const sc = S.scenario, c = sc.character, my = ++toolToken, turnsAt = S.turns.length, at = repliesSoFar(), panel = panelOf();
+    const offline = () => id === "room" ? { lines: OFF.readRoom(sc, S.eng, S.tension, S.tensionHistory) }
+      : id === "panel" ? { says: panel.map((x) => ({ name: x.name, text: OFF.PANEL[x.name][stageNow()] })) } : OFF.rephrase(draft, stageNow()) || { cut: 0, list: [{ name: "Fresh start", why: "Your draft was likely to start a fight.", text: "Let me start again. What matters most to you here?" }] };
+    if (id === "rephrase" && (sc.offline || sampleDead) && !OFF.rephrase(draft, stageNow())) return toolOut(el("p", null, "Every sentence here is likely to start a fight, so there's nothing to build on. Try writing what you want to happen next. You haven't been charged."));
+    toolBusy = true; toolOut(el("p", "muted", "Thinking…")); renderTools();
+    let data = null, failure = null;
+    try {
+      if (sc.offline || sampleDead) { await wait(reduceMotion ? 0 : 400); data = offline(); }
+      else {
+        const s = await getSample();
+        if (!s) throw { code: "not_granted" };
+        const scene = `SCENE\nSetting: ${sc.setting}\nThe user is: ${sc.yourRole}\nWhat happened: ${sc.situation}\nThe user's goal: ${sc.goal}\n${c.name}: ${c.role}. Wants: ${c.wants}. Hidden need, which you must NOT reveal or name: ${c.hiddenNeed}\nCurrent tension (0 calm - 100 furious): ${S.tension}\n\nCONVERSATION SO FAR\n${transcript()}\n\n`;
+        const ask = id === "room" ? `The user is practising a hard conversation and wants to read the room. In 3 short plain sentences, say what ${c.name} seems to feel right now, how the user's last line landed, and what ${c.name} is waiting for. Don't name the hidden need and don't write a reply for the user.\nReply with only this JSON: {"lines":["...","...","..."]}`
+          : id === "panel" ? `Three coaches each give the user one different piece of advice for the next reply, in one or two sentences, in their own voice. Don't write the reply for them and don't reveal the hidden need.\n${panel.map((x) => `${x.name}, ${x.title}. Sample of their voice: "${OFF.PANEL[x.name].feel}"`).join("\n")}\nReply with only this JSON: {"says":[${panel.map((x) => `{"name":"${x.name}","text":"..."}`).join(",")}]}`
+          : `The user drafted this reply: ${JSON.stringify(draft)}\nRewrite it three ways, keeping their meaning and plain spoken wording, 1-3 sentences each, and adding no promises they didn't make: Warmer, Shorter, Firmer. For each, say why it helps in under 10 words.\nReply with only this JSON: {"list":[{"name":"Warmer","text":"...","why":"..."},{"name":"Shorter","text":"...","why":"..."},{"name":"Firmer","text":"...","why":"..."}]}`;
+        const r = await s.json(scene + ask, { cache: false, modelTier: "quick" }), str = (x) => typeof x === "string" && x.trim();
+        if (id === "room") data = { lines: (Array.isArray(r && r.lines) ? r.lines : []).filter(str).slice(0, 4) };
+        else if (id === "panel") data = { says: (Array.isArray(r && r.says) ? r.says : []).filter((x) => x && str(x.text) && panel.some((q) => q.name === x.name)).slice(0, 3) };
+        else data = { list: (Array.isArray(r && r.list) ? r.list : []).filter((x) => x && str(x.text) && str(x.name)).slice(0, 3) };
+        if (!(data.lines || data.says || data.list).length) throw { code: "invalid_json" };
+      }
+    } catch (e) { failure = e; }
+    if (my !== toolToken) return; // closed, sent past, or a new round started meanwhile
+    toolBusy = false;
+    if (S.ended || S.turns.length !== turnsAt) { closeTools(); return; }
+    if (failure) {
+      const msg = errCopy(failure);
+      if (sampleDead) data = offline();
+      else { toolOut(el("p", null, "That didn't work, so you haven't been charged. " + msg)); renderHintBtn(); return; }
+    }
+    (S.hints ||= []).push({ at, tool: T.name, draft: id === "rephrase" ? draft : undefined, data, text: data.lines ? data.lines.join(" ") : data.says ? data.says.map((x) => `${x.name}: ${x.text}`).join(" ") : data.list.map((x) => x.name).join(", ") + " versions of your draft." });
+    showPaid(id, data); renderHintBtn(); $("toolsay").textContent = $("toolout").innerText.replace(/\s+/g, " ");
+  }
+  function showPaid(id, d) {
+    if (id === "room") return toolOut(...d.lines.map((x) => el("p", null, x)));
+    if (id === "panel") return toolOut(...d.says.map((x) => {
+      const c = COACHES.find((y) => y.name === x.name), r = el("div", "says"), av = el("div", "avatar sm", c.initial), t = el("div"); av.style.background = c.bg; av.setAttribute("aria-hidden", "true");
+      t.append(el("strong", null, `${c.name} · ${c.title}`), el("p", null, x.text)); r.append(av, t); return r;
+    }));
+    toolOut(...(d.cut ? [el("p", "muted", d.cut === 1 ? "One sentence was likely to start a fight, so it's left out." : `${d.cut} sentences were likely to start a fight, so they're left out.`)] : []), ...d.list.map((x) => {
+      const r = el("div", "alt"), b = el("button", "btn ghost sm", "Use this"); b.type = "button"; b.setAttribute("aria-label", `Use the ${x.name.toLowerCase()} version`); b.onclick = () => putText(x.text, true);
+      const t = el("div"); t.append(el("strong", null, x.name), el("p", null, x.text), el("small", "muted", x.why || "")); r.append(t, b); return r;
+    }));
+  }
+
+  // ---------- practice room: techniques and the objection gym ----------
+  const TECH = OFF.TECHNIQUES, OBJ = OFF.OBJECTIONS, TECH_PASS = 75, TECH_XP = 12, SPOT_XP = 15, GYM_XP = 20, GYM_LEN = 6;
+  function getGym() {
+    const g = store.get("hyg.gym", null), o = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {}), G = o(g);
+    return { best: o(G.best), spot: o(G.spot), obj: o(G.obj) };
+  }
+  const setGym = (g) => store.set("hyg.gym", g);
+  const techDone = (g, id) => TECH.find((t) => t.id === id).practice.filter((_, i) => g.best[id + i] >= TECH_PASS).length;
+  function gymXP(n, why) { const had = unlocked(); store.set("hyg.xp", getXP() + n); renderRankChip(); FX.toast(`${why}: +${n} XP${openText(newlyOpen(had))}`); }
+  let gymAt = null, gymRun = null, gymToken = 0;
+  function openGym(at) { gymAt = at || null; gymRun = null; renderGym(); show("gym"); }
+  function gymGo(at) { gymAt = at; gymToken++; renderGym(); const f = $("gym-body").querySelector("h2"); if (f) { f.tabIndex = -1; f.focus({ preventScroll: true }); } window.scrollTo({ top: 0 }); }
+  function gymBack() { if (!gymAt) return show("title"); const up = gymAt.i != null || gymAt.spot ? { tech: gymAt.tech } : null; gymRun = null; gymGo(up); }
+  const mk = (label, cls, fn, aria) => { const b = el("button", cls, label); b.type = "button"; if (aria) b.setAttribute("aria-label", aria); b.onclick = fn; return b; };
+  function renderGym() {
+    const box = $("gym-body"), at = gymAt; box.replaceChildren();
+    if (!at) return gymHome(box);
+    if (at.cat) return gymObjection(box, at);
+    const T = TECH.find((t) => t.id === at.tech);
+    if (at.spot) return gymSpot(box, T);
+    if (at.i != null) return gymWrite(box, T, at.i);
+    gymTech(box, T);
+  }
+  function gymHome(box) {
+    const g = getGym(), a = el("div", "sect"), grid = el("div", "gymgrid");
+    a.append(el("h2", null, "Learn a technique"), el("p", "muted", "Five methods that mediators, therapists and customer service teams use. Read how one works, then write your own and get it checked step by step."));
+    TECH.forEach((t) => {
+      const n = techDone(g, t.id), b = mk("", "gymcard", () => gymGo({ tech: t.id }));
+      b.append(el("strong", null, t.name), el("span", null, t.tag), el("small", "muted", n === t.practice.length ? "All five situations passed" : `${n} of ${t.practice.length} situations passed`));
+      grid.append(b);
+    });
+    a.append(grid);
+    const o = el("div", "sect"), g2 = el("div", "gymgrid");
+    o.append(el("h2", null, "Objection gym"), el("p", "muted", `Six quick pushbacks in a row, with one reply to each. ${OBJ.length} kinds to train.`));
+    OBJ.forEach((c) => {
+      const best = g.obj[c.id], b = mk("", "gymcard", () => { gymRun = { cat: c.id, i: 0, order: shuffle(c.items.map((_, i) => i)).slice(0, GYM_LEN), scores: [], done: null }; gymGo({ cat: c.id }); });
+      b.append(el("strong", null, c.name), el("span", null, `"${c.items[0].line}"`), el("small", "muted", Number.isFinite(best) ? `Best: ${best} out of 100` : "Not tried yet"));
+      g2.append(b);
+    });
+    o.append(g2); box.append(a, o);
+  }
+  function gymTech(box, T) {
+    const g = getGym();
+    box.append(el("h2", null, T.full), el("p", "muted", T.by), el("p", null, T.about));
+    const ol = el("ol", "steps"); T.steps.forEach((s) => { const li = el("li"); li.append(el("strong", null, s.name), el("span", null, s.what), el("em", null, s.starter)); ol.append(li); });
+    const ex = T.practice[0], q = el("div", "focuscard storycard"); q.append(el("span", "label", "What it sounds like"), el("p", "muted", ex.scene), el("p", null, `"${ex.model}"`));
+    const two = el("div", "grid"), w = el("div", "block"), n = el("div", "block"); w.append(el("span", "label", "Use it when"), el("p", null, T.when)); n.append(el("span", "label", "Leave it when"), el("p", null, T.not)); two.append(w, n);
+    const sl = el("ul", "slips"); T.slips.forEach((x) => sl.append(el("li", null, x)));
+    box.append(ol, q, two, el("h3", null, "Common slips"), sl, el("h3", null, "Practice"));
+    const list = el("div", "gymgrid");
+    const sp = mk("", "gymcard", () => { gymRun = null; gymGo({ tech: T.id, spot: true }); }); sp.append(el("strong", null, "Spot the step"), el("span", null, "Which step is each line doing?"), el("small", "muted", g.spot[T.id] ? `Best: ${g.spot[T.id]} of ${spotSet(T).length}` : "A good warm-up")); list.append(sp);
+    T.practice.forEach((p, i) => { const s = g.best[T.id + i], b = mk("", "gymcard", () => gymGo({ tech: T.id, i })); b.append(el("strong", null, `Situation ${i + 1}`), el("span", null, p.scene), el("small", "muted", Number.isFinite(s) ? `Best: ${s}${s >= TECH_PASS ? " · passed" : ""}` : "Not tried yet")); list.append(b); });
+    const go = el("div", "row"); go.append(mk("Use it in a real round", "btn", () => { S.endless = null; S.drill = null; show("setup"); techRound(T.id); }));
+    box.append(list, go, el("small", "muted", "The round shows the steps above your reply box and ticks them off as you use them."));
+  }
+  const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  // sentences from the worked examples that do exactly one step
+  function spotSet(T) {
+    const names = T.steps.map((s) => s.name).filter((n) => !["Brief", "Appear confident"].includes(n)), out = (OFF.SPOT[T.id] || []).map(([name, line]) => ({ name, line }));
+    for (const p of T.practice.slice(1)) for (const x of p.model.match(/[^.!?]+[.!?]+/g) || []) {
+      const line = x.trim(), hit = OFF.gradeTechnique(T.id, line).steps.filter((s) => s.got && names.includes(s.name));
+      if (hit.length === 1 && line.split(" ").length >= 4) out.push({ line, name: hit[0].name });
+    }
+    const pick = []; for (const n of names) pick.push(...out.filter((o) => o.name === n).slice(0, 2)); // up to two of each
+    return pick;
+  }
+  function gymSpot(box, T) {
+    const names = T.steps.map((s) => s.name).filter((n) => !["Brief", "Appear confident"].includes(n)), set = spotSet(T);
+    if (!gymRun || gymRun.spot !== T.id) gymRun = { spot: T.id, q: shuffle(set), i: 0, right: 0, said: null };
+    const r = gymRun;
+    box.append(el("h2", null, `Spot the step: ${T.name}`));
+    if (r.i >= r.q.length) {
+      box.append(el("p", null, `You got ${r.right} of ${r.q.length}.${r.right === r.q.length ? " Every one of them." : ""}`));
+      const row = el("div", "row"); row.append(mk("Write your own", "btn", () => gymGo({ tech: T.id, i: 0 })), mk("Again", "btn ghost", () => { gymRun = null; gymGo({ tech: T.id, spot: true }); })); box.append(row); return;
+    }
+    const q = r.q[r.i], ch = el("div", "row"), fb = el("p"); fb.setAttribute("role", "status");
+    box.append(el("p", "muted", `${r.i + 1} of ${r.q.length}. Which step is this?`), el("blockquote", "bigq", q.line));
+    names.forEach((n) => ch.append(mk(n, "btn ghost", (e) => {
+      if (r.said) return; r.said = n; const ok = n === q.name; if (ok) r.right++;
+      [...ch.children].forEach((b) => { b.disabled = true; if (b.textContent === q.name) b.classList.add("right"); });
+      fb.textContent = (ok ? "Yes. " : `It's ${q.name}. `) + T.steps.find((s) => s.name === q.name).what;
+      const nx = mk(r.i + 1 < r.q.length ? "Next" : "See how you did", "btn", () => {
+        r.i++; r.said = null;
+        if (r.i >= r.q.length) { const g = getGym(), was = g.spot[T.id] || 0; if (r.right > was) { g.spot[T.id] = r.right; setGym(g); } if (r.right === r.q.length && was < r.q.length) gymXP(SPOT_XP, `Every ${T.name} step spotted`); }
+        gymGo(gymAt);
+      }); box.append(nx); nx.focus();
+    })));
+    box.append(ch, fb);
+  }
+  // a reply box with a check button, shared by both kinds of practice
+  function answerBox(label, onCheck) {
+    const wrap = el("div", "answer"), id = "gym-say", l = el("label", "label", label), t = el("textarea"), b = mk("Check it", "btn", () => { const v = t.value.trim(); if (v.split(/\s+/).length < 3) { note.textContent = "Write a full sentence first."; t.focus(); return; } note.textContent = ""; onCheck(v, b, t); }), note = el("p", "muted");
+    l.htmlFor = id; t.id = id; t.rows = 4; t.maxLength = 1200; note.setAttribute("role", "status");
+    t.addEventListener("keydown", (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); if (!b.disabled) b.click(); } });
+    wrap.append(l, t, note, b); return wrap;
+  }
+  function gymWrite(box, T, i) {
+    const p = T.practice[i], out = el("div", "gymout"); out.setAttribute("aria-live", "polite");
+    const chips = el("p", "muted", T.steps.map((s) => s.name).join(" → "));
+    const again = answerBox(`Your ${T.name} reply`, async (v, b, t) => {
+      t.focus({ preventScroll: true }); // the button is about to switch off
+      const my = ++gymToken, G = OFF.gradeTechnique(T.id, v); b.disabled = true;
+      showTechGrade(out, T, i, G, null); 
+      const g = getGym(), key = T.id + i, was = g.best[key]; if (!(was >= G.score)) { g.best[key] = G.score; setGym(g); }
+      if (G.score >= TECH_PASS && !(was >= TECH_PASS)) { gymXP(TECH_XP, `${T.name}, situation ${i + 1}`); if (techDone(getGym(), T.id) === T.practice.length) FX.toast(`${T.name}: all situations passed`); }
+      if (await claudeHere() && my === gymToken) {
+        const wait1 = el("p", "muted", "Claude is reading it too…"); out.append(wait1);
+        try {
+          const s = await getSample(), r = await s.json(`You coach people on the "${T.full}" technique. Steps: ${T.steps.map((x) => `${x.name}: ${x.what}`).join(" ")}\nSITUATION: ${p.scene}\nTHEY SAID: "${p.them}"\nTHE LEARNER WROTE: ${JSON.stringify(v)}\nIn 2-3 plain sentences, spoken to the learner as "you", say what works and the one change that would help the most. Judge the meaning, sincerity and tone, not just the wording. Reply with only this JSON: {"note":"..."}`, { cache: false, modelTier: "quick" });
+          if (my === gymToken) { if (r && typeof r.note === "string" && r.note.trim()) { const c = el("div", "focuscard storycard"); c.append(el("span", "label", "Claude's read"), el("p", null, r.note.trim())); wait1.replaceWith(c); } else wait1.remove(); }
+        } catch (e) { errCopy(e); if (my === gymToken) wait1.textContent = "Claude couldn't read this one. The step check above still counts."; }
+      }
+      if (my === gymToken) b.disabled = false;
+    });
+    box.append(el("h2", null, `${T.name}: situation ${i + 1}`), el("p", null, p.scene), el("blockquote", "bigq", p.them), chips, again, out);
+  }
+  function showTechGrade(out, T, i, G) {
+    out.replaceChildren(el("h3", null, `${G.score} out of 100${G.score >= TECH_PASS ? " · passed" : ""}`));
+    const ul = el("ul", "checks");
+    G.steps.forEach((s) => { const li = el("li", s.got ? "yes" : "no"), t = el("div"); t.append(el("strong", null, `${s.name}: ${s.got ? "found" : "not found"}`), el("span", null, s.got ? (s.quote ? `"${s.quote}"` : s.tip) : `${s.tip} ${/^\(/.test(s.starter) ? s.starter : `Try starting with "${s.starter}"`}`)); li.append(t); ul.append(li); });
+    out.append(ul); G.flaws.forEach((f) => out.append(el("p", null, f)));
+    const d = el("details", "again"); d.append(el("summary", null, "See one way to say it"), el("p", null, `"${T.practice[i].model}"`)); out.append(d);
+    out.append(el("small", "muted", "This looks for the wording of each step, so it can miss a good answer that's phrased differently."));
+    if (i + 1 < T.practice.length) out.append(mk("Next situation", "btn ghost", () => gymGo({ tech: T.id, i: i + 1 })));
+    out.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+  }
+  function gymObjection(box, at) {
+    const C = OBJ.find((c) => c.id === at.cat), r = gymRun;
+    if (!r || r.cat !== at.cat) return gymGo(null);
+    box.append(el("h2", null, C.name));
+    if (r.i >= r.order.length) {
+      const avg = Math.round(r.scores.reduce((a, b) => a + b, 0) / r.scores.length), clean = r.scores.filter((s) => s === 100).length;
+      if (!r.done) { const g = getGym(), was = g.obj[C.id]; r.done = true; if (!(was >= avg)) { g.obj[C.id] = avg; setGym(g); } if (avg >= TECH_PASS && !(was >= TECH_PASS)) gymXP(GYM_XP, `${C.name} trained`); }
+      box.append(el("p", null, `You averaged ${avg} out of 100, with ${clean} full ${clean === 1 ? "answer" : "answers"} out of ${r.scores.length}.`), el("p", "muted", C.tip));
+      const row = el("div", "row"), nx = OBJ[(OBJ.indexOf(C) + 1) % OBJ.length], start = (c) => { gymRun = { cat: c.id, i: 0, order: shuffle(c.items.map((_, i) => i)).slice(0, GYM_LEN), scores: [], done: null }; gymGo({ cat: c.id }); };
+      row.append(mk(`Next: ${nx.name}`, "btn", () => start(nx)), mk("Again", "btn ghost", () => start(C)), mk("All kinds", "btn ghost", () => gymGo(null))); box.append(row); return;
+    }
+    const it = C.items[r.order[r.i]], out = el("div", "gymout"); out.setAttribute("aria-live", "polite");
+    if (!r.i) box.append(el("p", "muted", C.tip));
+    box.append(el("p", "muted", `${r.i + 1} of ${r.order.length}`), el("p", null, it.ctx), el("blockquote", "bigq", it.line), answerBox("Your reply", (v, b, t) => {
+      const G = OFF.gradeObjection(C.id, v); b.hidden = true; t.readOnly = true; r.scores[r.i] = G.score;
+      const ul = el("ul", "checks"); G.needs.forEach((n) => { const li = el("li", n.got ? "yes" : "no"); li.append(el("span", null, `${n.label}: ${n.got ? "yes" : "missing"}`)); ul.append(li); });
+      const m = el("div", "focuscard storycard"); m.append(el("span", "label", "One way to answer"), el("p", null, `"${it.model}"`));
+      const nx = mk(r.i + 1 < r.order.length ? "Next one" : "See how you did", "btn", () => { r.i++; gymGo(gymAt); });
+      out.replaceChildren(el("h3", null, G.score === 100 ? "Full answer" : G.score >= 50 ? "Halfway there" : "That one got away"), ul, ...G.flaws.map((f) => el("p", null, f)), m, nx); nx.focus({ preventScroll: true });
+      out.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
+    }), out);
+    const t = $("gym-say"); if (t && r.i) setTimeout(() => t.focus({ preventScroll: true }), 60);
+  }
+
+  // ---- a technique carried into a round
+  async function techRound(id) {
+    const was = S.scenario;
+    await generate();
+    if (S.scenario !== was && S.screen === "brief" && !S.scenario.real) { S.scenario.tech = id; renderBrief(); }
+  }
+  function techUse(R) {
+    const T = TECH.find((t) => t.id === R.tech), lines = R.turns.filter((t) => t.who === "you").map((t) => t.text);
+    if (!T) return { T: { steps: [], name: "" }, got: [] };
+    const all = lines.map((x) => OFF.gradeTechnique(T.id, x).steps.filter((s) => s.got).map((s) => s.name));
+    return { T, got: T.steps.map((s) => s.name).filter((n) => all.some((a) => a.includes(n))) };
+  }
+  function renderTechBar() {
+    const b = $("techbar"); b.hidden = !S.tech || !!S.ended || !!S.tutorial;
+    if (b.hidden) return;
+    const u = techUse(S); b.replaceChildren(el("span", "label", u.T.name), ...u.T.steps.map((s) => { const ok = u.got.includes(s.name), c = el("span", "techstep" + (ok ? " got" : ""), (ok ? "✓ " : "") + s.name); c.title = `${s.what} ${s.starter}`; if (ok) c.setAttribute("aria-label", `${s.name}, used`); return c; }));
+    const next = u.T.steps.find((s) => !u.got.includes(s.name)); if (next) b.append(el("small", "muted technext", `Next, ${next.name.toLowerCase()}: ${next.what} ${/^\(/.test(next.starter) ? next.starter : `"${next.starter}"`}`));
+  }
+  function techCard() {
+    const u = techUse(S), c = el("div", "focuscard storycard"), left = u.T.steps.filter((s) => !u.got.includes(s.name));
+    c.append(el("span", "label", "Technique"), el("strong", null, `${u.T.name}: ${u.got.length} of ${u.T.steps.length} steps used`), el("p", null, left.length ? `Not used yet: ${left.map((s) => s.name).join(", ")}. ${left[0].name} means: ${left[0].what}` : "You used every step in a live conversation. That's harder than it looks."));
+    return c;
   }
 
   // ---------- voice input: claude.ai's dictation on claude.ai, the browser's own speech recognition elsewhere ----------
@@ -5099,6 +5821,9 @@ Reply with only this JSON: {"hint":"..."}`;
     S.turns = S.turns.slice(0, i);
     S.tensionHistory = S.tensionHistory.slice(0, k + 1);
     S.tension = Number.isFinite(S.tensionHistory[k]) ? S.tensionHistory[k] : S.scenario.startTension;
+    if (S.breath && S.breath.at > k) S.breath = null; // the pause hasn't happened yet
+    if (S.breath && S.breath.at === k) S.tension = clamp(S.tension - (S.breath.n || 0), 0, 100);
+    closeTools();
     if (S.scenario.offline) {
       const snap = S.engSnaps && S.engSnaps[k];
       S.eng = snap ? JSON.parse(JSON.stringify(snap)) : OFF.createEngine();
@@ -5217,10 +5942,10 @@ Reply with only this JSON: {"hint":"..."}`;
   ];
 
   // everything a round's combo needs is in its tension history, so a rewind corrects it by itself
-  function comboRun(hist) {
+  function comboRun(hist, breath) {
     let now = 0, max = 0;
     for (let i = 1; i < hist.length; i++) {
-      const drop = hist[i - 1] - hist[i];
+      const drop = hist[i - 1] - hist[i] - (breath && breath.at === i - 1 ? breath.n || 0 : 0);
       if (drop >= 3) now = Math.min(COMBO_MAX, now + 1);
       else if (drop < 0) now = 0; // a reply that makes things worse ends the streak; a neutral one holds it
       max = Math.max(max, now);
@@ -6091,7 +6816,7 @@ Reply with only this JSON, every value a string (use \\n between questions):
   function awardXP(R, g) {
     const today = new Date().toDateString(), firstToday = store.get("hyg.xpDay", null) !== today;
     const sc = R.scenario, hist = R.tensionHistory, replies = R.turns.filter((t) => t.who === "you").length, id = sc.intensity || R.intensity;
-    const combo = comboRun(hist).max, clutch = isClutch(hist, R.ended.outcome), mult = DIFF_XP[id] || 1;
+    const combo = comboRun(hist, R.breath).max, clutch = isClutch(hist, R.ended.outcome), mult = DIFF_XP[id] || 1;
     const parts = [];
     const add = (label, n) => { n = Math.round(n); if (n > 0) parts.push([label, n]); };
     add(`Score ${g.overall} · ${id} ×${mult}`, (20 + g.overall * 0.6) * mult * Math.min(1, replies / 3));
@@ -6100,6 +6825,7 @@ Reply with only this JSON, every value a string (use \\n between questions):
     if (clutch) add("Clutch save", 40);
     if (g.hiddenNeedFound) add("Found the hidden reason", 15);
     if (!g.hintsUsed && replies >= 3) add("No hints", 10);
+    if (R.tech && replies >= 2) { const u = techUse(R); if (u.got.length === u.T.steps.length) add(`Every step of ${u.T.name}`, 25); }
     const round = parts.reduce((n, p) => n + p[1], 0);
     const before = getXP(), given = R.xpRound || 0, had = unlocked();
     let gain = round;
@@ -6154,7 +6880,7 @@ Reply with only this JSON, every value a string (use \\n between questions):
     b.setAttribute("aria-label", `Rank: ${r.name}. ${xpLine(xp)}. ${done} of 3 weekly quests done. ${stars} stars.${streak >= 2 ? ` ${streakLabel(streak)}.` : ""} Open your progress.`);
   }
   function renderCombo() {
-    const b = $("combo"), n = S.tutorial || S.ended ? 0 : comboRun(S.tensionHistory).now, was = Number(b.dataset.n) || 0;
+    const b = $("combo"), n = S.tutorial || S.ended ? 0 : comboRun(S.tensionHistory, S.breath).now, was = Number(b.dataset.n) || 0;
     b.dataset.n = n; b.hidden = n < 2;
     if (n < 2) return;
     b.textContent = `×${n}`; b.title = `Combo ×${n}: ${n} calming replies in a row. A reply that raises the tension resets it.`;
@@ -6420,6 +7146,7 @@ overall is 0-100.`;
     box.append(score);
     if (!S.tutorial && S.xpNote && S.xpNote.story) box.append(storyCard(S.xpNote.story));
     if (!S.tutorial && S.xpNote && S.xpNote.people) box.append(...peopleCards(S.xpNote.people));
+    if (!S.tutorial && S.tech) box.append(techCard());
     const xc = S.tutorial ? null : xpCard();
     if (xc) box.append(xc);
 
@@ -6519,7 +7246,7 @@ overall is 0-100.`;
     if (Array.isArray(S.hints) && S.hints.length) {
       const t = el("div", "sect");
       const ol = el("ol", "hintlist");
-      S.hints.forEach((h) => ol.append(el("li", null, `Before reply ${h.at + 1}: ${h.text}`)));
+      S.hints.forEach((h) => ol.append(el("li", null, `Before reply ${h.at + 1}${h.tool ? ` (${h.tool})` : ""}: ${h.text}`)));
       t.append(el("span", "label", `Hints from ${hintCoach().name}`), ol);
       box.append(t);
     }
@@ -7801,7 +8528,7 @@ Reply with only this JSON:
     $("gen").onclick = () => { S.endless = null; S.drill = null; generate(); };
     $("gen-endless").onclick = startEndless;
     // a different scenario for the same drill keeps the drill
-    $("reroll").onclick = () => { S.drill = (S.scenario && S.scenario.drill) || null; show("setup"); generate(); };
+    $("reroll").onclick = () => { const t = S.scenario && S.scenario.tech; S.drill = (S.scenario && S.scenario.drill) || null; show("setup"); if (t) techRound(t); else generate(); };
     $("back1").onclick = () => { S.endless = null; if (S.scenario && S.scenario.real) openCustom(); else if (S.scenario && S.scenario.story) openStory(); else show("setup"); };
     $("t-story").onclick = () => openStory();
     $("s-back").onclick = () => { if (storyEnd) { openStory(); storyFocus(); } else show("title"); };
@@ -7812,6 +8539,10 @@ Reply with only this JSON:
     $("prep-print").hidden = !STANDALONE; // printing is blocked inside claude.ai
     $("prep-print").onclick = () => window.print();
     window.addEventListener("resize", () => { if (S.screen === "prep") fitAllPrep(); });
+    $("t-gym").onclick = () => openGym();
+    $("gym-back").onclick = gymBack;
+    $("toolsbtn").onclick = toggleTools;
+    $("say").addEventListener("input", () => { if ($("toolbox").hidden) return; if (tool === "forecast") paintForecast(); renderTools(); });
     $("t-real").onclick = () => openCustom();
     $("real-open").onclick = () => openCustom();
     $("t-progress").onclick = openProgress;
