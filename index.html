@@ -822,7 +822,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
 .calday { font: inherit; color: var(--ink); min-height: 46px; padding: 3px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; cursor: pointer; } .calday span { font-size: .75rem; } .calday:disabled { opacity: .5; cursor: default; border-style: dashed; } .calday:disabled.done { opacity: 1; } .calday.done { border: 2px solid var(--c); } .calday.today span { font-weight: 800; text-decoration: underline; } .calday[aria-current] { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: 1px; }
 .rulebar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface-2); font-size: .9rem; } .rulebar.kept { border-left-color: var(--calm); } .rulebar.broken { border-left-color: var(--hot); }
 .curtain { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; min-height: 46vh; } .partylist li { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
-.partyrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; } .partyrow select, .partyrow input, #pgroup { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); min-width: 0; } @media (max-width: 460px) { .partyrow { grid-template-columns: 1fr 1fr; } }
+.partyrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; } .partyrow select, .partyrow input, #pgroup, #on-name { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); min-width: 0; } @media (max-width: 460px) { .partyrow { grid-template-columns: 1fr 1fr; } }
 .secret { padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 12px; } .secret p { margin: 8px 0 0; } #face-say { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); } #facedlg h2, #party-body h2 { outline: none; }
 
 /* comfort settings */
@@ -931,6 +931,7 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
       <div class="row titlebtns">
         <button class="btn ghost" id="t-daily" type="button">Daily challenge</button>
         <button class="btn ghost" id="t-party" type="button">Play together</button>
+        <button class="btn ghost" id="t-online" type="button" hidden>Play online</button>
         <button class="btn ghost" id="t-tour" type="button">Take the tutorial</button>
         <button class="btn ghost" id="t-gym" type="button">Practice room</button>
         <button class="btn ghost" id="t-boss" type="button">Boss conversations</button>
@@ -1148,6 +1149,11 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
   <section id="scr-party" class="panel" hidden>
     <div class="row" style="justify-content:space-between"><span class="label">Play together</span><button class="btn ghost sm" id="party-back" type="button">Back</button></div>
     <div id="party-body" class="stack"></div>
+  </section>
+
+  <section id="scr-online" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Play online</span><button class="btn ghost sm" id="online-back" type="button">Back</button></div>
+    <div id="online-body" class="stack"></div>
   </section>
 
   <!-- PRACTICE ROOM -->
@@ -5158,7 +5164,7 @@ window.HYG_OFFLINE = (() => {
   function show(screen) {
     S.screen = screen;
     if ((screen === "setup" || screen === "title") && currentSeason() !== SEASON) { applySeason(); renderGroups(); renderCats(); renderSeasonUI(); } // the date moved past an event boundary
-    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "awards", "daily", "party", "custom", "progress", "brief", "talk", "results"]) {
+    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "awards", "daily", "party", "online", "custom", "progress", "brief", "talk", "results"]) {
       const n = $("scr-" + s), on = s === screen;
       if (on && n.hidden) { n.hidden = false; n.classList.remove("enter"); void n.offsetWidth; n.classList.add("enter"); }
       else if (!on) n.hidden = true;
@@ -5178,7 +5184,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
     if (screen === "brief" && S.scenario) setMood(tensionColor(S.scenario.startTension), 0.14);
-    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt", "awards", "daily", "party"].includes(screen)) setMood("var(--accent)", 0.12);
+    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt", "awards", "daily", "party", "online"].includes(screen)) setMood("var(--accent)", 0.12);
     if (screen === "prep") fitAllPrep();
     window.scrollTo({ top: 0 });
   }
@@ -5443,6 +5449,7 @@ Reply with only this JSON:
     const sc = S.scenario;
     if ((sc.story || sc.person || sc.rare || sc.lib || sc.swap || sc.boss) && sampleDead) sc.offline = true;
     if (sc.libId && sc.character && !sc.character.hiddenNeed) { const full = OFF.sceneFrom(sc.libId, { diff: INTENSITIES[1], start: 40 }); if (full) for (const k of ["wants", "hiddenNeed", "triggers", "softeners"]) sc.character[k] = sc.character[k] || full.character[k]; } // saved before scenes kept these
+    if (sc.online && onDone()[sc.online.g]) delete sc.online; // playing it again is just for yourself
     S.twist = planTwist(sc); S.breath = null; S.bossAt = []; S.bossLog = []; S.bossNews = ""; if (sc.boss) sc.boss.stage = 0;
     S.tech = !S.endless && !S.tutorial && TECH.some((t) => t.id === sc.tech) ? sc.tech : null;
     stopSpeaking();
@@ -5636,7 +5643,7 @@ Reply with only this JSON:
       applyTwist(r, used, text, twist, sc.offline);
       S.turns.push({ who: "them", text: r.reply.trim() });
       S.tension = Math.round(clamp(r.tension, 0, 100));
-      S.tensionHistory.push(S.tension);
+      S.tensionHistory.push(S.tension); roomTick();
       spoke = true;
       if (!r.ended && typeof r.open === "string" && !r.open.trim() && S.tension <= 40 && used >= 2) Object.assign(r, { ended: true, endReason: "You reached an agreement", outcome: "resolved" }); // settled in all but name
       if (r.ended || finalTurn) {
@@ -6238,9 +6245,9 @@ Reply with only this JSON: {"hint":"..."}`;
   // While the other person speaks or Claude thinks, whatever it hears is ignored; then it's your turn,
   // and a pause after your words (or Done talking) sends them.
   let voPref = store.get("hyg.voiceonly", false);
-  const voAvailable = () => !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily));
+  const voAvailable = () => !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily || S.scenario.online));
   function renderVoPick() {
-    const ok = !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily)); // a boss's rule has to be on screen
+    const ok = !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily || S.scenario.online)); // a boss's rule has to be on screen
     $("vo-wrap").hidden = !ok;
     $("vo-toggle").checked = voPref;
   }
@@ -6454,6 +6461,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (busy || S.ended) return;
     const used = S.turns.filter((t) => t.who === "you").length;
     if (!used && S.scenario.party && P) { P.stage = "brief"; renderParty(); show("party"); return; }
+    if (!used && S.scenario.online && NET) { openOnline(); return; }
     if (!used) { show("brief"); return; }
     if (!endArmed) {
       endArmed = true; endLabel();
@@ -7113,7 +7121,7 @@ Reply with only this JSON: {"hint":"..."}`;
   const OUTDOORS = /\b(street|sidewalk|park|yard|garden|porch|driveway|parking lot|fence|outside|trail|field|lawn|patio|beach|playground|platform|bus stop|plaza|square|steps)\b/i;
   const KNOWN_OK = ["wrong", "cry", "witness", "recording", "sorryfirst", "panic", "rumor", "hungry", "silent", "overheard", "compliment", "mistake2", "neighbor", "dog", "power", "favor", "test", "laugh"]; // you know these people, so no surprise families or moves
   function planTwist(sc) {
-    if (sc.party) return null;
+    if (sc.party || sc.online) return null;
     if (sc.daily) return sc.daily.tw ? { ...sc.daily.tw, on: 0, good: false } : null;
     if (sc.duel) return sc.duel.tw ? { ...sc.duel.tw, on: 0, good: false } : null; // the same surprise the challenger got, or none
     if (S.tutorial || S.drill || sc.drill || S.endless || sc.story || sc.real || sc.rare || sc.boss || (sc.person && sc.person.i === 0) || diffIndex(sc.intensity) < 1 || Math.random() > 0.3) return null;
@@ -7798,7 +7806,7 @@ Reply with only this JSON: {"hint":"..."}`;
   const BK = {};
   for (const [type, names] of Object.entries({
     list: "coachBag days eggs recent recentOffline sawend watched", things: "party badges cast castDrafts history real sheets",
-    object: "awards tally daily bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
+    object: "awards tally online daily bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
     number: "xp watchSpeed", string: "ckModel coach gfx name season world xpDay", boolean: "aurora autosend boltCalm music toured tts voiceonly watchGuess",
   })) names.split(" ").forEach((n) => { BK["hyg." + n] = type; });
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
@@ -7846,7 +7854,7 @@ Reply with only this JSON: {"hint":"..."}`;
   }
   const backupWords = (d) => { const n = (d["hyg.history"] || []).length, xp = d["hyg.xp"]; return `${n} ${n === 1 ? "round" : "rounds"}${Number.isFinite(xp) ? `, ${fmt(xp)} XP (${rankFor(xp).name})` : ""}${(d["hyg.real"] || []).length ? `, ${d["hyg.real"].length} real ${d["hyg.real"].length === 1 ? "conversation" : "conversations"}` : ""}`; };
   // What's on disk and what's only in memory (when storage was full) are kept apart, so putting things back can't fail halfway.
-  const EXTRA = ["hyg.undo", "hyg.restored"];
+  const EXTRA = ["hyg.undo", "hyg.restored", "hyg.onres"];
   function clearSaved() { for (const k of [...Object.keys(BK), ...EXTRA]) { storeMem.delete(k); try { localStorage.removeItem(k); } catch {} } }
   function savedNow() { const disk = {}, mem = {}; for (const k of [...Object.keys(BK), ...EXTRA]) { if (storeMem.has(k)) mem[k] = storeMem.get(k); try { const r = localStorage.getItem(k); if (r != null) disk[k] = r; } catch {} } return { disk, mem }; }
   function putBack(was) { clearSaved(); for (const k in was.disk) try { localStorage.setItem(k, was.disk[k]); } catch { storeMem.set(k, was.disk[k]); } for (const k in was.mem) storeMem.set(k, was.mem[k]); }
@@ -7886,7 +7894,7 @@ Reply with only this JSON: {"hint":"..."}`;
   }
 
   // ---------- settings: comfort, backups, installing, starting over ----------
-  let pasteText = "", copyText = "", relaxedWas = false, setNote = "", pendingBackup = null, eraseArmed = false, backupReal = true, setFocus = "";
+  let eraseHere = false, pasteText = "", copyText = "", relaxedWas = false, setNote = "", pendingBackup = null, eraseArmed = false, backupReal = true, setFocus = "";
   function openSettings(part) { if (tourIdx >= 0 && !tourPaused) pauseTour(true); relaxedWas = comfort.relaxed; setNote = pasteText = copyText = ""; pendingBackup = null; eraseArmed = false; const d = $("settings"); renderSettings(); if (!d.open) d.showModal(); d.scrollTop = 0; if (part) { const h = $("set-" + part); h.scrollIntoView({ block: "start" }); h.focus({ preventScroll: true }); } }
   function setSay(text) { setNote = text; const p = $("set-status"); if (p) p.textContent = text; }
   function renderSettings() {
@@ -7932,12 +7940,13 @@ Reply with only this JSON: {"hint":"..."}`;
     }
     out.push(head("over", "Start over"), el("p", "muted", "Deletes everything this site has saved in this browser: progress, characters, real conversations, settings and API keys. Save a backup first if you might want it back."));
     if (!eraseArmed) out.push(row2(mk("Delete everything…", "btn danger", () => { eraseArmed = true; setFocus = "set-noerase"; renderSettings(); })));
-    else { const no = mk("Keep it", "btn ghost", () => { eraseArmed = false; setFocus = "set-b-delete-everything"; renderSettings(); }); no.id = "set-noerase"; out.push(el("p", null, "Delete it all? This can't be undone."), row2(mk("Yes, delete it all", "btn danger", eraseAll), no)); }
+    else { const no = mk("Keep it", "btn ghost", () => { eraseArmed = false; setFocus = "set-b-delete-everything"; renderSettings(); }); no.id = "set-noerase"; out.push(el("p", null, "Delete it all? This can't be undone."), row2(mk("Yes, delete it all", "btn danger", () => eraseAll()), ...(eraseHere ? [mk("Only in this browser", "btn ghost", () => eraseAll(true))] : []), no)); }
     for (const o of out) for (const b of o.matches("button") ? [o] : o.querySelectorAll("button")) if (!b.id) b.id = "set-b-" + b.textContent.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""); // so focus survives a redraw
     box.replaceChildren(...out); $("set-status").textContent = setNote;
     if (keep && $(keep)) $(keep).focus({ preventScroll: true });
   }
-  function eraseAll() {
+  async function eraseAll(here) {
+    if (here !== true) { setSay("Deleting…"); if (!(await netErase())) { eraseHere = true; setNote = "Couldn't delete your name and scores from Play online, so nothing has been deleted yet. Try again, or delete only what's saved in this browser."; setFocus = "set-b-yes-delete-it-all"; renderSettings(); return; } }
     storeMem.clear();
     for (const s of ["localStorage", "sessionStorage"]) try { const b = window[s]; Object.keys(b).filter((k) => k.startsWith("hyg.")).forEach((k) => b.removeItem(k)); } catch {}
     location.reload(); // also clears what the open page remembers, keys included
@@ -7945,7 +7954,7 @@ Reply with only this JSON: {"hint":"..."}`;
 
   // ---------- relaxed mode ----------
   const STAY = ["*long pause* I nearly ended this right there. Try that again.", "*takes a breath* No. I'm staying. But say it differently.", "*looks away, then back* One more go. What did you mean by that?"];
-  const relaxedNow = () => !!comfort.relaxed && !S.endless && !S.tutorial && !!S.scenario && !S.scenario.boss && !S.scenario.duel && !S.scenario.party;
+  const relaxedNow = () => !!comfort.relaxed && !S.endless && !S.tutorial && !!S.scenario && !S.scenario.boss && !S.scenario.duel && !S.scenario.party && !S.scenario.online;
   function relaxTurn(r, finalTurn) {
     if (relaxedNow()) S.relaxed = true; // this round had the easier rules
     if (!relaxedNow() || finalTurn || !r.ended || r.outcome !== "escalated") return;
@@ -8179,8 +8188,10 @@ Reply with only this JSON: {"hint":"..."}`;
 
   // the bar above the reply box: today's rule, or whose turn it is
   function renderRuleBar() {
-    const b = $("rulebar"), sc = S.scenario, rule = sc && ruleOf(sc), who = sc && sc.party && P ? partyTurn() : ""; b.hidden = !!S.ended || (!rule && !who); if (b.hidden) return;
+    const b = $("rulebar"), sc = S.scenario, rule = sc && ruleOf(sc), who = sc && sc.party && P ? partyTurn() : "", race = sc && sc.online && NET ? raceText(sc) : null; b.hidden = !!S.ended || (!rule && !who && !race); if (b.hidden) return;
     const tell = (t) => { const l = $("rulebar-live"); if (l.textContent !== t) l.textContent = t; };
+    if (race && race.note) { b.className = "rulebar"; b.replaceChildren(el("span", "label", "Room"), el("span", null, race.note)); tell(race.note); return; }
+    if (race) { const all = race.list, fin = all.filter((s) => s.st === "done"); b.className = "rulebar"; b.replaceChildren(el("span", "label", "Room"), ...(all.length ? all.map((s) => el("span", null, s.st === "done" ? `${s.name}: finished` : `${s.name}: tension ${s.t}`)) : [el("span", "muted", "Nobody else has started yet")])); tell(fin.length ? `${fin.map((s) => s.name).join(", ")} finished` : ""); return; }
     if (who) { b.replaceChildren(el("span", "label", who.label), el("b", null, who.text)); b.className = "rulebar"; tell(who.text); return; }
     const s = ruleState(rule, S), any1 = S.turns.some((t) => t.who === "you"), ok = rule.goal ? s >= rule.goal : s, note = rule.goal ? `${Math.min(s, rule.goal)} of ${rule.goal}` : s === null ? "Checked at the end" : !any1 ? "" : s ? "Kept so far" : "Broken";
     b.className = "rulebar" + (any1 && ok === false && !rule.goal ? " broken" : ok && any1 ? " kept" : ""); b.replaceChildren(el("span", "label", sc.daily.day === dayKey(new Date()) ? "Today's rule" : `Rule for ${dayText(sc.daily.day)}`), el("b", null, rule.text), el("small", "muted", note)); tell(`Rule: ${rule.text} ${note}`);
@@ -8305,6 +8316,196 @@ Reply with only this JSON: {"hint":"..."}`;
       if (!d.open) d.showModal(); curtain(me, `${them} has said something. ${me}, you play ${c.name}.`, `I'm ${me}`, act);
     });
   }
+
+  // ---------- online: rooms and a leaderboard, only where claude.ai can store shared data ----------
+  // Everyone writes only their own entries: board/<me>, rooms/<me> (one I host), seats/<me> (where I'm sitting).
+  // Everything read back was written by someone else's page, so it's checked here and only ever shown as text.
+  const ROOM_MAX = 8, ROOM_AGE = 3 * 36e5, AWAY = 12 * 6e4, BOARD_DAYS = 14;
+  let NET = null, netReady = null, netErr = "", netSlow = false, netSubs = [], netChain = {}, netQueue = Promise.resolve(), netTries = 0, boardView = "Today", roomSet = null, roomSeen = "", onHeld = false, onDirty = false, onGone = 0;
+  const netPending = new Set();
+  const onl = () => { const o = store.get("hyg.online", null); return { name: oneLine(o && typeof o === "object" && typeof o.name === "string" ? o.name : "", 16) }; };
+  const isNum = (v) => typeof v === "number" && Number.isFinite(v), num = (v, a, b) => (isNum(v) ? clamp(Math.round(v), a, b) : a), idOK = (v) => typeof v === "string" && v.length > 0 && v.length < 200;
+  const nick = (v) => oneLine(typeof v === "string" ? v : "", 16) || "Someone", outcomeOK = (v) => (typeof v === "string" && Object.hasOwn(OUTCOME_LABEL, v) ? v : "unresolved"), when5 = () => Math.floor(Date.now() / 3e5) * 3e5; // times are shared to the nearest five minutes
+  const readSeat = (id, x) => ({ id, name: nick(x.name), room: idOK(x.room) ? x.room : "", rid: idOK(x.rid) ? x.rid : "", g: idOK(x.g) ? x.g : "", st: x.st === "talk" || x.st === "done" ? x.st : "in", t: num(x.t, 0, 100), n: num(x.n, 0, 99), o: num(x.o, 0, 100), e: outcomeOK(x.e), c: x.c === true, at: isNum(x.at) ? x.at : 0 });
+  const readRoom = (id, x) => {
+    const sc = x.sc && typeof x.sc === "object" ? x.sc : {}, ok = OFF.ids.includes(sc.lib) && INTENSITIES.some((i) => i.id === sc.diff) && idOK(x.g);
+    return { id, rid: idOK(x.rid) ? x.rid : "", name: nick(x.name), g: ok ? x.g : "", sc: ok ? { lib: sc.lib, diff: sc.diff, start: num(sc.start, 5, 95) } : null, ai: x.ai === true, at: isNum(x.at) ? x.at : 0 };
+  };
+  const readBoard = (id, x) => { const days = {}; for (const [k, v] of Object.entries(x.d && typeof x.d === "object" ? x.d : {}).slice(0, 40)) if (/^\d{4}-\d\d?-\d\d?$/.test(k) && v && typeof v === "object") days[k] = { o: num(v.o, 0, 100), k: v.k === 1 ? 1 : 0, x: v.x === 1 ? 1 : 0, e: outcomeOK(v.e) }; return { id, name: nick(x.name), d: days }; };
+  const readDoc = (read, d) => { try { return d.exists ? read(d.id, d.data() || {}) : null; } catch { return null; } }; // one broken entry only loses itself
+  // scores for rounds I've finished here, kept so they can be sent again and a second go can't replace the first
+  const onDone = () => { const o = store.get("hyg.onres", null); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; };
+  const keepDone = (g, v) => store.set("hyg.onres", Object.fromEntries([...Object.entries(onDone()), [g, v]].slice(-20)));
+  function netStart() {
+    if (STANDALONE || !window.claude) return (netReady = Promise.resolve());
+    return (netReady = (async () => {
+      try {
+        const [db, user] = await Promise.all([window.claude.use("db"), window.claude.use("user")]), me = db && user ? await user.id() : null; if (!db || !idOK(me)) return;
+        let owner = false; try { owner = !!(await user.isOwner()); } catch {}
+        NET = { db, me, owner, rooms: [], seats: [], board: [], got: {} }; $("t-online").hidden = false;
+        if (S.scenario && S.scenario.online) netListen();
+        window.addEventListener("pointerdown", () => { onHeld = true; }, true); for (const n of ["pointerup", "pointercancel"]) window.addEventListener(n, () => setTimeout(() => { onHeld = false; if (onDirty) drawOnline(); }), true); // a redraw between press and release would swallow the click
+        setInterval(() => { if (S.screen === "online") drawOnline(); }, 60000);
+      } catch {}
+    })());
+  }
+  const netSynced = () => !!NET && !!NET.got.rooms && !!NET.got.seats;
+  function netListen() {
+    if (!NET || netSubs.length) return; netErr = ""; netSlow = false; NET.got = {};
+    const timer = setTimeout(() => { netSlow = true; drawOnline(); }, 10000);
+    const sub = (name, read) => NET.db.collection(name).limit(1000).onSnapshot((s) => {
+      NET[name] = s.docs.map((d) => readDoc(read, d)).filter(Boolean); if (!s.metadata || !s.metadata.fromCache) NET.got[name] = true;
+      if (netSynced() && NET.got.board) { clearTimeout(timer); netSlow = false; netTries = 0; }
+      if (netSynced()) { flushDone(); tidySeat(); }
+      drawOnline(); if (S.screen === "talk" && S.scenario && S.scenario.online) renderRuleBar();
+    }, () => {
+      clearTimeout(timer); netStop(); netErr = "The connection to the other players was lost."; drawOnline(); if (S.screen === "talk" && S.scenario && S.scenario.online) renderRuleBar();
+      if (netTries++ < 5) setTimeout(() => { if (netErr) { netListen(); drawOnline(); } }, 15000);
+    });
+    netSubs = ["rooms", "seats", "board"].map((n) => sub(n, { rooms: readRoom, seats: readSeat, board: readBoard }[n]));
+  }
+  function netStop() { const l = netSubs; netSubs = []; l.forEach((f) => { try { f(); } catch {} }); }
+  // one write at a time for each entry, in order. make(current) gives the new entry, null to delete it, or undefined to leave it alone
+  function netEdit(coll, make) {
+    const once = async (fn) => { try { return await fn(); } catch (e) { if (!e || e.code !== "unavailable") throw e; await wait(400 + Math.random() * 600); return fn(); } };
+    const go = async () => { const ref = NET.db.doc(`${coll}/${NET.me}`), was = await once(() => ref.get()), next = make(was.exists ? was.data() || {} : null); if (next === undefined || (next === null && !was.exists)) return; await once(() => (next ? ref.set(next) : ref.delete())); };
+    return (netChain[coll] = (netChain[coll] || Promise.resolve()).catch(() => {}).then(go));
+  }
+  const netWrite = (coll, data) => netEdit(coll, () => data);
+  const netWhy = (e) => (e && e.code === "invalid_argument" ? "This page wouldn't let you save that. If it was shared with you as view-only, ask whoever shared it to make you a contributor." : e && e.code === "quota_exceeded" ? "The shared space for this page is full, so nothing new can be saved." : e && e.code === "resource_exhausted" ? "Too many updates at once. Wait a moment and try again." : "That didn't save. Check your connection and try again.");
+  // actions run one after another, so a click right after another change isn't lost. Pressing the same button twice counts once
+  function netTry(key, fn) {
+    if (netPending.has(key)) return; netPending.add(key); const say = (t) => { if ($("on-status")) $("on-status").textContent = t; };
+    netQueue = netQueue.then(async () => { say(""); try { await Promise.race([fn(), wait(15000).then(() => { throw { code: "unavailable" }; })]); } catch (e) { say(netWhy(e)); } finally { netPending.delete(key); drawOnline(); } });
+  }
+  // for "Delete everything": takes my entries out of the shared data too. false if something might still be there
+  async function netErase() { await Promise.race([netReady, wait(11000)]); if (!NET) return STANDALONE || !onl().name; try { await Promise.race([Promise.all(["board", "seats", "rooms"].map((c) => netWrite(c, null))), wait(8000).then(() => { throw 0; })]); return true; } catch { return false; } }
+
+  const fresh = (x) => Math.abs(Date.now() - x.at) < ROOM_AGE, quiet = (s) => Date.now() - s.at > AWAY;
+  const mySeat = () => { const s = NET && NET.seats.find((x) => x.id === NET.me); return s && s.room ? s : null; };
+  const roomFor = (s) => (s && NET.rooms.find((r) => r.id === s.room && r.rid === s.rid && fresh(r))) || null, myRoom = () => roomFor(mySeat());
+  const seatsOf = (r) => NET.seats.filter((s) => s.room === r.id && s.rid === r.rid && fresh(s)).sort((a, b) => a.name.localeCompare(b.name));
+  const here = (r) => seatsOf(r).filter((s) => !(s.st === "talk" && quiet(s))).length;
+  const seatDoc = (x) => ({ name: onl().name || "Someone", room: "", rid: "", g: "", st: "in", t: 0, n: 0, o: 0, e: "unresolved", c: false, ...x, at: when5() });
+  // changes my seat only if I'm still in that round and haven't already finished it, maybe on another device
+  const seatInRound = (r, x) => netEdit("seats", (was) => { const s = was && readSeat(NET.me, was); if (!s || s.room !== r.id || s.rid !== r.rid) return; if (s.g === r.g && s.st === "done") { if (!onDone()[r.g]) keepDone(r.g, { t: s.t, n: s.n, o: s.o, e: s.e, c: s.c }); return; } return seatDoc({ room: r.id, rid: r.rid, g: r.g, ...x }); });
+  let flushing = "";
+  function flushDone() { // a finished score that hasn't reached the room yet
+    const r = myRoom(), s = mySeat(), v = r && r.g ? onDone()[r.g] : null; if (!v || flushing === r.g || (s.g === r.g && s.st === "done")) return; flushing = r.g;
+    seatInRound(r, { ...v, st: "done" }).then(() => { flushing = ""; }, (e) => { FX.toast(`Your score hasn't reached the room yet. ${netWhy(e)}`); }); // tried again the next time Play online is opened
+  }
+  function tidySeat() { // the room I was in has closed: leave, once it's certain
+    const s = mySeat(); if (!s || roomFor(s)) { onGone = 0; return; } if (onGone) return;
+    onGone = setTimeout(() => { onGone = 0; const x = mySeat(); if (!x || roomFor(x) || !netSynced() || netPending.size) return; netEdit("seats", (was) => (was && was.rid === x.rid ? null : undefined)).catch(() => {}); if (S.screen === "online") $("on-live").textContent = "That room has closed."; else FX.toast("The room you were in has closed."); }, 4000);
+  }
+
+  function openOnline() { flushing = ""; netTries = 0; netErr = ""; netListen(); renderOnline(); show("online"); if (netSynced()) flushDone(); boardDaily(); }
+  // redraws what changed, without taking the keyboard focus away
+  function drawOnline() {
+    if (onHeld) { onDirty = true; return; } onDirty = false;
+    const r = NET && myRoom(), s = NET && mySeat(), k = r && r.g && s.g !== r.g && !onDone()[r.g] ? r.g : "";
+    if (k && k !== roomSeen) { roomSeen = k; if (S.screen === "online" && $("on-live")) $("on-live").textContent = "A new round has started."; else FX.toast(`A new round has started in ${r.id === NET.me ? "your" : r.name + "'s"} room. Open Play online to join in.`); }
+    if (S.screen !== "online" || !$("on-rooms")) return;
+    const at = document.activeElement, id = at && at.id, list = $("on-list"), inside = at && at.closest("#on-rooms, #on-board");
+    if (at && at.matches("#on-rooms select") && r && list) { list.replaceWith(standings(r).ol); at.onblur = () => setTimeout(drawOnline); drawBoard(); return; } // redrawing would close the menu they have open
+    drawRooms(); drawBoard();
+    if (inside && !document.contains(at)) { const to = $(id) && !$(id).disabled ? $(id) : $("on-roomhead"); to.focus({ preventScroll: true }); }
+  }
+  function renderOnline() {
+    const box = $("online-body"), st = el("p", "err"), live = el("span", "sr"); st.id = "on-status"; st.setAttribute("role", "alert"); live.id = "on-live"; live.setAttribute("role", "status"); box.replaceChildren(el("h2", null, "Play online"));
+    const f = el("label", "field"), inp = el("input"); inp.type = "text"; inp.id = "on-name"; inp.maxLength = 16; inp.autocomplete = "off"; inp.value = onl().name; inp.placeholder = "Pick a nickname"; f.htmlFor = inp.id; f.append(el("span", "label", "Your name to other players"), inp);
+    inp.onchange = () => { const n = oneLine(inp.value, 16); if (!n) { inp.value = onl().name; return; } if (n === onl().name) return; store.set("hyg.online", { name: n }); inp.value = n; st.textContent = ""; netTry("name", async () => { for (const c of ["seats", "rooms", "board"]) await netEdit(c, (was) => (was ? { ...was, name: n } : undefined)); }); };
+    const rooms = el("div", "sect"), board = el("div", "sect"), more = el("details"); rooms.id = "on-rooms"; board.id = "on-board";
+    more.append(el("summary", null, "What other people can see"), el("p", "muted", "Everyone this page is shared with can see the name you type here. In a room, they also see your tension and number of replies as you play, then your score, how it ended, and whether you played with Claude or the built-in partner. On the leaderboard, they see your daily scores, how those ended, whether you kept the rule and whether relaxed mode was on."), el("p", "muted", "Entries show roughly when you played and are tied to your claude.ai account, so a nickname doesn't make you anonymous. Nobody sees what you write in a conversation. Leaving a room or the leaderboard deletes your entry."));
+    box.append(el("p", "muted", "Play with other people this page has been shared with. They never see what you write."), more, f, st, live, rooms, board); drawRooms(); drawBoard();
+  }
+  const needName = () => { const n = oneLine($("on-name").value, 16); if (!n) { $("on-status").textContent = "Pick a name first."; $("on-name").focus(); return false; } if (n !== onl().name) store.set("hyg.online", { name: n }); return true; };
+  const act = (id, label, cls, fn, aria) => { const b = mk(label, cls, () => netTry(id, fn), aria); b.id = id; return b; }, named = (b) => { const go = b.onclick; b.onclick = (e) => { if (needName()) go.call(b, e); }; return b; };
+  function standings(r) {
+    const l = seatsOf(r), now = l.filter((s) => s.g === r.g), done = now.filter((s) => s.st === "done").sort((a, b) => b.o - a.o), ol = el("ol", "partylist"), you = (s) => (s.id === NET.me ? " (you)" : ""), line = (a, b) => { const li = el("li"); li.append(el("strong", null, a), el("span", "muted", b)); ol.append(li); }; ol.id = "on-list";
+    const going = now.filter((s) => s.st === "talk"), talking = going.filter((s) => !quiet(s)), away = going.filter(quiet), off = l.filter((s) => s.g !== r.g), waiting = off.filter((s) => !r.g || Date.now() - r.at < AWAY);
+    done.forEach((s) => line(`${done.filter((x) => x.o > s.o).length + 1}. ${s.name}${you(s)}: ${s.o} (${letterFor(s.o)})`, `${OUTCOME_LABEL[s.e]} · ${s.n} ${s.n === 1 ? "reply" : "replies"}${s.c ? "" : " · built-in partner"}`));
+    talking.forEach((s) => line(s.name + you(s), `Still talking · tension ${s.t} · ${s.n} ${s.n === 1 ? "reply" : "replies"}`)); away.forEach((s) => line(s.name + you(s), "Away")); off.forEach((s) => line(s.name + you(s), r.g ? "Hasn't started yet" : "Ready"));
+    return { ol, done, talking, waiting };
+  }
+  function drawRooms() {
+    const box = $("on-rooms"), r = myRoom(); if (!box) return; const h = el("h3", null, r ? (r.id === NET.me ? "Your room" : `${r.name}'s room`) : "Rooms"); h.id = "on-roomhead"; h.tabIndex = -1; box.replaceChildren(h);
+    if (netErr) { const b = mk("Connect again", "btn sm", () => { netErr = ""; netListen(); drawOnline(); }); b.id = "on-again"; box.append(el("p", null, netErr), row2(b)); return; }
+    if (!netSynced()) { box.append(el("p", "muted", netSlow ? "Can't reach the other players right now. Still trying." : "Looking for rooms…")); return; } // nothing to press until it's clear whether I already have a room
+    if (r) return drawRoom(box, r);
+    const w = (roomSet ||= { group: "Any", diff: "Mild", ai: true }), open = NET.rooms.filter((x) => fresh(x) && x.id !== NET.me && seatsOf(x).some((s) => s.id === x.id)), ul = el("ul", "partylist");
+    open.forEach((x) => { const n = here(x), li = el("li"), b = named(act("join-" + x.id, n >= ROOM_MAX ? "Full" : "Join", "btn sm", () => joinRoom(x), `${n >= ROOM_MAX ? "Full:" : "Join"} ${x.name}'s room`)); b.disabled = n >= ROOM_MAX; li.append(el("strong", null, `${x.name}'s room`), el("span", "muted", `${n} ${n === 1 ? "player" : "players"}${x.g ? " · playing now" : " · waiting to start"}`), b); ul.append(li); });
+    box.append(open.length ? ul : el("p", "muted", "No open rooms right now."));
+    box.append(row2(named(act("room-new", "Open a room", "btn", async () => { const rid = uid(); await netWrite("rooms", { rid, name: onl().name, g: "", sc: null, ai: w.ai, at: when5() }); await netWrite("seats", seatDoc({ room: NET.me, rid })); }))), el("small", "muted", `Up to ${ROOM_MAX} people play the same conversation at the same time, and see each other's tension as they go.`));
+  }
+  async function joinRoom(x) {
+    const r = NET.rooms.find((y) => y.id === x.id && y.rid === x.rid); if (!r) { $("on-status").textContent = "That room has closed."; return; } if (here(r) >= ROOM_MAX) { $("on-status").textContent = "That room just filled up."; return; }
+    await netWrite("rooms", null); await netWrite("seats", seatDoc({ room: r.id, rid: r.rid })); flushing = "";
+  }
+  async function leaveRoom() { await netWrite("seats", null); await netWrite("rooms", null); }
+  const roomScene = (r) => { const diff = INTENSITIES.find((d) => d.id === r.sc.diff); return withSeed(r.g, () => OFF.sceneFrom(r.sc.lib, { diff, start: r.sc.start })); }; // the same name and age for everyone
+  function drawRoom(box, r) {
+    const me = mySeat(), host = r.id === NET.me, w = (roomSet ||= { group: "Any", diff: "Mild", ai: true }), x = standings(r);
+    if (r.g) {
+      const sc = roomScene(r), c = el("div", "focuscard storycard"), mine = me.g === r.g ? me.st : "in";
+      c.append(el("span", "label", "This round"), el("strong", null, sc.title), el("p", null, sc.situation), el("p", null, `Your goal: ${sc.goal}`), el("p", "muted", `You'll be talking to ${sc.character.name}, ${lowRole(sc.character.role)} · ${r.sc.diff}${r.ai ? "" : " · built-in partner"}`));
+      if (mine !== "done" && !onDone()[r.g]) c.append(row2(act("room-go", mine === "talk" ? "Start over" : "Start", "btn", () => playRoom(r)))); else if (mine !== "done") c.append(el("p", "muted", "Your score is still on its way.")); box.append(c);
+      if (x.done.length > 1 && !x.talking.length && !x.waiting.length) { const top = x.done.filter((s) => s.o === x.done[0].o); box.append(el("p", null, top.length > 1 ? `A tie at ${top[0].o} between ${top.map((s) => s.name).join(" and ")}.` : `${top[0].name} wins this round with ${top[0].o}.`)); }
+    } else box.append(el("p", "muted", host ? "Start when everyone's here. People find this room under Play online." : `Waiting for ${r.name} to start.`));
+    box.append(x.ol);
+    if (host) {
+      const g = el("div", "partyrow"), pick = (id, label, opts, val, set) => { const l = el("label", "field"), s = el("select"); s.id = id; opts.forEach(([v, n]) => { const o = el("option", null, n); o.value = v; o.selected = v === val; s.append(o); }); s.onchange = () => set(s.value); l.htmlFor = id; l.append(el("span", "label", label), s); g.append(l); };
+      pick("room-place", "Where it happens", [["Any", "Anywhere"], ...[...new Set(OFF.ids.map(placeOf))].map((p) => [p, p])], w.group, (v) => { w.group = v; }); pick("room-diff", "Difficulty", INTENSITIES.map((d) => [d.id, d.id]), w.diff, (v) => { w.diff = v; }); pick("room-ai", "Played by", [["1", "Claude"], ["", "Built-in partner"]], w.ai ? "1" : "", (v) => { w.ai = !!v; });
+      box.append(g, row2(act("room-start", !r.g ? "Start the round" : x.talking.length || x.waiting.length ? "Start a new round now" : "Next round", r.g ? "btn ghost" : "btn", () => newRound(r, w)))); if (r.g && x.talking.length) box.append(el("small", "muted", "Someone is still talking. Starting now means their score won't count."));
+    }
+    box.append(row2(act("room-leave", host ? "Close the room" : "Leave the room", "btn ghost sm", leaveRoom)));
+  }
+  async function newRound(r, w) {
+    const all = OFF.ids.filter((id) => w.group === "Any" || placeOf(id) === w.group); w.used ||= []; let pool = all.filter((id) => !w.used.includes(id)); if (!pool.length) { const last = w.used[w.used.length - 1]; pool = all.filter((id) => id !== last); w.used = []; }
+    const lib = any(pool), diff = INTENSITIES.find((d) => d.id === w.diff) || INTENSITIES[1]; w.used.push(lib);
+    await netWrite("rooms", { rid: r.rid, name: onl().name || "Someone", g: uid(), sc: { lib, diff: diff.id, start: Math.round((diff.start[0] + diff.start[1]) / 2) }, ai: w.ai, at: when5() });
+  }
+  async function playRoom(r) {
+    const claude = r.ai && (await claudeHere()), sc = roomScene(r); await seatInRound(r, { st: "talk", t: sc.startTension, c: !!claude });
+    const now = myRoom(); if (S.screen !== "online" || busy || onDone()[r.g] || !now || now.g !== r.g) return;
+    sc.offline = !claude; sc.swap = true; sc.online = { rid: r.rid, g: r.g }; S.scenario = sc; S.endless = null; S.drill = null; startTalk();
+  }
+  const roundOn = (sc) => { const r = NET && sc && sc.online ? myRoom() : null; return r && r.rid === sc.online.rid && r.g === sc.online.g ? r : null; };
+  // after each exchange, so the others can follow along
+  function roomTick() { const sc = S.scenario, r = roundOn(sc); if (r && !onDone()[r.g]) seatInRound(r, { st: "talk", t: S.tension, n: repliesSoFar(), c: !sc.offline }).catch(() => {}); }
+  function roomDone(R, g) {
+    const at = R.scenario.online; if (R.rewound || onDone()[at.g]) return;
+    keepDone(at.g, { t: num(R.tensionHistory[R.tensionHistory.length - 1], 0, 100), n: R.turns.filter((t) => t.who === "you").length, o: num(g.overall, 0, 100), e: outcomeOK(R.ended.outcome), c: !R.scenario.offline }); if (netSynced()) flushDone();
+  }
+  function roomCard() { const c = el("div", "focuscard storycard"), over = netSynced() && !roundOn(S.scenario); c.append(el("span", "label", "Room"), el("strong", null, over ? "The room has moved on" : "See how everyone did"), el("p", null, over ? "The room closed or a new round began before you finished, so this score isn't in the standings. It still counts toward your own progress." : "Your first finished score is the one that counts."), row2(mk(over ? "Play online" : "Back to the room", "btn sm", openOnline))); return c; }
+  function raceText(sc) { // what the bar above the reply box says
+    const r = roundOn(sc); if (netErr) return { note: "Lost touch with the room. Keep going: your score will be sent when you're back online." }; if (!netSynced()) return { note: "Connecting to the room…" };
+    return r ? { list: seatsOf(r).filter((s) => s.id !== NET.me && s.g === r.g && !(s.st === "talk" && quiet(s))) } : { note: "The room has moved on, so this score won't be in its standings. You can still finish." };
+  }
+
+  // the leaderboard: daily challenge scores, for people who choose to be on it. Being on it means having an entry, so any device can see it and take it off
+  const onBoard = () => !!NET && NET.board.some((p) => p.id === NET.me);
+  function postBoard(join) {
+    return netEdit("board", (was) => {
+      if (!was && !join) return; const there = was ? readBoard(NET.me, was).d : {}, keep = new Set(lastDays(BOARD_DAYS)), mine = {}; let news = !was;
+      for (const [k, v] of Object.entries(getDaily())) if (keep.has(k) && !there[k]) { mine[k] = { o: num(v.o, 0, 100), k: v.k ? 1 : 0, x: v.x ? 1 : 0, e: outcomeOK(v.e) }; news = true; } // a score already posted from another device came first, so it stays
+      return news ? { name: onl().name || nick(was && was.name), d: Object.fromEntries(Object.entries({ ...mine, ...there }).filter(([k]) => keep.has(k))), at: when5() } : undefined;
+    });
+  }
+  const lastDays = (n) => { const d = new Date(); return Array.from({ length: n }, (_, i) => dayKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() - i, 12))); };
+  function boardDaily() { if (NET) postBoard(false).catch((e) => FX.toast(`Your daily score hasn't reached the leaderboard yet. ${netWhy(e)}`)); } // also sends anything that failed earlier
+  function drawBoard() {
+    const box = $("on-board"); if (!box) return; const pick = el("div", "chips"), days = boardView === "Today" ? lastDays(1) : boardView === "Yesterday" ? lastDays(2).slice(1) : lastDays(7), on = onBoard(); box.replaceChildren(el("h3", null, "Daily challenge leaderboard")); if (netErr) return;
+    pick.setAttribute("role", "radiogroup"); pick.setAttribute("aria-label", "Which days to show"); ["Today", "Yesterday", "Last 7 days"].forEach((v, i) => pick.append(chip("bview", v, "bview-" + i, v === boardView, v, "", () => { boardView = v; drawBoard(); $("bview-" + i).focus(); }).lab)); box.append(pick);
+    const rows = NET.board.map((p) => { const l = days.map((k) => p.d[k]).filter(Boolean); return { id: p.id, name: p.name, n: l.length, o: l.reduce((a, v) => a + v.o, 0), k: l.filter((v) => v.k).length, x: l.some((v) => v.x) }; }).filter((p) => p.n).sort((a, b) => b.o - a.o || a.name.localeCompare(b.name)), ol = el("ol", "partylist");
+    rows.forEach((p, i) => {
+      if (i >= 50 && p.id !== NET.me) return; const li = el("li"); li.append(el("strong", null, `${rows.filter((x) => x.o > p.o).length + 1}. ${p.name}${p.id === NET.me ? " (you)" : ""}: ${p.o}`), el("span", "muted", (days.length > 1 ? `${p.n} ${p.n === 1 ? "day" : "days"} · rule kept ${p.k} ${p.k === 1 ? "time" : "times"}` : p.k ? "Kept the rule" : "Missed the rule") + (p.x ? " · relaxed mode" : "")));
+      if (NET.owner && p.id !== NET.me) { const sure = onSure === p.id, b = mk(sure ? "Click again to remove" : "Remove", "btn ghost sm", () => { if (onSure !== p.id) { onSure = p.id; drawBoard(); $("drop-" + p.id).focus({ preventScroll: true }); return; } onSure = ""; netTry(b.id, () => NET.db.doc(`board/${p.id}`).delete()); }, `${sure ? "Click again to remove" : "Remove"} ${p.name} from the leaderboard`); b.id = "drop-" + p.id; li.append(b); } ol.append(li);
+    });
+    box.append(rows.length ? ol : el("p", "muted", NET.got.board ? "No scores here yet." : "Loading scores…")); if (!NET.got.board) return;
+    box.append(row2(on ? act("board-join", "Take me off the leaderboard", "btn ghost sm", () => netWrite("board", null)) : named(act("board-join", "Put me on the leaderboard", "btn sm", () => postBoard(true)))), el("small", "muted", on ? "Your daily scores are added as you play. Taking yourself off deletes them from here." : "Adds your daily scores from the last two weeks, and new ones as you play."));
+  }
+  let onSure = "";
 
   // ---------- prep sheets: one page to bring to a real conversation ----------
   const PREP = [
@@ -8541,7 +8742,8 @@ Reply with only this JSON, every value a string (use \\n between questions):
     if (got > old) { stars[sk] = got; store.set("hyg.stars", stars); const n = (got - old) * STAR_XP; parts.push([`${got - old} new star${got - old === 1 ? "" : "s"}`, n]); gain += n; }
     const story = sc.story ? recordStory(R, g) : null;
     if (sc.duel) recordDuel(R, g);
-    if (sc.daily) { R.dailyNote = recordDaily({ ...R, xpRound: given }, g); if (R.dailyNote && R.dailyNote.first) { parts.push(["Daily challenge", DAILY_XP]); gain += DAILY_XP; } }
+    if (sc.online) roomDone(R, g);
+    if (sc.daily) { R.dailyNote = recordDaily({ ...R, xpRound: given }, g); if (R.dailyNote && R.dailyNote.first) { parts.push(["Daily challenge", DAILY_XP]); gain += DAILY_XP; boardDaily(); } }
     if (sc.boss) recordBoss({ ...R, xpRound: given }, g);
     const people = recordPeople({ ...R, xpRound: given }, g);
     for (const x of people.xp) { parts.push(x); gain += x[1]; }
@@ -8742,7 +8944,7 @@ overall is 0-100.`;
       if (!R.tutorial) {
         const hist = store.get("hyg.history", []);
         hist.unshift({
-          title: sc.title, name: c.name, intensity: sc.intensity || R.intensity, overall: g.overall, letter: g.letter, date: Date.now(), scenario: sc,
+          title: sc.title, name: c.name, intensity: sc.intensity || R.intensity, overall: g.overall, letter: g.letter, date: Date.now(), scenario: sc.online ? { ...sc, online: undefined } : sc,
           factors: factorMap(g), engine: sc.offline ? "offline" : "claude", real: !!sc.real, drill: sc.drill || null, outcome: R.ended.outcome, hints: g.hintsUsed,
           rewound: R.rewound ? R.rewound.reply : null,
         });
@@ -8862,6 +9064,7 @@ overall is 0-100.`;
     if (!S.tutorial && sc.duel) box.append(duelCard(sc.duel, myResult(false)));
     if (!S.tutorial && sc.boss) box.append(bossCard());
     if (!S.tutorial && sc.daily) box.append(dailyCard());
+    if (!S.tutorial && sc.online && NET) box.append(roomCard());
     if (canWatch(sc)) { const c = el("div", "focuscard storycard"); c.append(el("span", "label", "Compare notes"), el("p", null, "See how an expert handles the same scene, move by move."), row2(mk("Watch an expert", "btn ghost sm", () => openWatch("results")))); box.append(c); }
     if (!S.tutorial) box.append(shareCard());
     const xc = S.tutorial ? null : xpCard();
@@ -10346,7 +10549,7 @@ Reply with only this JSON:
     $("watch-back").onclick = () => closeWatch();
     $("boss-back").onclick = () => show("title");
     $("bolt-back").onclick = () => { if (B || !$("bolt-calm")) openBolt(); else show("title"); };
-    $("t-duel").onclick = () => openDuels(); $("t-daily").onclick = openDaily; $("t-party").onclick = openParty;
+    $("t-duel").onclick = () => openDuels(); $("t-daily").onclick = openDaily; $("t-party").onclick = openParty; $("t-online").onclick = openOnline; $("online-back").onclick = () => show("title");
     $("awards-back").onclick = () => openProgress(); $("daily-back").onclick = () => show("title"); $("party-back").onclick = () => show("title");
     $("facedlg").addEventListener("cancel", (e) => e.preventDefault()); $("facedlg").addEventListener("close", () => { if (faceDone) faceDone(); });
     $("build-back").onclick = buildBack;
@@ -10440,6 +10643,7 @@ Reply with only this JSON:
     else if (S.screen === "duel") openDuels();
     else if (S.screen === "party") openParty();
     else if (S.screen === "daily") openDaily();
+    else if (S.screen === "online") show("title");
     else if (S.screen === "awards") openAwards();
     else if (S.screen === "watch" && S.scenario) { if (S.report) { renderResults(); show("results"); } else { renderBrief(); show("brief"); } }
     else if (S.screen === "boss") openBoss();
@@ -10451,7 +10655,7 @@ Reply with only this JSON:
 
     try { localStorage.removeItem("hyg.restored"); } catch {} // it started, so what was restored is fine
     if (restoreNews) { FX.toast(restoreNews); restoreNews = ""; }
-    readHash(true);
+    readHash(true); netStart();
     window.claude?.hot?.snapshot?.(() => (P ? { ...S, party0: P } : S));
   }
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});

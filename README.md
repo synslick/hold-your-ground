@@ -19,6 +19,7 @@ Practice difficult conversations. Someone is upset with you, and you talk your w
 - **Challenge links** to send a friend the scene you just played
 - **A daily challenge**: the same scene and rule for everyone each day, with a calendar
 - **Play together on one device**: take turns, team up, or have one person play the other side
+- **Online rooms and a daily leaderboard**, in the claude.ai version only
 - **105 awards**, a few of them hidden
 - **Prep sheets** for a real conversation you have coming up
 - **Comfort settings**: text size, easier lettering, high contrast, reduced motion, and a relaxed mode with no timers
