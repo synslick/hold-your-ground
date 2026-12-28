@@ -598,6 +598,52 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 .quests li b { font-variant-numeric: tabular-nums; }
 .quests li.done { border-color: var(--calm); } .quests li.done .xpbar i { background: var(--calm); }
 
+/* Stars, the journey map, worlds and first steps */
+.chips:not(.intensity) .chip small { margin-left: 6px; }
+.stars { color: color-mix(in srgb, var(--warn) 78%, var(--ink)); letter-spacing: .08em; font-size: 1.05rem; white-space: nowrap; }
+.starline { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; margin: 0; }
+.unlock { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 12px; border: 1px dashed var(--tier, var(--accent)); }
+.unlock .btn { margin-left: auto; }
+.swatch { display: inline-block; flex: none; width: 14px; height: 14px; border-radius: 50%; margin-right: 6px; vertical-align: -2px; background: linear-gradient(135deg, hsl(var(--h) 85% 68%), hsl(var(--h) 70% 38%)); }
+.map { list-style: none; margin: 6px 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px 10px; }
+.map li { position: relative; grid-column: var(--c5); grid-row: var(--r5); }
+.map li::before { content: ""; position: absolute; z-index: 0; border: 0 dashed color-mix(in srgb, var(--muted) 55%, transparent); }
+.map li[data-d5="right"]::before { left: 50%; top: 32px; width: calc(100% + 10px); border-top-width: 3px; }
+.map li[data-d5="left"]::before { right: 50%; top: 32px; width: calc(100% + 10px); border-top-width: 3px; }
+.map li[data-d5="down"] :is(.nm, small) { background: var(--surface); } /* the path passes behind these */
+.map li[data-d5="down"]::before { left: calc(50% - 1.5px); top: 32px; height: calc(100% + 18px); border-left-width: 3px; }
+.node { position: relative; z-index: 1; display: grid; justify-items: center; align-content: start; gap: 4px; width: 100%; height: 100%; padding: 4px 2px; border: 0; border-radius: 14px; background: none; color: var(--ink); cursor: pointer; }
+.disc { display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: conic-gradient(var(--warn) var(--p), var(--sunken) 0); transition: transform .2s var(--ease); }
+.disc i { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--surface); font-style: normal; font-size: 1.4rem; }
+.node:hover .disc { transform: scale(1.06); }
+.node[aria-pressed="true"] .disc { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--accent); }
+.node .nm { padding: 0 4px; border-radius: 6px; font-size: .82rem; font-weight: 600; line-height: 1.2; }
+.node small { padding: 0 4px; border-radius: 6px; color: var(--muted); font-size: .76rem; }
+.node.full .disc i { background: color-mix(in srgb, var(--warn) 22%, var(--surface)); }
+.place { padding: 14px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface-2); }
+.place ul { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 6px; }
+.place li { display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center; }
+.firststeps { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.firstlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.firstlist li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 34px; }
+.firstlist .sr { position: absolute; }
+.firstlist .tick { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--line); font-weight: 800; font-size: .85rem; }
+.firstlist .done .tick { border-color: var(--calm); background: var(--calm); color: var(--surface); }
+.firstlist .done { color: var(--muted); }
+body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: hsl(var(--wh) 68% 34%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: hsl(var(--wh) 85% 74%); } }
+:root[data-theme="dark"] body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: hsl(var(--wh) 85% 74%); }
+@media (max-width: 560px) {
+  .map { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .map li { grid-column: var(--c3); grid-row: var(--r3); }
+  .map li[data-d5]::before { left: auto; right: auto; top: 32px; width: auto; height: auto; border-width: 0; }
+  .map li[data-d3="right"]::before { left: 50%; width: calc(100% + 10px); border-top-width: 3px; }
+  .map li[data-d3="left"]::before { right: 50%; width: calc(100% + 10px); border-top-width: 3px; }
+  .map li[data-d5] :is(.nm, small) { background: none; }
+  .map li[data-d3="down"] :is(.nm, small) { background: var(--surface); }
+  .map li[data-d3="down"]::before { left: calc(50% - 1.5px); height: calc(100% + 18px); border-left-width: 3px; }
+}
+
 /* Seasonal events */
 .seasonchip { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); font-size: .9rem; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
 .seasonchip:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
@@ -774,6 +820,7 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
 
   <!-- SETUP -->
   <section id="scr-setup" class="wrap" style="gap:24px" hidden>
+    <div class="panel firststeps" id="firststeps" hidden></div>
     <div class="panel">
       <div class="seasonbanner" id="seasonbanner" hidden></div>
       <fieldset>
@@ -815,6 +862,16 @@ body.gfx-low .btn.ghost, body.gfx-low .search, body.gfx-low .hintbox, body.gfx-l
         <div class="chips" id="seasons"></div>
         <p class="muted" id="season-note" style="margin-top:10px;font-size:.88rem"></p>
       </fieldset>
+      <details class="elbox">
+        <summary><b>World</b> <span class="pill" id="world-count"></span></summary>
+        <div class="elbody"><p class="muted">Changes the background, particles and music. Earn ranks and stars to unlock more. Any world except Classic replaces the seasonal look.</p>
+          <div class="chips" id="worlds" role="radiogroup" aria-label="World"></div></div>
+      </details>
+      <details class="elbox">
+        <summary><b>Your coach</b> <span class="pill" id="coach-count"></span></summary>
+        <div class="elbody"><p class="muted">Gives your hints and leads the tutorial. Higher ranks bring new coaches.</p>
+          <div class="chips" id="coaches" role="radiogroup" aria-label="Your coach"></div></div>
+      </details>
       <div class="row">
         <button class="btn" id="gen">Generate a scenario <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
         <button class="btn ghost" id="gen-endless" type="button">Endless mode</button>
@@ -2442,10 +2499,12 @@ window.HYG_OFFLINE = (() => {
     let reach = 0, stirX = 0, stirY = 0, show = 0, pulse = 0, breath = 0, breathTarget = 0, lastInput = performance.now(), lastAuto = 0;
     let aurora = !!store.get("hyg.aurora", false);
     // seasonal particles: snow, fireflies or falling leaves
-    let seasonFx = null, seasonHue = null;
+    let seasonFx = null, seasonHue = null, lookRibbons = 0;
+    const COUNT = { fireflies: [34, 14], stars: [90, 36], rain: [90, 34], bubbles: [44, 18], embers: [60, 22], neon: [40, 16], gold: [54, 20] }; // [high, low]; everything else 70 and 26
+    const RISES = { bubbles: 1, embers: 1, neon: 1 }, FLOATS = { fireflies: 1, stars: 1 };
     const flakes = [];
     function newFlake(anywhere) {
-      return { x: Math.random() * W, y: anywhere || seasonFx === "fireflies" ? Math.random() * H : -12, s: 0.6 + Math.random() * 1.4, sp: Math.random(), ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4, hue: 8 + Math.random() * 38 };
+      return { x: Math.random() * W, y: anywhere || FLOATS[seasonFx] ? Math.random() * H : RISES[seasonFx] ? H + 12 : -12, s: 0.6 + Math.random() * 1.4, sp: Math.random(), ph: Math.random() * 6.28, rot: Math.random() * 6.28, vr: (Math.random() - 0.5) * 2.4, hue: 8 + Math.random() * 38 };
     }
     let crystal = null, crystalDark = null;
     function snowSprite() {
@@ -2465,7 +2524,7 @@ window.HYG_OFFLINE = (() => {
     function seedFlakes() {
       flakes.length = 0;
       if (!seasonFx || !W) return;
-      const n = st.quality === "high" ? (seasonFx === "fireflies" ? 34 : 70) : (seasonFx === "fireflies" ? 14 : 26);
+      const n = (COUNT[seasonFx] || [70, 26])[st.quality === "high" ? 0 : 1];
       for (let i = 0; i < n; i++) flakes.push(newFlake(true));
     }
     const convoScene = () => st.scene === "talk" || st.scene === "brief" || st.scene === "results";
@@ -2619,7 +2678,7 @@ window.HYG_OFFLINE = (() => {
       if (nebB) { g.globalAlpha = nebA ? mix : 1; g.drawImage(nebB, nx, ny, nw, nh); }
       g.globalAlpha = 1;
       // voice ribbons along the lower part of the window
-      const lines = st.quality === "high" ? (aurora && !convoScene() ? 5 : 3) : 2;
+      const lines = st.quality === "high" ? ((aurora || lookRibbons) && !convoScene() ? 5 : 3) : 2;
       // ribbons lean toward the pointer when it's near them
       const bendAt = (x, base) => {
         if (reach < 0.01) return 0;
@@ -2636,7 +2695,7 @@ window.HYG_OFFLINE = (() => {
           const y = base + env * amp * (Math.sin(x * k + drift * sp + i * 1.7) + 0.45 * Math.sin(x * k * 2.3 - drift * sp * 1.3)) + bendAt(x, base);
           x === 0 ? g.moveTo(x, y) : g.lineTo(x, y);
         }
-        g.strokeStyle = `hsla(${warm(hueNow, hueShown + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2 + (aurora && !convoScene() ? 0.12 : 0)})`;
+        g.strokeStyle = `hsla(${warm(hueNow, hueShown + i * 14)},85%,${dark ? 62 : 48}%,${(dark ? 0.2 : 0.18) + st.voice * 0.2 + ((aurora || lookRibbons) && !convoScene() ? 0.12 : 0)})`;
         g.lineWidth = 1.6 + st.voice * 1.2;
         g.stroke();
       }
@@ -2667,14 +2726,20 @@ window.HYG_OFFLINE = (() => {
         for (const p of flakes) {
           if (!reduceMotion) {
             if (seasonFx === "snow") { p.y += (16 + p.sp * 34) * dt; p.x += Math.sin(clock * 0.8 + p.ph) * 14 * dt; p.rot += p.vr * 0.25 * dt; }
-            else if (seasonFx === "leaves") { p.y += (24 + p.sp * 30) * dt; p.x += Math.sin(clock * 0.9 + p.ph) * 32 * dt; p.rot += p.vr * dt; }
+            else if (seasonFx === "rain") { p.y += (420 + p.sp * 320) * dt; p.x -= 40 * dt; }
+            else if (RISES[seasonFx]) { p.y -= (14 + p.sp * (seasonFx === "embers" ? 70 : 34)) * dt; p.x += Math.sin(clock * 1.1 + p.ph) * 16 * dt; p.rot += p.vr * 0.3 * dt; }
+            else if (seasonFx === "stars") { // fixed in the sky: pushed aside by the pointer, they drift back
+              if (p.hx == null) { p.hx = p.x; p.hy = p.y; }
+              const k = Math.min(1, dt * 0.9); p.x += (p.hx - p.x) * k; p.y += (p.hy - p.y) * k;
+            }
+            else if (seasonFx === "leaves" || seasonFx === "petals" || seasonFx === "gold") { p.y += (24 + p.sp * 30) * dt; p.x += Math.sin(clock * 0.9 + p.ph) * 32 * dt; p.rot += p.vr * dt; }
             else { p.x += Math.cos(clock * 0.4 + p.ph) * 16 * dt; p.y += Math.sin(clock * 0.33 + p.ph * 1.7) * 12 * dt; }
             if (reach > 0.01) {
               const dx = p.x - ptr.sx, dy = p.y - ptr.sy, d = Math.hypot(dx, dy) || 1;
               if (d < 120) { const k = (1 - d / 120) * reach; p.x += (dx / d) * 160 * k * dt; p.y += (dy / d) * 160 * k * dt; }
             }
-            if (p.y > H + 14) Object.assign(p, newFlake(false));
-            if (seasonFx === "fireflies") { if (p.x < -20) p.x = W + 10; if (p.x > W + 20) p.x = -10; if (p.y < -20) p.y = H + 10; if (p.y > H + 20) p.y = -10; }
+            if (RISES[seasonFx] ? p.y < -14 : p.y > H + 14) Object.assign(p, newFlake(false));
+            if (FLOATS[seasonFx]) { if (p.x < -20) p.x = W + 10; if (p.x > W + 20) p.x = -10; if (p.y < -20) p.y = H + 10; if (p.y > H + 20) p.y = -10; }
             else if (p.x < -30 || p.x > W + 30) p.x = Math.random() * W;
           }
           const px = p.x - par.x * p.s * 12, py = p.y - par.y * p.s * 12;
@@ -2690,9 +2755,34 @@ window.HYG_OFFLINE = (() => {
               g.drawImage(snowSprite(), -sz / 2, -sz / 2, sz, sz);
               g.restore();
             }
-          } else if (seasonFx === "leaves") {
+          } else if (seasonFx === "rain") {
+            g.globalAlpha = (dark ? 0.34 : 0.42) * dim;
+            g.strokeStyle = dark ? "hsl(210,70%,82%)" : "hsl(214,55%,52%)"; g.lineWidth = 0.6 + p.s * 0.5;
+            g.beginPath(); g.moveTo(px, py); g.lineTo(px + 1.5, py - 8 - p.s * 9); g.stroke();
+          } else if (seasonFx === "bubbles") {
+            g.globalAlpha = (dark ? 0.5 : 0.6) * dim;
+            g.strokeStyle = dark ? "hsl(186,80%,80%)" : "hsl(192,65%,42%)"; g.lineWidth = 1.2;
+            g.beginPath(); g.arc(px, py, p.s * 4, 0, Math.PI * 2); g.stroke();
+            g.beginPath(); g.arc(px, py, p.s * 2.4, Math.PI * 1.05, Math.PI * 1.45); g.stroke();
+          } else if (seasonFx === "stars") {
+            g.globalAlpha = (0.35 + 0.65 * Math.abs(Math.sin(clock * 0.7 + p.ph * 3))) * (dark ? 0.9 : 0.6) * dim;
+            g.fillStyle = dark ? "#ffffff" : "hsl(244,55%,56%)";
+            const a = p.s * 3.4, b = a * 0.24;
+            g.beginPath(); g.moveTo(px, py - a); g.lineTo(px + b, py - b); g.lineTo(px + a, py); g.lineTo(px + b, py + b); g.lineTo(px, py + a); g.lineTo(px - b, py + b); g.lineTo(px - a, py); g.lineTo(px - b, py - b); g.fill();
+          } else if (seasonFx === "embers") {
+            g.globalAlpha = (0.5 + 0.5 * Math.sin(clock * 3 + p.ph * 5)) * (dark ? 0.95 : 0.8) * dim;
+            const sz = p.s * 9; g.drawImage(sprite(16), px - sz / 2, py - sz / 2, sz, sz);
+          } else if (seasonFx === "neon") {
+            g.globalAlpha = (dark ? 0.75 : 0.55) * dim;
+            g.strokeStyle = `hsl(${p.ph > 3.14 ? 312 : 188},95%,${dark ? 64 : 42}%)`; g.lineWidth = 1.6;
+            g.save(); g.translate(px, py); g.rotate(p.rot); g.strokeRect(-p.s * 3.4, -p.s * 3.4, p.s * 6.8, p.s * 6.8); g.restore();
+          } else if (seasonFx === "gold") {
+            g.globalAlpha = 0.85 * dim;
+            g.fillStyle = `hsl(43,${dark ? 88 : 82}%,${(dark ? 62 : 46) + Math.sin(p.rot * 3) * 14}%)`;
+            g.save(); g.translate(px, py); g.rotate(p.rot); g.fillRect(-p.s * 2.6, -p.s * 1.1, p.s * 5.2, p.s * 2.2); g.restore();
+          } else if (seasonFx === "leaves" || seasonFx === "petals") {
             g.globalAlpha = 0.78 * dim;
-            g.fillStyle = `hsl(${p.hue},78%,${dark ? 56 : 46}%)`;
+            g.fillStyle = seasonFx === "petals" ? `hsl(${336 + p.hue * 0.4},${dark ? 80 : 72}%,${dark ? 80 : 70}%)` : `hsl(${p.hue},78%,${dark ? 56 : 46}%)`;
             g.save(); g.translate(px, py); g.rotate(p.rot);
             g.beginPath(); g.ellipse(0, 0, p.s * 3.6, p.s * 1.6, 0, 0, Math.PI * 2); g.fill();
             g.restore();
@@ -3008,7 +3098,9 @@ window.HYG_OFFLINE = (() => {
       letterbox(on) { document.body.classList.toggle("cinema", !!on && !reduceMotion); },
       toggleQuality() { setQuality(st.quality === "high" ? "low" : "high", false); },
       found, toast,
-      season(s) { seasonFx = s ? s.particles : null; seasonHue = s ? s.hue : null; seedFlakes(); sceneTargets(); if (reduceMotion) hueNow = hueTarget; redraw(); },
+      auroraOff() { if (aurora) { aurora = false; store.set("hyg.aurora", false); sceneTargets(); redraw(); } },
+      // a season or an unlocked world: its color outside conversations, and its particles
+      look(s) { seasonFx = s ? s.particles : null; seasonHue = s ? s.hue : null; lookRibbons = (s && s.ribbons) || 0; seedFlakes(); sceneTargets(); if (reduceMotion) hueNow = hueTarget; redraw(); },
     };
   })();
 
@@ -3152,7 +3244,7 @@ window.HYG_OFFLINE = (() => {
     FX.letterbox(screen === "brief");
     if (screen === "brief") setTimeout(() => { if (S.screen === "brief") FX.letterbox(false); }, 1900);
     if (screen === "title") { startTitleFx(); renderBest(); } else stopTitleFx();
-    if (screen === "setup") renderHistory(); // rounds can finish from several screens, so refresh on arrival
+    if (screen === "setup") { firstPanel(); renderUnlocks(); renderHistory(); } // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
     if (screen !== "talk") { VO.end(); stopSpeaking(); hideHint(); micStop(); setScenarioOpen(false); } // a hint or the mic belongs to the screen being left
@@ -3212,8 +3304,7 @@ window.HYG_OFFLINE = (() => {
     rebuildItems();
     if (S.group !== "Random" && !GROUPS[S.group]) { S.group = "Random"; S.category = "Any"; }
     document.body.dataset.season = s ? s.id : "";
-    FX.season(s);
-    Music.setSeason(s ? s.id : null);
+    applyLook();
   }
   function playSeason() {
     if (!SEASON) return;
@@ -3419,7 +3510,7 @@ Reply with only this JSON:
     S.tensionHistory = [sc.startTension];
     S.ended = null; S.report = null;
     S.eng = sc.offline ? OFF.createEngine() : null;
-    S.hints = []; S.hintCoach = any(COACHES).name; // a coach on call for this round
+    S.hints = []; S.hintCoach = (pickCoach() || any(unlocked().coaches)).name; // a coach on call for this round
     S.engSnaps = []; S.rewound = null;
     micHeard = "";
     S.xpRound = 0; S.xpNote = null; S.questHits = []; S.voiceUsed = false;
@@ -4166,6 +4257,223 @@ Reply with only this JSON: {"hint":"..."}`;
     return hit ? hit[0] : null;
   }
 
+  // ---------- mastery stars: 15 places × 6 difficulties × 3 stars ----------
+  const BASE_GROUPS = Object.keys(GROUPS); // seasonal groups are added later and don't count
+  const PLACE_ICON = { "Work": "💼", "Customer service": "🛍️", "Neighbors & housing": "🏘️", "Family": "👪", "Relationships & dating": "❤️", "Friends & roommates": "🛋️", "Strangers in public": "🚶", "School & campus": "🎓",
+    "Health & care": "🩺", "Travel & transport": "✈️", "Money & business": "💰", "Community & civic": "🏛️", "Online & tech": "💻", "Sports, hobbies & clubs": "⚽", "Events & weddings": "💍" };
+  const STAR_MAX = BASE_GROUPS.length * INTENSITIES.length * 3, STAR_XP = 10;
+  const starsFor = (overall, outcome) => (outcome === "resolved" && overall >= 90 ? 3 : outcome === "resolved" && overall >= 75 ? 2 : (outcome === "resolved" || outcome === "partial") && overall >= 60 ? 1 : 0);
+  const starKey = (group, diff) => `${group}|${diff}`;
+  const starText = (n) => "★".repeat(n) + "☆".repeat(3 - n);
+  function getStars() {
+    const have = store.get("hyg.stars", null);
+    if (have) return have;
+    const st = {}; // the first time, past rounds earn their stars
+    for (const x of store.get("hyg.history", [])) {
+      if (!x || !x.scenario || !Number.isFinite(x.overall)) continue;
+      const g = groupOf(x.scenario), k = starKey(g, x.intensity), n = starsFor(x.overall, x.outcome);
+      if (n && BASE_GROUPS.includes(g) && n > (st[k] || 0)) st[k] = n;
+    }
+    store.set("hyg.stars", st);
+    return st;
+  }
+  const starTotal = (st = getStars()) => Object.values(st).reduce((a, b) => a + b, 0);
+  const placeStars = (st, group) => INTENSITIES.reduce((n, t) => n + (st[starKey(group, t.id)] || 0), 0);
+
+  // ---------- worlds: a palette, particles and music, unlocked by rank or stars ----------
+  const TUNES = {
+    uneasy: [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]],
+    hopeful: [[174.61, 220.0, 261.63], [130.81, 164.81, 196.0], [146.83, 174.61, 220.0], [116.54, 146.83, 174.61]],
+    calm: [[146.83, 185.0, 220.0], [123.47, 146.83, 185.0], [98.0, 123.47, 146.83], [110.0, 138.59, 164.81]],
+    mystery: [[110.0, 130.81, 164.81], [87.31, 110.0, 130.81], [146.83, 174.61, 220.0], [82.41, 98.0, 123.47]],
+    epic: [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [174.61, 220.0, 261.63], [130.81, 164.81, 196.0]],
+  };
+  const WORLDS = [
+    { id: "classic", name: "Classic", note: "Follows seasonal events" },
+    { id: "meadow", name: "Dusk Meadow", hue: 268, particles: "fireflies", tune: "calm", layer: "summer", rank: 6, first: true },
+    { id: "rain", name: "Rainy Window", hue: 215, particles: "rain", tune: "mystery", layer: "drops", rank: 4 },
+    { id: "sea", name: "Deep Sea", hue: 188, particles: "bubbles", tune: "calm", layer: "drops", stars: 10 },
+    { id: "park", name: "Autumn Park", hue: 26, particles: "leaves", tune: "hopeful", layer: "school", rank: 7 },
+    { id: "night", name: "Night Sky", hue: 245, particles: "stars", tune: "mystery", layer: "winter", stars: 25 },
+    { id: "blossom", name: "Blossom Lane", hue: 330, particles: "petals", tune: "hopeful", layer: "pluck", rank: 10 },
+    { id: "volcano", name: "Volcano", hue: 8, particles: "embers", tune: "epic", layer: null, stars: 50 },
+    { id: "snow", name: "Snowfall", hue: 202, particles: "snow", tune: "calm", layer: "winter", rank: 14 },
+    { id: "neon", name: "Neon City", hue: 300, particles: "neon", tune: "epic", layer: "pluck", stars: 90 },
+    { id: "north", name: "Northern Lights", hue: 160, particles: "stars", tune: "hopeful", layer: "winter", rank: 19, ribbons: 5 },
+    { id: "gold", name: "Golden Hall", hue: 42, particles: "gold", tune: "epic", layer: "school", rank: 25 },
+  ];
+  // coaches you start with, then one every few ranks
+  const COACH_RANK = { "Kai": 0, "Rex": 0, "June": 0, "Ollie": 0, "Pip": 2, "Sage": 5, "Max": 8, "Dr. Vega": 12, "Captain Nova": 16, "Detective Holloway": 21 };
+  const worldOpen = (w, rank, stars, first) => (!w.rank && !w.stars) || (w.rank && rank >= w.rank) || (w.stars && stars >= w.stars) || (w.first && first);
+  const worldNeeds = (w) => (w.stars ? `${w.stars} stars` : RANKS[w.rank].name + (w.first ? " or First steps" : ""));
+  function unlocked() {
+    const rank = rankFor(getXP()).i, stars = starTotal(), first = !!firstSteps().finished;
+    return { worlds: WORLDS.filter((w) => worldOpen(w, rank, stars, first)), coaches: COACHES.filter((c) => rank >= (COACH_RANK[c.name] || 0)) };
+  }
+  const newlyOpen = (had, now = unlocked()) => ({ worlds: now.worlds.filter((w) => !had.worlds.includes(w)), coaches: now.coaches.filter((c) => !had.coaches.includes(c)) });
+  const openText = (o) => { const names = [...o.worlds, ...o.coaches].map((x) => x.name); return names.length ? `. Unlocked: ${names.join(", ")}` : ""; };
+  function currentWorld() { const id = store.get("hyg.world", "classic"); return unlocked().worlds.find((w) => w.id === id) || WORLDS[0]; }
+  function applyLook() {
+    const w = currentWorld(), own = w.id !== "classic";
+    FX.look(own ? w : SEASON);
+    Music.setTune(own ? TUNES[w.tune] : TUNES.uneasy, own ? w.layer : SEASON ? SEASON.id : null);
+    document.body.dataset.world = w.id;
+    if (own) document.body.style.setProperty("--wh", w.hue); else document.body.style.removeProperty("--wh");
+  }
+  function setWorld(id) { store.set("hyg.world", id); if (id !== "classic") FX.auroraOff(); applyLook(); } // the secret aurora would hide the world's color
+  // the coach on call: your pick if it's unlocked, otherwise any unlocked one
+  function pickCoach() {
+    const open = unlocked().coaches, want = store.get("hyg.coach", "any");
+    return open.find((c) => c.name === want) || null;
+  }
+
+  // ---------- practice streak: one missed day a week is forgiven ----------
+  const dayKey = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+  function practiceDays() {
+    let days = store.get("hyg.days", null);
+    if (!Array.isArray(days)) { days = [...new Set(store.get("hyg.history", []).filter((x) => x && x.date).map((x) => dayKey(new Date(x.date))))]; store.set("hyg.days", days); }
+    return days;
+  }
+  function recordDay() { const days = practiceDays(), k = dayKey(new Date()); if (!days.includes(k)) store.set("hyg.days", [k, ...days].slice(0, 800)); }
+  function streakInfo() {
+    const days = new Set(practiceDays()), thisWeek = dayKey(weekStart()), forgiven = new Set();
+    const d = new Date(); d.setHours(12, 0, 0, 0); // midday, so daylight saving can't skip a day
+    const today = days.has(dayKey(d));
+    if (!today) d.setDate(d.getDate() - 1); // today isn't over yet
+    let n = 0, used = false, pending = false;
+    for (;;) {
+      if (days.has(dayKey(d))) { n++; if (pending) { used = true; pending = false; } }
+      else {
+        const wk = dayKey(weekStart(d));
+        if (forgiven.has(wk)) break;
+        forgiven.add(wk);
+        if (wk === thisWeek) pending = true;
+      }
+      d.setDate(d.getDate() - 1);
+    }
+    return { n, today, used };
+  }
+  const streakLabel = (n) => `${n}-day streak`;
+
+  // ---------- first steps: a short checklist for someone new ----------
+  const FIRST_XP = 25;
+  const FIRST = [
+    ["tutorial", "Take the tutorial"],
+    ["round", "Finish your first round"],
+    ["combo", "Reach a ×2 combo: two calming replies in a row"],
+    ["need", "Find someone's hidden reason by asking questions"],
+    ["resolve", "Resolve a conversation"],
+  ];
+  function firstSteps() {
+    const have = store.get("hyg.first", null);
+    if (have) return have;
+    const old = store.get("hyg.history", []).length > 0; // already playing before this existed: nothing to teach
+    const f = { done: [], finished: old, hidden: old };
+    store.set("hyg.first", f);
+    return f;
+  }
+  // marks steps done and returns the ones that were new; XP is added by the caller
+  function markFirst(ids) {
+    const f = firstSteps();
+    if (f.finished) return [];
+    const news = ids.filter((id) => !f.done.includes(id));
+    if (!news.length) return [];
+    f.done.push(...news);
+    if (FIRST.every(([id]) => f.done.includes(id))) f.finished = true;
+    store.set("hyg.first", f);
+    return news;
+  }
+  function firstPanel() {
+    const f = firstSteps();
+    const box = $("firststeps");
+    box.hidden = f.finished || f.hidden;
+    if (box.hidden) return;
+    box.replaceChildren();
+    const head = el("div", "row"); head.style.justifyContent = "space-between";
+    const hide = el("button", "btn ghost sm", "Hide"); hide.type = "button";
+    hide.onclick = () => { store.set("hyg.first", { ...firstSteps(), hidden: true }); box.hidden = true; $("gen").focus(); };
+    head.append(el("h3", null, `First steps · ${f.done.length} of ${FIRST.length}`), hide);
+    const ul = el("ul", "firstlist");
+    FIRST.forEach(([id, text]) => {
+      const done = f.done.includes(id), li = el("li", done ? "done" : "");
+      const mark = el("span", "tick", done ? "✓" : ""); mark.setAttribute("aria-hidden", "true");
+      li.append(mark, el("span", null, text), el("span", "sr", done ? "Done" : "Not done yet"));
+      if (id === "tutorial" && !done) { const b = el("button", "btn sm", "Start"); b.type = "button"; b.onclick = startTour; li.append(b); }
+      else li.append(el("b", null, `+${FIRST_XP} XP`));
+      ul.append(li);
+    });
+    box.append(head, ul, el("p", "muted", unlocked().worlds.some((w) => w.id === "meadow") ? "Each step earns XP." : "Finish all five to open Dusk Meadow, a world with its own colors and music."));
+  }
+
+  // ---------- journey map ----------
+  let mapSel = null;
+  function mapPanel() {
+    const st = getStars(), total = starTotal(st), s = el("div", "sect"); s.id = "journey";
+    if (!mapSel) mapSel = BASE_GROUPS.find((g) => { const n = placeStars(st, g); return n > 0 && n < 18; }) || BASE_GROUPS[0];
+    const head = el("div", "row"); head.style.justifyContent = "space-between";
+    head.append(el("h3", null, "Journey map"), el("span", "muted", `${total} of ${STAR_MAX} stars`));
+    const ol = el("ol", "map"), detail = el("div", "place");
+    const nodes = BASE_GROUPS.map((g, i) => {
+      const n = placeStars(st, g), li = el("li");
+      for (const cols of [5, 3]) { // the path snakes: left to right, then right to left
+        const r = Math.floor(i / cols), k = i % cols, back = r % 2 === 1;
+        li.style.setProperty("--c" + cols, back ? cols - k : k + 1); li.style.setProperty("--r" + cols, r + 1);
+        li.dataset["d" + cols] = i === BASE_GROUPS.length - 1 ? "end" : k === cols - 1 ? "down" : back ? "left" : "right";
+      }
+      const b = el("button", "node" + (n === 18 ? " full" : n ? " some" : "")); b.type = "button";
+      b.style.setProperty("--p", (n / 18) * 100 + "%");
+      const disc = el("span", "disc"); disc.setAttribute("aria-hidden", "true"); disc.append(el("i", null, PLACE_ICON[g] || "•"));
+      b.append(disc, el("span", "nm", g), el("small", null, `${n}/18 ★`));
+      b.setAttribute("aria-label", `${g}: ${n} of 18 stars`);
+      b.onclick = () => { mapSel = g; pick(); };
+      li.append(b); ol.append(li);
+      return [g, b];
+    });
+    function pick() {
+      nodes.forEach(([g, b]) => b.setAttribute("aria-pressed", String(g === mapSel)));
+      detail.replaceChildren(el("strong", null, mapSel));
+      const ul = el("ul");
+      INTENSITIES.forEach((t) => {
+        const n = st[starKey(mapSel, t.id)] || 0, li = el("li"), stars = el("span", "stars", starText(n));
+        stars.setAttribute("role", "img"); stars.setAttribute("aria-label", `${n} of 3 stars`);
+        const go = el("button", "btn ghost sm", "Play"); go.type = "button"; go.setAttribute("aria-label", `Play ${mapSel}, ${t.id}`);
+        go.onclick = () => {
+          S.group = mapSel; S.category = "Any"; S.intensity = t.id; S.endless = null; S.drill = null; $("cat-search").value = ""; savePrefs();
+          const r = $("int-" + INTENSITIES.indexOf(t)); if (r) r.checked = true;
+          renderGroups(); renderCats(); renderSeasonUI(); show("setup"); $("gen").focus({ preventScroll: true }); $("gen").scrollIntoView({ block: "center" });
+        };
+        li.append(el("span", null, t.id), stars, go); ul.append(li);
+      });
+      detail.append(ul);
+    }
+    pick();
+    s.append(head, xpBar((total / STAR_MAX) * 100), ol, detail,
+      el("p", "muted", "★ Reach at least a partial agreement and score 60. ★★ Resolve it with 75. ★★★ Resolve it with 90. Your best round counts, and each new star is worth " + STAR_XP + " XP. Event scenarios and real rehearsals don't earn stars."));
+    return s;
+  }
+
+  // ---------- choosing a world and a coach (in setup) ----------
+  function renderUnlocks() {
+    const open = unlocked(), xpRank = rankFor(getXP()).i;
+    const world = currentWorld().id, wb = $("worlds"); wb.replaceChildren();
+    WORLDS.forEach((w, i) => {
+      const ok = open.worlds.includes(w);
+      const c = chip("world", w.id, "world-" + i, w.id === world, w.name, ok ? w.note || null : "🔒 " + worldNeeds(w), () => setWorld(w.id));
+      c.inp.disabled = !ok;
+      if (w.hue != null) { const sw = el("i", "swatch"); sw.style.setProperty("--h", w.hue); c.sp.prepend(sw); }
+      wb.append(c.lab);
+    });
+    $("world-count").textContent = `${open.worlds.length} of ${WORLDS.length}`;
+    const want = pickCoach(), cb = $("coaches"); cb.replaceChildren();
+    cb.append(chip("coach", "any", "coach-any", !want, "Surprise me", "A different one each time", () => store.set("hyg.coach", "any")).lab);
+    COACHES.forEach((x, i) => {
+      const need = COACH_RANK[x.name] || 0, ok = xpRank >= need;
+      const c = chip("coach", x.name, "coach-" + i, !!want && want.name === x.name, x.name, ok ? x.title : "🔒 " + RANKS[need].name, () => store.set("hyg.coach", x.name));
+      c.inp.disabled = !ok; cb.append(c.lab);
+    });
+    $("coach-count").textContent = `${open.coaches.length} of ${COACHES.length}`;
+  }
+
   // ---------- weekly quests ----------
   function weekStart(date = new Date()) { const d = new Date(date.getFullYear(), date.getMonth(), date.getDate()); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); return d; }
   const weekKey = () => { const d = weekStart(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -4229,11 +4537,20 @@ Reply with only this JSON: {"hint":"..."}`;
     if (g.hiddenNeedFound) add("Found the hidden reason", 15);
     if (!g.hintsUsed && replies >= 3) add("No hints", 10);
     const round = parts.reduce((n, p) => n + p[1], 0);
-    const before = getXP(), given = R.xpRound || 0;
+    const before = getXP(), given = R.xpRound || 0, had = unlocked();
     let gain = round;
     if (given) { gain = Math.max(0, round - given); parts.length = 0; add("Better than your last take", gain); }
     R.xpRound = Math.max(given, round);
     if (firstToday && !given) { store.set("hyg.xpDay", today); parts.push(["First round today", 25]); gain += 25; }
+    recordDay();
+    const streak = streakInfo().n;
+    if (firstToday && !given && streak >= 2) { const n = 5 * Math.min(6, streak - 1); parts.push([streakLabel(streak), n]); gain += n; }
+    // stars: the best round per place and difficulty
+    const place = groupOf(sc), stars = getStars(), sk = starKey(place, id), starred = BASE_GROUPS.includes(place);
+    const got = starred ? starsFor(g.overall, R.ended.outcome) : 0, old = starred ? stars[sk] || 0 : 0;
+    if (got > old) { stars[sk] = got; store.set("hyg.stars", stars); const n = (got - old) * STAR_XP; parts.push([`${got - old} new star${got - old === 1 ? "" : "s"}`, n]); gain += n; }
+    const steps = markFirst(["round", combo >= 2 && "combo", g.hiddenNeedFound && "need", R.ended.outcome === "resolved" && "resolve"].filter(Boolean));
+    if (steps.length) { parts.push([`First steps ×${steps.length}`, steps.length * FIRST_XP]); gain += steps.length * FIRST_XP; }
     const q = countQuests({
       overall: g.overall, outcome: R.ended.outcome, intensity: id, diffIdx: diffIndex(id), group: groupOf(sc), hints: g.hintsUsed, rewound: !!R.rewound,
       engine: sc.offline ? "offline" : "claude", voice: !!R.voiceUsed, voiceOnly: !!(R.voiceOnly && R.voiceUsed), maxCombo: combo, clutch,
@@ -4244,7 +4561,11 @@ Reply with only this JSON: {"hint":"..."}`;
     for (const x of q.news) if (x.done) { parts.push([`Quest: ${x.q.text}`, x.q.xp]); gain += x.q.xp; }
     if (q.bonus) { parts.push(["All three quests done", q.bonus]); gain += q.bonus; }
     store.set("hyg.xp", before + gain);
-    R.xpNote = { parts, gain, before, after: before + gain, clutch, retake: !!given, quests: q.news.map((x) => ({ text: x.q.text, n: x.n, goal: x.q.goal, done: x.done })), fresh: true };
+    const open = newlyOpen(had);
+    R.xpNote = {
+      star: starred ? { place, diff: id, got, best: Math.max(got, old), fresh: got > old } : null,
+      worlds: open.worlds.map((w) => w.id), coaches: open.coaches.map((c) => c.name), openText: openText(open),
+      parts, gain, before, after: before + gain, clutch, retake: !!given, quests: q.news.map((x) => ({ text: x.q.text, n: x.n, goal: x.q.goal, done: x.done })), fresh: true };
   }
 
   // ---------- rank and quest displays ----------
@@ -4256,12 +4577,12 @@ Reply with only this JSON: {"hint":"..."}`;
   function xpBar(pct) { const t = el("span", "xpbar"), f = el("i"); f.style.width = clamp(pct, 0, 100) + "%"; t.append(f); return t; }
   function xpLine(xp) { const n = nextRank(rankFor(xp)); return n ? `${fmt(n.xp - xp)} XP to ${n.name}` : "Top rank reached"; }
   function renderRankChip() {
-    const b = $("rankchip"), xp = getXP(), r = rankFor(xp), w = weekQuests(), done = questsDone(w);
+    const b = $("rankchip"), xp = getXP(), r = rankFor(xp), w = weekQuests(), done = questsDone(w), streak = streakInfo().n, stars = starTotal();
     b.replaceChildren(rankBadge(r));
-    const t = el("span", "rc-txt"); t.append(el("b", null, r.name), xpBar(rankPct(xp)), el("small", null, `${xpLine(xp)} · Quests ${done}/3`));
+    const t = el("span", "rc-txt"); t.append(el("b", null, r.name), xpBar(rankPct(xp)), el("small", null, xpLine(xp)), el("small", null, `Quests ${done}/3 · ★ ${stars}${streak >= 2 ? ` · ${streakLabel(streak)}` : ""}`));
     b.append(t);
     b.dataset.tier = r.tier;
-    b.setAttribute("aria-label", `Rank: ${r.name}. ${xpLine(xp)}. ${done} of 3 weekly quests done. Open your progress.`);
+    b.setAttribute("aria-label", `Rank: ${r.name}. ${xpLine(xp)}. ${done} of 3 weekly quests done. ${stars} stars.${streak >= 2 ? ` ${streakLabel(streak)}.` : ""} Open your progress.`);
   }
   function renderCombo() {
     const b = $("combo"), n = S.tutorial || S.ended ? 0 : comboRun(S.tensionHistory).now, was = Number(b.dataset.n) || 0;
@@ -4286,13 +4607,27 @@ Reply with only this JSON: {"hint":"..."}`;
       x.parts.forEach(([label, n]) => { const li = el("li"); li.append(el("span", null, label), el("b", null, `+${n}`)); ul.append(li); });
       c.append(ul);
     } else if (x.retake) c.append(el("p", "muted", "A second take earns XP when it beats your last one."));
+    if (x.star) {
+      const n = x.star.best, row = el("p", "starline"), stars = el("span", "stars", starText(n)); stars.setAttribute("role", "img"); stars.setAttribute("aria-label", `${n} of 3 stars`);
+      row.append(stars, el("span", null, `${x.star.place} · ${x.star.diff}`), el("span", "muted", x.star.fresh ? "New best!" : n === 3 ? "Mastered" : n === 2 ? "Resolve it with 90 for the third star" : n === 1 ? "Resolve it with 75 for the second star" : "Agree at least partly and score 60 for a star"));
+      c.append(row);
+    }
+    for (const id of x.worlds || []) {
+      const w = WORLDS.find((v) => v.id === id); if (!w) continue;
+      const row = el("div", "unlock"), sw = el("i", "swatch"), b = el("button", "btn sm", "Try it"); sw.style.setProperty("--h", w.hue); b.type = "button";
+      b.className += " tryworld"; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", `Try ${w.name}`);
+      b.onclick = () => { setWorld(w.id); c.querySelectorAll(".tryworld").forEach((o) => { o.textContent = o === b ? "On" : "Try it"; o.setAttribute("aria-pressed", String(o === b)); }); };
+      row.append(sw, el("span", null, `New world: ${w.name}`), b); c.append(row);
+    }
+    for (const name of x.coaches || []) { const co = COACHES.find((v) => v.name === name); if (co) c.append(el("div", "unlock", `New coach: ${co.name}, ${co.title.toLowerCase()}. Choose them in setup.`)); }
     const going = x.quests.filter((q) => !q.done);
     if (going.length) c.append(el("p", "muted", going.map((q) => `Quest: ${q.text} (${q.n}/${q.goal})`).join(" · ")));
     if (x.fresh) {
       x.fresh = false;
-      if (up || x.clutch) setTimeout(() => {
+      const fresh = [...(x.worlds || []).map((id) => (WORLDS.find((w) => w.id === id) || {}).name), ...(x.coaches || [])].filter(Boolean);
+      if (up || x.clutch || fresh.length) setTimeout(() => {
         if (S.screen !== "results") return;
-        FX.burst(c, 95); FX.toast(up ? `Rank up: ${r1.name}` : "Clutch save! From furious to resolved.");
+        FX.burst(c, 95); FX.toast(up ? `Rank up: ${r1.name}${fresh.length ? `. Unlocked: ${fresh.join(", ")}` : ""}` : fresh.length ? `Unlocked: ${fresh.join(", ")}` : "Clutch save! From furious to resolved.");
         if (up) Sfx.swell(1);
       }, 1700);
     }
@@ -4418,7 +4753,7 @@ overall is 0-100.`;
           }
         }
         if (S.endless && !movedOn()) scoreEndlessRound(g);
-        if (movedOn()) { FX.toast(`${sc.title}: ${g.overall} out of 100, +${R.xpNote.gain} XP`); renderRankChip(); renderHistory(); return; }
+        if (movedOn()) { FX.toast(`${sc.title}: ${g.overall} out of 100, +${R.xpNote.gain} XP${R.xpNote.openText}`); renderRankChip(); renderHistory(); if (S.screen === "setup") { firstPanel(); renderUnlocks(); } return; }
       }
       // in the tutorial, Kai decides when to open the report card
       if (S.tutorial) card.replaceChildren(el("span", "label", "Conversation over"), el("strong", null, S.ended.reason), el("span", "muted", "Your report card is ready."));
@@ -4687,16 +5022,6 @@ overall is 0-100.`;
   const signed = (d, digits) => (d > 0 ? "+" : d < 0 ? "−" : "±") + Math.abs(d).toFixed(digits);
   const shortDate = (ts) => new Date(ts).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 
-  // consecutive days with at least one round, counting back from today (or yesterday, so a streak survives until midnight)
-  function practiceStreak(list) {
-    const days = new Set(list.map((h) => new Date(h.date).toDateString()));
-    const d = new Date();
-    if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
-    let n = 0;
-    while (days.has(d.toDateString())) { n++; d.setDate(d.getDate() - 1); }
-    return n;
-  }
-
   function startDrill(skill) {
     S.drill = skill; S.endless = null;
     show("setup"); generate();
@@ -4771,7 +5096,7 @@ overall is 0-100.`;
   function renderProgress() {
     const list = store.get("hyg.history", []).filter((h) => h && Number.isFinite(h.overall));
     const body = $("p-body"); body.replaceChildren();
-    body.append(rankPanel(), questPanel());
+    body.append(rankPanel(), questPanel(), mapPanel());
     if (!list.length) {
       const empty = el("div", "sect");
       empty.append(el("p", "muted", "No graded rounds yet. Play a round and your scores, trends and weakest skill will show up here."));
@@ -4786,7 +5111,7 @@ overall is 0-100.`;
     const recentAvg = Math.round(mean(last5));
     const change = prev5.length ? mean(last5) - mean(prev5) : null;
     const best = list.reduce((a, b) => (b.overall > a.overall ? b : a));
-    const streak = practiceStreak(list);
+    const streak = streakInfo();
     const realCount = list.filter((h) => h.real).length;
     const tile = (label, value, sub) => { const t = el("div", "tile"); t.append(el("span", "label", label), el("b", null, value)); if (sub) t.append(el("span", "sub", sub)); return t; };
     const tiles = el("div", "tiles");
@@ -4795,7 +5120,7 @@ overall is 0-100.`;
       tile("Recent average", String(recentAvg), `${letterFor(recentAvg)} · last ${last5.length} round${last5.length === 1 ? "" : "s"}`),
       tile("Change", change == null ? "–" : signed(Math.round(change), 0), change == null ? "shows after 6 rounds" : "vs the 5 rounds before"),
       tile("Best round", String(best.overall), `${best.letter} · ${best.title}`),
-      tile("Practice streak", `${streak} day${streak === 1 ? "" : "s"}`, streak ? "keep it going" : "play today to start one"),
+      tile("Practice streak", `${streak.n} day${streak.n === 1 ? "" : "s"}`, !streak.n ? "play today to start one" : streak.used ? "this week's missed day is forgiven" : streak.today ? "one missed day a week is forgiven" : "play today to keep it going"),
     );
     body.append(tiles);
     const badges = store.get("hyg.badges", []);
@@ -4884,7 +5209,7 @@ overall is 0-100.`;
       store.set("hyg.history", []);
       renderHistory(); renderProgress();
     };
-    clearRow.append(clear, el("span", "muted", "Your rank and XP stay. Progress is saved only in this browser."));
+    clearRow.append(clear, el("span", "muted", "Your rank, XP, stars and streak stay. Progress is saved only in this browser."));
     body.append(clearRow);
     body.classList.add("deal"); [...body.children].forEach((c, i) => c.style.setProperty("--i", i));
   }
@@ -5144,7 +5469,7 @@ Reply with only this JSON:
     let ctx = null, master, bus, filter, timer = null, playing = false;
     let tension = 30, scene = "title", ducked = false, nextBeat = 0, nextChord = 0, chordIdx = 0;
     // D minor, Bb, G minor, A: a slow, uneasy loop
-    const CHORDS = [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]];
+    let CHORDS = [[146.83, 174.61, 220.0], [116.54, 146.83, 174.61], [98.0, 116.54, 146.83], [110.0, 138.59, 164.81]];
     const CHORD_LEN = 8;
     let beats = []; // recent heartbeat times, so the world can pulse with them
     let season = null;
@@ -5154,9 +5479,11 @@ Reply with only this JSON:
       g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
       o.connect(g); g.connect(bus); o.start(t0); o.stop(t0 + decay + 0.05);
     }
-    // winter: soft bells; summer: a lazy marimba; back to school: a music box
+    // winter: soft bells; summer: a lazy marimba; back to school: a music box; drops: scattered plinks; pluck: a quick arpeggio
     function seasonLayer(t0, ch) {
-      if (season === "winter") [0, 2, 4, 6].forEach((k, i) => { const fq = ch[i % 3] * 4; note(t0 + k, fq, "sine", 0.03, 2.6); note(t0 + k, fq * 2.76, "sine", 0.008, 1.2); });
+      if (season === "drops") for (let i = 0; i < 9; i++) note(t0 + Math.random() * 7.6, ch[Math.floor(Math.random() * 3)] * (Math.random() < 0.5 ? 4 : 8), "sine", 0.018, 0.5);
+      else if (season === "pluck") for (let i = 0; i < 16; i++) note(t0 + i * 0.5, ch[[0, 1, 2, 1][i % 4]] * (i % 8 > 3 ? 4 : 2), "triangle", 0.026, 0.32);
+      else if (season === "winter") [0, 2, 4, 6].forEach((k, i) => { const fq = ch[i % 3] * 4; note(t0 + k, fq, "sine", 0.03, 2.6); note(t0 + k, fq * 2.76, "sine", 0.008, 1.2); });
       else if (season === "summer") [0, 0.75, 1.5, 3, 3.75, 4.5, 6].forEach((k, i) => note(t0 + k, ch[i % 3] * 2, "triangle", 0.045, 0.45));
       else if (season === "school") [0, 1, 2, 3, 4, 5, 6, 7].forEach((k, i) => { const fq = ch[[0, 1, 2, 1][i % 4]] * 4; note(t0 + k, fq, "sine", 0.022, 0.9); note(t0 + k, fq * 2, "sine", 0.006, 0.5); });
     }
@@ -5244,7 +5571,7 @@ Reply with only this JSON:
       },
       setTension(t) { tension = t; },
       setScene(s) { scene = s; },
-      setSeason(id) { season = id; },
+      setTune(chords, layer) { CHORDS = chords; season = layer; }, // heard from the next chord
       // 1 right on a heartbeat, fading to 0 before the next
       pulse() {
         if (!ctx || !playing) return 0;
@@ -5662,8 +5989,10 @@ Reply with only this JSON:
   let lastDemo = store.get("hyg.lastDemo", null);
   // shuffled rotation: every coach is equally likely, and you meet all of them before any repeats
   function nextCoach() {
-    let bag = store.get("hyg.coachBag", []).filter((n) => COACHES.some((c) => c.name === n));
-    if (!bag.length) bag = COACHES.map((c) => c.name).sort(() => Math.random() - 0.5);
+    const chosen = pickCoach(), open = unlocked().coaches;
+    if (chosen) return chosen;
+    let bag = store.get("hyg.coachBag", []).filter((n) => open.some((c) => c.name === n));
+    if (!bag.length) bag = open.map((c) => c.name).sort(() => Math.random() - 0.5);
     const name = bag.shift();
     store.set("hyg.coachBag", bag);
     return COACHES.find((c) => c.name === name);
@@ -5798,7 +6127,11 @@ Reply with only this JSON:
   async function nextStep() {
     if (tourRunning || tourIdx < 0) return;
     const st = TOUR[tourIdx];
-    if (st.final) { endTour(); return; }
+    if (st.final) {
+      const had = unlocked();
+      if (markFirst(["tutorial"]).length) { store.set("hyg.xp", getXP() + FIRST_XP); FX.toast(`${firstSteps().finished ? "First steps complete" : "Tutorial done"}: +${FIRST_XP} XP${openText(newlyOpen(had))}`); }
+      endTour(); return;
+    }
     tourRunning = true;
     setWaiting(true, st.action ? "Watch…" : "Next");
     coachAway(true);
@@ -5839,9 +6172,11 @@ Reply with only this JSON:
 
   // ---------- wiring ----------
   function boot(saved) {
-    applySeason(); // first, so a saved seasonal group is still valid
-    getXP(); // counts rounds from before ranks existed, before any new round is added
+    // count rounds from before ranks, stars, streaks and first steps existed, before any new round is added
+    getXP(); getStars(); practiceDays(); firstSteps();
+    applySeason(); // before the saved choices, so a saved seasonal group is still valid
     const prefs = store.get("hyg.prefs", null);
+    if (!prefs && !firstSteps().finished) { S.intensity = "Mild"; savePrefs(); } // a gentler start for someone new
     if (prefs) {
       if (prefs.group === "Random" || GROUPS[prefs.group]) S.group = prefs.group;
       if (prefs.category === "Any" || ALL_ITEMS.some((x) => x.group === S.group && x.name === prefs.category)) S.category = prefs.category;
