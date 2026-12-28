@@ -812,6 +812,19 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
   .line { max-width: 94%; }
   .toggle .lbl-text { display: none; }
 }
+/* awards, daily challenge, play together */
+.awards, .partylist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .awards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 250px), 1fr)); }
+.award { display: flex; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); --m: #a8683a; } .award[data-tier="1"] { --m: #8793a3; } .award[data-tier="2"] { --m: #c89413; } .award[data-tier="3"] { --m: #5a6fd8; }
+.award > div { display: flex; flex-direction: column; gap: 3px; flex: 1; min-width: 0; } .award .xpbar { margin-top: 4px; }
+.medal { flex: none; width: 38px; height: 38px; border-radius: 50%; border: 3px dashed var(--line); display: grid; place-items: center; font-size: 1.1rem; } .award.got { border-color: color-mix(in srgb, var(--m) 55%, var(--line)); } .award.got .medal { border: 0; background: linear-gradient(145deg, color-mix(in srgb, var(--m) 65%, #fff), var(--m)); color: #fff; text-shadow: 0 1px 2px rgb(0 0 0 / .45); box-shadow: var(--shadow-sm); }
+.dailyrule { padding: 10px 14px; border-radius: 12px; background: var(--accent-soft); }
+.calhead { justify-content: space-between; } .calhead h3 { margin: 0; } .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; max-width: 460px; } .calh { text-align: center; font-size: .75rem; color: var(--muted); }
+.calday { font: inherit; color: var(--ink); min-height: 46px; padding: 3px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2; cursor: pointer; } .calday span { font-size: .75rem; } .calday:disabled { opacity: .5; cursor: default; border-style: dashed; } .calday:disabled.done { opacity: 1; } .calday.done { border: 2px solid var(--c); } .calday.today span { font-weight: 800; text-decoration: underline; } .calday[aria-current] { background: var(--accent-soft); outline: 2px solid var(--accent); outline-offset: 1px; }
+.rulebar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 8px 12px; border: 1px solid var(--line); border-left: 4px solid var(--accent); border-radius: 10px; background: var(--surface-2); font-size: .9rem; } .rulebar.kept { border-left-color: var(--calm); } .rulebar.broken { border-left-color: var(--hot); }
+.curtain { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; min-height: 46vh; } .partylist li { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface-2); }
+.partyrow { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; } .partyrow select, .partyrow input, #pgroup { width: 100%; font: inherit; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); min-width: 0; } @media (max-width: 460px) { .partyrow { grid-template-columns: 1fr 1fr; } }
+.secret { padding: 10px 14px; border: 1px dashed var(--accent); border-radius: 12px; } .secret p { margin: 8px 0 0; } #face-say { width: 100%; font: inherit; padding: 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); color: var(--ink); } #facedlg h2, #party-body h2 { outline: none; }
+
 /* comfort settings */
 .fab-set { right: auto; left: calc(16px + env(safe-area-inset-left, 0px)); bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
 .setdlg { border: 0; padding: 0; margin: auto; background: none; color: var(--ink); width: min(640px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); overflow: auto; border-radius: 18px; font: inherit; }
@@ -861,6 +874,9 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
   <span class="lbl" id="music-lbl" aria-hidden="true">Off</span><span class="sr">Background music</span>
 </button>
 </div>
+<dialog id="facedlg" class="setdlg" aria-label="Face to face">
+  <div class="setcard"><div id="face-body" class="stack"></div></div>
+</dialog>
 <dialog id="settings" class="setdlg" aria-labelledby="set-title">
   <div class="setcard">
     <div class="row sethead"><h2 id="set-title">Settings</h2><button class="hintclose" id="set-close" type="button" aria-label="Close settings">×</button></div>
@@ -913,6 +929,8 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <button class="btn ghost xl" id="t-endless" type="button">Endless mode</button>
       </div>
       <div class="row titlebtns">
+        <button class="btn ghost" id="t-daily" type="button">Daily challenge</button>
+        <button class="btn ghost" id="t-party" type="button">Play together</button>
         <button class="btn ghost" id="t-tour" type="button">Take the tutorial</button>
         <button class="btn ghost" id="t-gym" type="button">Practice room</button>
         <button class="btn ghost" id="t-boss" type="button">Boss conversations</button>
@@ -1117,6 +1135,21 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
     <div id="bolt-body" class="stack"></div>
   </section>
 
+  <section id="scr-awards" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Awards</span><button class="btn ghost sm" id="awards-back" type="button">Back</button></div>
+    <div id="awards-body" class="stack"></div>
+  </section>
+
+  <section id="scr-daily" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Daily challenge</span><button class="btn ghost sm" id="daily-back" type="button">Back</button></div>
+    <div id="daily-body" class="stack"></div>
+  </section>
+
+  <section id="scr-party" class="panel" hidden>
+    <div class="row" style="justify-content:space-between"><span class="label">Play together</span><button class="btn ghost sm" id="party-back" type="button">Back</button></div>
+    <div id="party-body" class="stack"></div>
+  </section>
+
   <!-- PRACTICE ROOM -->
   <section id="scr-gym" class="panel gym" hidden>
     <div class="row" style="justify-content:space-between"><span class="label">Practice room</span><button class="btn ghost sm" id="gym-back" type="button">Back</button></div>
@@ -1219,6 +1252,8 @@ body[data-world]:not([data-world="classic"]) .mega > span:nth-child(3) { color: 
         <div class="toolout" id="toolout" tabindex="-1" hidden></div>
         <p class="sr" id="toolsay" role="status"></p>
       </div>
+      <div class="rulebar" id="rulebar" hidden></div>
+      <span class="sr" id="rulebar-live" role="status"></span>
       <div class="techbar" id="techbar" hidden></div>
       <div class="bossbar" id="bossbar" hidden></div>
       <span class="sr" id="bossbar-live" role="status"></span>
@@ -2722,7 +2757,7 @@ window.HYG_OFFLINE = (() => {
     return {
       offline: true, libId: L.id, season: L.season || null, title: L.title, category: L.cat, intensity: diff.id, stubborn: diff.stubborn,
       setting: L.setting, yourRole: L.you, situation: L.situation, goal: L.goal,
-      character: { name: L.name || NAMES[Math.floor(Math.random() * NAMES.length)], age, role: L.role, personality: A.personality, speechStyle: A.style, voice },
+      character: { name: L.name || NAMES[Math.floor(Math.random() * NAMES.length)], age, role: L.role, personality: A.personality, speechStyle: A.style, wants: L.demand, hiddenNeed: L.need, triggers: L.triggers || { blunt: "being told to calm down, excuses, vague promises", wounded: "being brushed off, sarcasm, hearing it wasn't a big deal", proud: "being blamed, being talked down to, being corrected in front of others" }[L.arche], softeners: L.softeners || { blunt: "a straight answer, owning it, a fix with a time on it", wounded: "being asked how it felt, a real apology, some patience", proud: "respect, credit for what they did right, being asked for their view" }[L.arche], voice },
       openingLine: (start >= 74 ? "*voice already raised* " : "") + L.opening,
       startTension: start,
     };
@@ -3751,7 +3786,7 @@ window.HYG_OFFLINE = (() => {
 
   const FEELS = { Unimportant: "Their effort went unnoticed, and so did they.", Neglected: "They've been waiting for your attention.", Unheard: "Repeating yourself wears you down when nobody takes it in.", Humiliated: "Being laughed at hurts more when a friend joins in.", Afraid: "Listen for \"what if\" and for bad news they can't control.", Betrayed: "Something private, or a promise, got out.", Overwhelmed: "A list of tasks is often a request for help.", "Treated unfairly": "They're comparing, and the scales look tipped.", Lonely: "Listen for quiet rooms and missing people.", Disrespected: "Being checked on can feel like being talked down to.", Guilty: "\"I should have\" points the blame inward.", Grieving: "They're still talking to someone who's gone.", Envious: "They want what somebody else has.", Embarrassed: "They're more worried about who knows than about what happened.", Jealous: "They're afraid of losing someone to someone else.", Disappointed: "They had high hopes for you, which is why it stings.", Discarded: "Years of loyalty, and a very small goodbye.", Powerless: "Giving in isn't the same as agreeing.", "Left out": "The joke covers for not being invited.", Anxious: "Their body is braced for something that hasn't happened.", Resentful: "They're counting a sacrifice nobody thanked them for.", Hurt: "It's too close to look at, so they look away.", "Taken for granted": "They do the reaching out, and nobody reaches back." };
 
-  return { SPOT, expert, RULE_TIP, XMOVES, DECOYS, BOSSES, bossScene, bossCheck, fold, nextStage, DRILLS, FEELS, builtScenario, sceneFrom, TECHNIQUES, OBJECTIONS, PHRASES, PANEL, gradeTechnique, gradeObjection, stageOf, forecast, rephrase, readRoom, PEOPLE, RARES, TWISTS, castScenario, promiseIn, flipBack, caring, STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
+  return { SPOT, expert, RULE_TIP, XMOVES, DECOYS, BOSSES, bossScene, bossCheck, fold, nextStage, DRILLS, FEELS, builtScenario, sceneFrom, TECHNIQUES, OBJECTIONS, PHRASES, PANEL, gradeTechnique, gradeObjection, stageOf, forecast, rephrase, readRoom, PEOPLE, RARES, TWISTS, castScenario, promiseIn, flipBack, caring, STORY, CAST, ACTS, ENDINGS, storyScenario, newScenario, ids: LIB.map((s) => s.id), demoScenario, createEngine, respond, grade, hint, count: LIB.length, seasonCount: (cat) => SEASON_LIB.filter((s) => s.cat === cat).length };
 })();
 </script>
 <script>
@@ -5123,7 +5158,7 @@ window.HYG_OFFLINE = (() => {
   function show(screen) {
     S.screen = screen;
     if ((screen === "setup" || screen === "title") && currentSeason() !== SEASON) { applySeason(); renderGroups(); renderCats(); renderSeasonUI(); } // the date moved past an event boundary
-    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "custom", "progress", "brief", "talk", "results"]) {
+    for (const s of ["title", "setup", "story", "prep", "gym", "build", "duel", "cards", "watch", "boss", "bolt", "awards", "daily", "party", "custom", "progress", "brief", "talk", "results"]) {
       const n = $("scr-" + s), on = s === screen;
       if (on && n.hidden) { n.hidden = false; n.classList.remove("enter"); void n.offsetWidth; n.classList.add("enter"); }
       else if (!on) n.hidden = true;
@@ -5133,7 +5168,8 @@ window.HYG_OFFLINE = (() => {
     FX.scene(screen);
     FX.letterbox(screen === "brief");
     if (screen === "brief") setTimeout(() => { if (S.screen === "brief") FX.letterbox(false); }, 1900);
-    if (screen === "title") { startTitleFx(); renderBest(); renderStoryBtn(); renderInbox(); } else stopTitleFx();
+    if (screen === "title" || screen === "progress") setTimeout(() => { if (S.screen === screen) sweepAwards(); }, 700);
+    if (screen === "title") { $("t-daily").textContent = getDaily()[dayKey(new Date())] ? "Daily challenge ✓" : "Daily challenge"; startTitleFx(); renderBest(); renderStoryBtn(); renderInbox(); } else stopTitleFx();
     if (screen === "setup") { firstPanel(); renderUnlocks(); renderHistory(); } // rounds can finish from several screens, so refresh on arrival
     Music.setScene(screen);
     renderRunbar();
@@ -5142,7 +5178,7 @@ window.HYG_OFFLINE = (() => {
     if (screen === "setup" || screen === "custom") setMood("var(--accent)", 0.1);
     if (screen === "progress") setMood("var(--calm)", 0.1);
     if (screen === "brief" && S.scenario) setMood(tensionColor(S.scenario.startTension), 0.14);
-    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt"].includes(screen)) setMood("var(--accent)", 0.12);
+    if (screen === "story" || ["prep", "gym", "build", "duel", "cards", "boss", "bolt", "awards", "daily", "party"].includes(screen)) setMood("var(--accent)", 0.12);
     if (screen === "prep") fitAllPrep();
     window.scrollTo({ top: 0 });
   }
@@ -5372,9 +5408,10 @@ Reply with only this JSON:
 
   function renderBrief() {
     const sc = S.scenario, c = sc.character;
-    $("b-cat").textContent = sc.boss ? "Boss conversation" : sc.duel ? `Challenge from ${sc.duel.from}` : sc.rare ? "Rare encounter" : sc.person ? `${sc.person.i ? "Someone you know" : "Someone new"} · ${sc.category}` : sc.story ? `Your First Year · chapter ${sc.story.ch + 1}` : sc.category || "";
+    $("b-cat").textContent = sc.boss ? "Boss conversation" : sc.daily ? `Daily challenge, ${dayText(sc.daily.day)}` : sc.duel ? `Challenge from ${sc.duel.from}` : sc.rare ? "Rare encounter" : sc.person ? `${sc.person.i ? "Someone you know" : "Someone new"} · ${sc.category}` : sc.story ? `Your First Year · chapter ${sc.story.ch + 1}` : sc.category || "";
     const tq = TECH.find((t) => t.id === sc.tech); $("b-tech").hidden = !tq;
     if (tq) $("b-tech").textContent = `You're practicing ${tq.name}: ${tq.steps.map((s) => s.name).join(", ")}. The steps show above your reply box (not in voice-only mode).`;
+    if (sc.daily && ruleOf(sc)) { $("b-tech").hidden = false; $("b-tech").textContent = `The rule: ${ruleOf(sc).text}`; }
     $("b-past-wrap").hidden = !(sc.past && sc.past.length);
     $("b-past").replaceChildren(...(sc.past || []).map((x) => el("li", null, x)));
     $("b-int").textContent = (sc.intensity || S.intensity) + (sc.offline ? " · Offline mode" : " · Claude AI");
@@ -5387,7 +5424,7 @@ Reply with only this JSON:
     $("b-name").textContent = `${c.name}${c.age ? ", " + c.age : ""}`;
     $("b-person").textContent = `${c.role}. ${c.personality} ${c.speechStyle || ""}`.trim();
     FX.tension(sc.startTension);
-    $("reroll").hidden = !!sc.real || !!sc.story || !!sc.person || !!sc.duel || !!sc.lib || !!sc.boss;
+    $("reroll").hidden = !!sc.real || !!sc.story || !!sc.person || !!sc.duel || !!sc.lib || !!sc.boss || !!sc.daily;
     $("b-watch").hidden = !watchFirst(sc); const bb = $("b-boss"); bb.hidden = !sc.boss;
     if (sc.boss) { const st = bossOf(sc).stages[0], ol = el("ol"); bossOf(sc).stages.forEach((x) => ol.append(el("li", null, x.name))); bb.replaceChildren(el("span", "label", "Three stages"), ol, el("p", null, `First rule: ${st.say.toLowerCase()}. ${st.why} The rule shows above your reply box and changes with each stage.`)); } // a real rehearsal is rebuilt from its description, not rerolled
     renderVoPick();
@@ -5405,6 +5442,7 @@ Reply with only this JSON:
     if (S.scenario && S.scenario.season) S.scenario.seasonKey = seasonIsLive(S.scenario.season) ? seasonKey(S.scenario.season) : null; // decided at the start, so midnight on the last day doesn't matter
     const sc = S.scenario;
     if ((sc.story || sc.person || sc.rare || sc.lib || sc.swap || sc.boss) && sampleDead) sc.offline = true;
+    if (sc.libId && sc.character && !sc.character.hiddenNeed) { const full = OFF.sceneFrom(sc.libId, { diff: INTENSITIES[1], start: 40 }); if (full) for (const k of ["wants", "hiddenNeed", "triggers", "softeners"]) sc.character[k] = sc.character[k] || full.character[k]; } // saved before scenes kept these
     S.twist = planTwist(sc); S.breath = null; S.bossAt = []; S.bossLog = []; S.bossNews = ""; if (sc.boss) sc.boss.stage = 0;
     S.tech = !S.endless && !S.tutorial && TECH.some((t) => t.id === sc.tech) ? sc.tech : null;
     stopSpeaking();
@@ -5436,7 +5474,7 @@ Reply with only this JSON:
     const d = el("div", "line " + t.who + (enter ? " enter" : ""));
     d.dataset.idx = String(idx);
     const head = el("div", "head");
-    head.append(el("span", "who", t.who === "you" ? "You" : name));
+    head.append(el("span", "who", t.who === "you" ? t.by || "You" : name));
     if (speakable && t.who === "them" && canSpeak()) {
       const b = el("button", "speak");
       b.type = "button"; b.innerHTML = ICON_SPEAK; b.setAttribute("aria-label", "Read this line aloud"); b.title = "Read aloud";
@@ -5528,7 +5566,7 @@ Reply with only this JSON:
       if (said.filter((w) => sent.includes(w)).length * 2 >= said.length) S.voiceUsed = true;
       micHeard = "";
     }
-    S.turns.push({ who: "you", text });
+    S.turns.push({ who: "you", text, ...partyBy() });
     $("say").value = "";
     renderTalk(true);
     const sc = S.scenario, c = sc.character;
@@ -5579,7 +5617,10 @@ Reply with only this JSON:
     let spoke = false;
     try {
       let r;
-      if (sc.offline) {
+      if (sc.party && P && P.mode === "face") {
+        const seen = JSON.parse(JSON.stringify(S.eng)); r = await faceReply(text, finalTurn);
+        S.eng = seen; OFF.respond(S.eng, sc, text, S.tension, used, maxTurns()); // only so the grader knows what was said
+      } else if (sc.offline) {
         await new Promise((res) => setTimeout(res, S.tutorial ? 350 : Math.min(2200, 700 + text.length * 10)));
         // remember the offline partner's memory as it was before this reply, so a rewind can restore it
         (S.engSnaps ||= [])[used - 1] = JSON.parse(JSON.stringify(S.eng));
@@ -5606,7 +5647,7 @@ Reply with only this JSON:
       const mine = S.turns.pop();
       renderedCount = S.turns.length;
       $("say").value = mine ? mine.text : text;
-      const msg = errCopy(e);
+      const msg = e && e.code === "stopped" ? "Stopped. You can send your reply again, or leave the game from the title screen." : errCopy(e);
       $("talk-err").textContent = carryOnOffline(e) ? (CK_MSG[e && e.code] ? msg + " " : "Claude isn't available any more. ") + "This scene carries on with the offline partner, so send your reply again." : msg;
     } finally {
       busy = false;
@@ -6044,7 +6085,7 @@ Reply with only this JSON: {"hint":"..."}`;
     return { T, got: T.steps.map((s) => s.name).filter((n) => all.some((a) => a.includes(n))) };
   }
   function renderTechBar() {
-    renderBossBar();
+    renderBossBar(); renderRuleBar();
     const b = $("techbar"); b.hidden = !S.tech || !!S.ended || !!S.tutorial;
     if (b.hidden) return;
     const u = techUse(S); b.replaceChildren(el("span", "label", u.T.name), ...u.T.steps.map((s) => { const ok = u.got.includes(s.name), c = el("span", "techstep" + (ok ? " got" : ""), (ok ? "✓ " : "") + s.name); c.title = `${s.what} ${s.starter}`; if (ok) c.setAttribute("aria-label", `${s.name}, used`); return c; }));
@@ -6197,9 +6238,9 @@ Reply with only this JSON: {"hint":"..."}`;
   // While the other person speaks or Claude thinks, whatever it hears is ignored; then it's your turn,
   // and a pause after your words (or Done talking) sends them.
   let voPref = store.get("hyg.voiceonly", false);
-  const voAvailable = () => !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && S.scenario.boss);
+  const voAvailable = () => !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily));
   function renderVoPick() {
-    const ok = !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && S.scenario.boss); // a boss's rule has to be on screen
+    const ok = !!VoiceIn.kind && canSpeak() && !S.tutorial && !S.endless && !(S.scenario && (S.scenario.boss || S.scenario.party || S.scenario.daily)); // a boss's rule has to be on screen
     $("vo-wrap").hidden = !ok;
     $("vo-toggle").checked = voPref;
   }
@@ -6412,6 +6453,7 @@ Reply with only this JSON: {"hint":"..."}`;
   function endClicked() {
     if (busy || S.ended) return;
     const used = S.turns.filter((t) => t.who === "you").length;
+    if (!used && S.scenario.party && P) { P.stage = "brief"; renderParty(); show("party"); return; }
     if (!used) { show("brief"); return; }
     if (!endArmed) {
       endArmed = true; endLabel();
@@ -7071,6 +7113,8 @@ Reply with only this JSON: {"hint":"..."}`;
   const OUTDOORS = /\b(street|sidewalk|park|yard|garden|porch|driveway|parking lot|fence|outside|trail|field|lawn|patio|beach|playground|platform|bus stop|plaza|square|steps)\b/i;
   const KNOWN_OK = ["wrong", "cry", "witness", "recording", "sorryfirst", "panic", "rumor", "hungry", "silent", "overheard", "compliment", "mistake2", "neighbor", "dog", "power", "favor", "test", "laugh"]; // you know these people, so no surprise families or moves
   function planTwist(sc) {
+    if (sc.party) return null;
+    if (sc.daily) return sc.daily.tw ? { ...sc.daily.tw, on: 0, good: false } : null;
     if (sc.duel) return sc.duel.tw ? { ...sc.duel.tw, on: 0, good: false } : null; // the same surprise the challenger got, or none
     if (S.tutorial || S.drill || sc.drill || S.endless || sc.story || sc.real || sc.rare || sc.boss || (sc.person && sc.person.i === 0) || diffIndex(sc.intensity) < 1 || Math.random() > 0.3) return null;
     const seen = getPeople().twists, place = sc.setting + " " + sc.category, ok = TWISTS.filter((t) => (!t.live || !REMOTE.test(place)) && (t.id !== "rain" || OUTDOORS.test(sc.setting)) && (t.id !== "power" || !OUTDOORS.test(sc.setting)) && (!sc.person || KNOWN_OK.includes(t.id))), fresh = ok.filter((t) => !seen.includes(t.id));
@@ -7241,6 +7285,7 @@ Reply with only this JSON: {"hint":"..."}`;
     if (w.asked) c.append(el("p", null, `You guessed ${w.right} of ${w.asked} moves.`));
     c.append(el("p", "muted", "Borrow the order, not the words. Yours will sound better in your own voice."));
     const at = document.activeElement, lost = !(at && at.matches("button") && at.offsetParent && !at.disabled); c.tabIndex = -1; c.append(row2(mk("Now you try it", "btn", () => closeWatch(true)), mk("Watch again", "btn ghost", () => openWatch(w.from)))); box.append(c); if (lost) c.focus({ preventScroll: true });
+    const ended = store.get("hyg.sawend", []); if (w.sc.libId && !ended.includes(w.sc.libId)) { store.set("hyg.sawend", [...ended, w.sc.libId].slice(-400)); setTimeout(sweepAwards, 1200); }
     const key = w.sc.libId, seen = store.get("hyg.watched", []), l = Array.isArray(seen) ? seen : [];
     if (key && w.asked >= 3 && w.right * 2 >= w.asked && !l.includes(key)) { store.set("hyg.watched", [...l, key].slice(-400)); gymXP(WATCH_XP, "You read the expert well"); }
     c.scrollIntoView({ block: "nearest", behavior: reduceMotion ? "auto" : "smooth" });
@@ -7752,12 +7797,12 @@ Reply with only this JSON: {"hint":"..."}`;
   // what a backup may hold, and what kind of value each entry must be. Anything else in a file is ignored. API keys are never in it.
   const BK = {};
   for (const [type, names] of Object.entries({
-    list: "coachBag days eggs recent recentOffline watched", things: "badges cast castDrafts history real sheets",
-    object: "bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
+    list: "coachBag days eggs recent recentOffline sawend watched", things: "party badges cast castDrafts history real sheets",
+    object: "awards tally daily bolt boss comfort duels endlessBest first gym people prefs quests seasonProg stars story xpPast",
     number: "xp watchSpeed", string: "ckModel coach gfx name season world xpDay", boolean: "aurora autosend boltCalm music toured tts voiceonly watchGuess",
   })) names.split(" ").forEach((n) => { BK["hyg." + n] = type; });
   const isObj = (x) => !!x && typeof x === "object" && !Array.isArray(x);
-  const okScene = (c) => isObj(c) && isObj(c.character) && [c.title, c.intensity, c.character.name].every((x) => typeof x === "string") && [c, c.character].every((o) => Object.entries(o).every(([k, v]) => ["title", "category", "setting", "yourRole", "situation", "goal", "openingLine", "name", "role", "personality", "speechStyle", "wants", "hiddenNeed", "triggers", "softeners"].includes(k) ? v == null || typeof v === "string" : true));
+  const okScene = (c) => isObj(c) && isObj(c.character) && (c.daily == null || (/^\d{4}-\d\d?-\d\d?$/.test(c.daily.day) && RULES.some((r) => r.id === c.daily.rule))) && [c.title, c.intensity, c.character.name].every((x) => typeof x === "string") && [c, c.character].every((o) => Object.entries(o).every(([k, v]) => ["title", "category", "setting", "yourRole", "situation", "goal", "openingLine", "name", "role", "personality", "speechStyle", "wants", "hiddenNeed", "triggers", "softeners"].includes(k) ? v == null || typeof v === "string" : true));
   // one check per list: gives back a safe entry, or nothing
   const ENTRY = {
     "hyg.history": (h) => (typeof h.title === "string" && Number.isFinite(h.overall) && typeof h.letter === "string" && Number.isFinite(h.date) ? { ...h, scenario: okScene(h.scenario) ? h.scenario : null, factors: isObj(h.factors) ? h.factors : {} } : null),
@@ -7856,7 +7901,7 @@ Reply with only this JSON: {"hint":"..."}`;
       tick("contrast", "High contrast", "Solid backgrounds, darker text, and stronger outlines."),
       tick("still", "Reduce motion", deviceStill ? "Your device already asks for this, so it stays on." : "Stops the moving background and the animations.", deviceStill),
       tick("noflash", "No shaking or flashes", "The screen stays steady when tension jumps."),
-      tick("relaxed", "Relaxed mode", `${RELAXED_TURNS} replies instead of ${MAX_TURNS}, no timers in drills, and nobody storms off. Challenges, bosses and Endless mode keep their own rules, and a relaxed round can't be sent as a challenge.`)];
+      tick("relaxed", "Relaxed mode", `${RELAXED_TURNS} replies instead of ${MAX_TURNS}, no timers in drills, and nobody storms off. Challenges, bosses, Endless mode and games with other people keep their own rules, and a relaxed round can't be sent as a challenge.`)];
     const last = store.get("hyg.lastBackup", null), undo = undoCopy(), row = el("div", "row");
     out.push(head("backup", "Back up your progress"), el("p", "muted", "Your progress lives only in this browser. A backup puts your rounds, XP, story, characters and settings in one file, so you can bring them back or move them to another device. API keys are never included."));
     const l = el("label", "check"), i = el("input"); i.type = "checkbox"; i.id = "set-real"; i.checked = backupReal; i.onchange = () => { backupReal = i.checked; }; l.append(i, document.createTextNode(" Include real conversations and prep sheets")); out.push(l);
@@ -7900,13 +7945,365 @@ Reply with only this JSON: {"hint":"..."}`;
 
   // ---------- relaxed mode ----------
   const STAY = ["*long pause* I nearly ended this right there. Try that again.", "*takes a breath* No. I'm staying. But say it differently.", "*looks away, then back* One more go. What did you mean by that?"];
-  const relaxedNow = () => !!comfort.relaxed && !S.endless && !S.tutorial && !!S.scenario && !S.scenario.boss && !S.scenario.duel;
+  const relaxedNow = () => !!comfort.relaxed && !S.endless && !S.tutorial && !!S.scenario && !S.scenario.boss && !S.scenario.duel && !S.scenario.party;
   function relaxTurn(r, finalTurn) {
     if (relaxedNow()) S.relaxed = true; // this round had the easier rules
     if (!relaxedNow() || finalTurn || !r.ended || r.outcome !== "escalated") return;
     r.reply = STAY[S.turns.filter((t) => t.who === "them" && STAY.includes(t.text)).length % STAY.length];
     r.ended = false; r.outcome = r.endReason = ""; r.open = "x"; r.tension = Math.max(S.tension, Math.min(Number(r.tension) || 85, 85)); // an insult never brings it down
     if (S.scenario.offline && S.eng) { S.eng.asked = ""; if ((S.eng.said || []).length) S.eng.said[S.eng.said.length - 1] = r.reply; }
+  }
+
+  // ---------- achievements ----------
+  // counters that past rounds can't always rebuild. The first time, they start from the history that's still there.
+  function getTally() {
+    const have = store.get("hyg.tally", null), o = (x) => (x && typeof x === "object" && !Array.isArray(x) ? x : {});
+    if (have && typeof have === "object" && !Array.isArray(have)) return { ...have, n: o(have.n), diff: o(have.diff), ten: o(have.ten), groups: o(have.groups), odd: o(have.odd) };
+    const t = { n: {}, diff: {}, ten: {}, groups: {}, odd: {} };
+    for (const h of store.get("hyg.history", [])) if (h && Number.isFinite(h.overall) && !h.rewound) tallyRound(t, { overall: h.overall, outcome: h.outcome, intensity: h.intensity, hints: h.hints || 0, factors: h.factors || {}, group: h.scenario ? groupOf(h.scenario) : null, engine: h.engine });
+    return t;
+  }
+  function tallyRound(t, r) {
+    const up = (k, on = true) => { if (on) t.n[k] = (Number(t.n[k]) || 0) + 1; }, won = r.outcome === "resolved";
+    up("rounds"); up("resolved", won); up("hi90", r.overall >= 90); up("clean", !r.hints && r.overall >= 80); up("clutch", !!r.clutch); up("combo5", r.maxCombo >= 5); up("need", !!r.needFound); up("voice", !!r.voice);
+    up("fast", won && r.replies <= 5); up("drop", won && r.startT - r.endT >= 50); up("smooth", won && r.replies >= 3 && r.steady);
+    if (won && r.intensity) t.diff[r.intensity] = (Number(t.diff[r.intensity]) || 0) + 1;
+    if (r.group) t.groups[r.group] = 1;
+    for (const [f, v] of Object.entries(r.factors)) if (v >= 10) t.ten[f] = 1;
+    if (r.overall === 50) t.odd.half = 1; if (r.overall < 15) t.odd.low = 1; if (r.overall >= 95) t.odd.full = 1; if (won && r.endT === 0) t.odd.zero = 1;
+    if (won && r.longest <= 8) t.odd.brief = 1; if (won && r.questions >= 6) t.odd.curious = 1;
+  }
+  // group, how to earn it (n = the target), how far along, then [target, name, tier]
+  const AW_XP = [15, 30, 60, 120];
+  const FAM = [
+    ["Showing up", "rounds", (n) => (n === 1 ? "Finish a round" : `Finish ${n} rounds`), (x) => x.t.n.rounds, [[1, "First words", 0], [10, "Warmed up", 0], [50, "Regular", 1], [150, "Seasoned", 2], [400, "Unshakable", 3]]],
+    ["Showing up", "resolved", (n) => (n === 1 ? "Resolve a conversation" : `Resolve ${n} conversations`), (x) => x.t.n.resolved, [[1, "Common ground", 0], [10, "Bridge builder", 0], [50, "Peacemaker", 1], [150, "Diplomat", 3]]],
+    ["Showing up", "days", (n) => `Practice on ${n} different days`, (x) => x.days, [[3, "Coming back", 0], [14, "A habit", 1], [50, "Part of the routine", 2], [150, "Lifelong learner", 3]]],
+    ["Showing up", "rank", (n) => `Reach ${RANKS[n - 1].name}`, (x) => x.rank, [[6, "Climbing", 0], [11, "Well on the way", 1], [16, "Halfway up", 1], [21, "High ground", 2], [30, "The summit", 3]]],
+    ["Showing up", "quests", () => "Finish all three weekly quests in one week", (x) => x.t.n.allquests, [[1, "Full sweep", 1]]],
+    ["Skill", "hi90", (n) => (n === 1 ? "Score 90 or more" : `Score 90 or more in ${n} rounds`), (x) => x.t.n.hi90, [[1, "Top marks", 0], [10, "Consistently good", 1], [40, "Masterclass", 3]]],
+    ["Skill", "clean", (n) => `Score 80 or more without a hint in ${n} rounds`, (x) => x.t.n.clean, [[1, "On your own feet", 0], [15, "No net", 1], [60, "Self-made", 2]]],
+    ["Skill", "need", (n) => (n === 1 ? "Find someone's hidden reason" : `Find ${n} hidden reasons`), (x) => x.t.n.need, [[1, "What's really wrong", 0], [15, "Good ear", 1], [50, "Mind reader", 2]]],
+    ["Skill", "clutch", (n) => (n === 1 ? "Resolve a round after tension hits 80" : `Do it ${n} times: resolve after tension hits 80`), (x) => x.t.n.clutch, [[1, "Back from the brink", 0], [10, "Cool under fire", 1], [40, "Firefighter", 2]]],
+    ["Skill", "combo5", (n) => (n === 1 ? "Reach a ×5 combo" : `Reach a ×5 combo in ${n} rounds`), (x) => x.t.n.combo5, [[1, "In the flow", 1], [15, "Unbroken", 2]]],
+    ["Skill", "fast", (n) => (n === 1 ? "Resolve a round in 5 replies or fewer" : `Resolve ${n} rounds in 5 replies or fewer`), (x) => x.t.n.fast, [[1, "Straight to it", 0], [20, "Economy of words", 2]]],
+    ["Skill", "drop", (n) => (n === 1 ? "Resolve a round with tension 50 points lower than it began" : `Bring tension down 50 points and resolve it, ${n} times`), (x) => x.t.n.drop, [[1, "Calming presence", 1], [15, "Weather maker", 2]]],
+    ["Skill", "smooth", (n) => (n === 1 ? "Resolve a round without tension ever going up" : `Resolve ${n} rounds without tension ever going up`), (x) => x.t.n.smooth, [[1, "Steady hands", 0], [25, "Still water", 2]]],
+    ["Skill", "ten", (n) => (n === 1 ? "Score 10 in any skill" : `Score 10 in ${n} different skills`), (x) => Object.keys(x.t.ten).length, [[1, "Perfect ten", 0], [5, "Many talents", 1], [9, "All-rounder", 3]]],
+    ["Skill", "voice", (n) => (n === 1 ? "Finish a round by voice" : `Finish ${n} rounds by voice`), (x) => x.t.n.voice, [[1, "Out loud", 0], [20, "Found your voice", 2]]],
+    ...INTENSITIES.map((d, i) => ["Difficulty", "d" + i, (n) => (n === 1 ? `Resolve a round on ${d.id}` : `Resolve ${n} rounds on ${d.id}`), (x) => x.t.diff[d.id], [[1, ["Easy does it", "Mild manners", "Taking the heat", "Steady in a storm", "Bomb disposal", "Wide awake"][i], [0, 0, 0, 1, 2, 2][i]], [[25, 25, 25, 20, 15, 10][i], ["Old friend", "Good neighbor", "Heatproof", "Storm chaser", "Nerves of steel", "Dream catcher"][i], [1, 1, 1, 2, 3, 3][i]]]]),
+    ["Exploring", "groups", (n) => `Finish rounds in ${n} different places`, (x) => Object.keys(x.t.groups).length, [[5, "Out and about", 0], [10, "Well traveled", 1], [15, "Seen it all", 2]]],
+    ["Exploring", "stars", (n) => `Earn ${n} stars`, (x) => x.stars, [[10, "Stargazer", 0], [60, "Constellation", 1], [135, "Halfway to the moon", 2], [270, "The whole sky", 3]]],
+    ["Exploring", "eggs", (n) => (n === 1 ? "Find a secret in the world" : "Find every secret in the world"), (x) => x.eggs, [[1, "Curious fingers", 0], [4, "Nothing gets past you", 1]]],
+    ["People", "story", (n) => (n === 1 ? "Finish a story chapter" : `Finish ${n} story chapters`), (x) => x.chapters, [[1, "New in town", 0], [10, "Settling in", 1], [STORY.length, "Your first year", 3]]],
+    ["People", "endings", (n) => (n === 1 ? "Reach a story ending" : `Reach ${n} different story endings`), (x) => x.endings, [[1, "How it turned out", 2], [Object.keys(ENDINGS).length, "Every road", 3]]],
+    ["People", "arcs", (n) => (n === 1 ? "See one person's story through" : `See ${n} people's stories through`), (x) => x.arcs, [[1, "A familiar face", 1], [Object.keys(PEOPLE).length, "Everybody knows you", 3]]],
+    ["People", "rares", (n) => (n === 1 ? "Have a rare encounter" : `Have ${n} rare encounters`), (x) => x.rares, [[1, "Now that's unusual", 0], [8, "Magnet for trouble", 1], [RARES.length, "Believe it or not", 3]]],
+    ["People", "boss", (n) => (n === 1 ? "Beat a boss" : `Beat ${n} bosses`), (x) => x.bosses, [[1, "Giant steps", 1], [3, "Hard to rattle", 2], [BOSSES.length, "Nobody left to beat", 3]]],
+    ["Practice", "tech", (n) => (n === 1 ? "Practice every exercise for a technique" : `Practice every exercise for ${n} techniques`), (x) => x.techs, [[1, "New tool", 0], [TECH.length, "Full toolbox", 2]]],
+    ["Practice", "obj", (n) => (n === 1 ? "Finish an objection set" : `Finish ${n} objection sets`), (x) => x.objs, [[1, "Yes, but", 0], [OBJ.length, "No further objections", 2]]],
+    ["Practice", "bolt", (n) => `Score ${n} points in a timed lightning drill`, (x) => x.bolt, [[100, "Quick study", 0], [250, "Lightning rod", 1], [400, "Faster than thunder", 2]]],
+    ["Practice", "watched", (n) => (n === 1 ? "Watch an expert to the end" : `Watch an expert in ${n} different scenes`), (x) => x.watched, [[1, "Taking notes", 0], [12, "Student of the craft", 1]]],
+    ["Practice", "real", () => "Rehearse a real conversation", (x) => x.real, [[1, "For real this time", 1]]],
+    ["Together", "daily", (n) => (n === 1 ? "Play a daily challenge" : `Play ${n} daily challenges`), (x) => x.dailies, [[1, "Today's the day", 0], [15, "Daily bread", 1], [60, "Calendar full of courage", 2], [200, "Every which day", 3]]],
+    ["Together", "rule", (n) => (n === 1 ? "Keep the rule in a daily challenge" : `Keep the rule in ${n} daily challenges`), (x) => x.kept, [[1, "By the book", 0], [20, "Rule keeper", 2]]],
+    ["Together", "duels", (n) => (n === 1 ? "Finish a friend's challenge" : `Finish ${n} challenges with friends`), (x) => x.duels, [[1, "Challenge accepted", 0], [10, "Worthy opponent", 1]]],
+    ["Together", "party", (n) => (n === 1 ? "Finish a game with someone on one device" : `Finish ${n} games together on one device`), (x) => x.t.n.party, [[1, "Pass it on", 0], [10, "Full house", 1]]],
+  ];
+  const ODD = [["full", "Nearly flawless", "Score 95 or more", 3], ["zero", "Pin-drop quiet", "Resolve a round with tension at 0", 1], ["brief", "Fewer words", "Resolve a round with no reply over 8 words", 1], ["curious", "Twenty questions", "Resolve a round after asking six questions or more", 1], ["half", "Right down the middle", "Score exactly 50", 0], ["low", "Everyone starts somewhere", "Score under 15", 0], ["redo", "Second thoughts", "Beat your own score by 30 after a rewind", 1]];
+  const AWARDS = [
+    ...FAM.flatMap(([group, id, text, val, levels]) => levels.map(([goal, name, tier]) => ({ id: `${id}-${goal}`, group, name, text: text(goal), goal, val, tier }))),
+    ...ODD.map(([k, name, text, tier]) => ({ id: "odd-" + k, group: "Hidden", name, text, goal: 1, val: (x) => x.t.odd[k], tier, hidden: true })),
+  ];
+  function awardFacts(t) {
+    const p = getPeople(), g = getGym(), s = getStory(), b = getBoss(), D = getDaily(), days = Object.values(D), best = getBolt().best;
+    return {
+      t, days: practiceDays().length, rank: rankFor(getXP()).i + 1, stars: starTotal(), eggs: store.get("hyg.eggs", []).length, chapters: s.paid.length, endings: s.endings.length,
+      arcs: Object.keys(PEOPLE).filter((k) => personLog(p, k).length >= ARC).length, rares: p.rares.length, bosses: BOSSES.filter((x) => b(x.id).wins > 0).length,
+      techs: TECH.filter((x) => techDone(g, x.id) >= x.practice.length).length, objs: OBJ.filter((c) => Number.isFinite(g.obj[c.id])).length,
+      bolt: Math.max(0, ...Object.entries(best).filter(([k, v]) => !k.endsWith("-calm") && Number.isFinite(v)).map(([, v]) => v)), watched: store.get("hyg.sawend", []).length,
+      real: store.get("hyg.history", []).some((h) => h && h.real) ? 1 : 0, dailies: days.length, kept: days.filter((d) => d.k).length, duels: getDuels().games.filter((g) => !g.mine).length,
+    };
+  }
+  const getAwards = () => { const a = store.get("hyg.awards", null); return a && typeof a === "object" && !Array.isArray(a) ? a : null; };
+  // hands out whatever has been earned since last time. Returns the new ones; the caller adds the XP.
+  function checkAwards(t = getTally()) {
+    const have = getAwards(), first = !have, got = have || {}, x = awardFacts(t), news = [];
+    for (const a of AWARDS) if (!got[a.id] && (a.val(x) || 0) >= a.goal) { got[a.id] = Date.now(); news.push(a); }
+    if (first) store.set("hyg.tally", t);
+    if (first || news.length) store.set("hyg.awards", got);
+    return first ? Object.assign([], { before: news.length }) : news; // awards for things done before this existed come without XP
+  }
+  const awardXPof = (list) => list.reduce((n, a) => n + AW_XP[a.tier], 0);
+  // awards that don't come from a round: drills, chapters, secrets and so on
+  function sweepAwards() {
+    if (S.tutorial) return;
+    const news = checkAwards();
+    if (news.before) return FX.toast(`${news.before} ${news.before === 1 ? "award" : "awards"} for what you've already done. See Your progress.`);
+    if (!news.length) return;
+    const n = awardXPof(news); store.set("hyg.xp", getXP() + n); renderRankChip();
+    FX.toast(news.length === 1 ? `Award: ${news[0].name}, +${n} XP` : `${news.length} new awards, +${n} XP`);
+  }
+  const MEDAL = ["Bronze", "Silver", "Gold", "Platinum"];
+  function awardTile(a, when, x) {
+    const c = el("li", "award" + (when ? " got" : "")), hid = a.hidden && !when, v = Math.min(a.goal, Math.floor(a.val(x) || 0));
+    c.dataset.tier = a.tier; const m = el("span", "medal", when ? "★" : ""); m.setAttribute("aria-hidden", "true");
+    const b = el("div"); b.append(el("strong", null, hid ? "Hidden award" : a.name), el("span", "muted", hid ? "You'll know it when you get it." : a.text));
+    b.append(el("small", "muted", when ? `${MEDAL[a.tier]} · ${new Date(when).toLocaleDateString()}` : `${MEDAL[a.tier]} · +${AW_XP[a.tier]} XP${!hid && a.goal > 1 ? ` · ${fmt(v)} of ${fmt(a.goal)}` : ""}`));
+    if (!when && !hid && a.goal > 1) b.append(xpBar((v / a.goal) * 100));
+    c.append(m, b); return c;
+  }
+  let awView = "All";
+  function openAwards() { sweepAwards(); awView = "All"; renderAwards(); show("awards"); }
+  function renderAwards() {
+    const box = $("awards-body"), got = getAwards() || {}, x = awardFacts(getTally()), n = AWARDS.filter((a) => got[a.id]).length, pick = el("div", "chips"); box.replaceChildren();
+    box.append(el("h2", null, "Awards"), el("p", "muted", `${n} of ${AWARDS.length} earned.`), xpBar((n / AWARDS.length) * 100));
+    const next = AWARDS.filter((a) => !got[a.id] && !a.hidden && a.goal > 1 && (a.val(x) || 0) > 0).sort((a, b) => b.val(x) / b.goal - a.val(x) / a.goal).slice(0, 3);
+    if (next.length && awView === "All") { const ul = el("ul", "awards"); next.forEach((a) => ul.append(awardTile(a, 0, x))); const s = el("div", "sect"); s.append(el("h3", null, "Closest"), ul); box.append(s); }
+    pick.setAttribute("role", "radiogroup"); pick.setAttribute("aria-label", "Which awards to show");
+    ["All", "Earned", ...new Set(AWARDS.map((a) => a.group))].forEach((g, i) => pick.append(chip("awv", g, "awv-" + i, g === awView, g, "", () => { awView = g; renderAwards(); $("awv-" + i).focus(); }).lab)); box.append(pick);
+    for (const g of new Set(AWARDS.map((a) => a.group))) {
+      const list = AWARDS.filter((a) => a.group === g && (awView === "All" || awView === g || (awView === "Earned" && got[a.id]))); if (!list.length) continue;
+      const s = el("div", "sect"), ul = el("ul", "awards"); list.forEach((a) => ul.append(awardTile(a, got[a.id], x))); s.append(el("h3", null, `${g} · ${AWARDS.filter((a) => a.group === g && got[a.id]).length} of ${AWARDS.filter((a) => a.group === g).length}`), ul); box.append(s);
+    }
+    if (awView === "Earned" && !n) box.append(el("p", "muted", "None yet. Your first one comes with your first round."));
+  }
+  function awardsPanel() {
+    const got = getAwards() || {}, s = el("div", "sect"), last = AWARDS.filter((a) => got[a.id]).sort((a, b) => got[b.id] - got[a.id]).slice(0, 3), n = AWARDS.filter((a) => got[a.id]).length;
+    s.append(el("h3", null, "Awards"), el("p", "muted", `${n} of ${AWARDS.length} earned.${last.length ? ` Latest: ${last.map((a) => a.name).join(", ")}.` : ""}`), row2(mk("See all awards", "btn ghost sm", openAwards))); return s;
+  }
+
+  // ---------- the daily challenge: the same person and the same rule for everyone, every day ----------
+  const FEELING = /\b(ang(ry|er|rier)|mad|fur(y|ious)|upset\w*|hurt\w*|sad\w*|scar(ed|y|ing)|afraid|fear\w*|frighten\w+|terrif\w+|worr(y|ied|ies|ying)|concern(ed|ing)|anxi\w+|nervous\w*|frustrat\w+|annoy\w+|irritat\w+|offen(ded|sive)|insulted|disappoint\w+|embarrass\w+|humiliat\w+|lonely|alone|ignored|unheard|dismissed|overwhelm\w+|stress\w*|exhaust\w+|tired|burned out|betray\w+|disrespect\w*|unappreciated|left out|let down|heartbr\w+|unhappy|miserable|confus\w+|jealous\w*|guilty|asham\w+|awful|terrible|painful|unfair|relie(f|ved)|happy|glad|proud|grateful)\b/i;
+  const WHENISH = /\d|\b(today|tonight|tomorrow|noon|midnight|weekend|(mon|tues|wednes|thurs|fri|satur|sun)days?|(this|next|every|each|by|in an?|within an?|first thing in the|tomorrow) (minute|hour|half hour|day|morning|afternoon|evening|night|week|month|time)|right (now|away)|half|(one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty) (?!who|that|thing|of)\w+)\b/i, OFFER = /\b(i'?ll|i will|i can|i could|i'?m going to|i'?m gonna|let me|let's|we can|we could|we'?ll|how about|what if|would it help if)\b/i;
+  const plainQ = (t) => String(t).replace(/[‘’]/g, "'").replace(/[“”]/g, '"');
+  const nWords = (t) => t.replace(/\*[^*]*\*/g, " ").split(/\s+/).filter((w) => /[a-z0-9]/i.test(w)).length, qs = (t) => (t.match(/\?[?!]*/g) || []).length;
+  // keep: broken the first time it's missed. do: a count to reach. end: only known when it's over
+  const RULES = [
+    { id: "short", keep: (t) => nWords(t) <= 15, text: "Keep every reply to 15 words or fewer." },
+    { id: "ask", goal: 3, count: (ls) => ls.reduce((n, t) => n + qs(t), 0), text: "Ask at least three questions." },
+    { id: "nosorry", keep: (t) => !/\b(sorry|apolog\w+)\b/i.test(t), text: "Make it right without the word \"sorry\"." },
+    { id: "feel", goal: 2, count: (ls) => ls.filter((t) => FEELING.test(t)).length, text: "Name a feeling in at least two replies." },
+    { id: "nobut", keep: (t) => !/\bbut\b/i.test(t), text: "Don't say \"but\"." },
+    { id: "calm", end: (R) => R.tensionHistory[R.tensionHistory.length - 1] <= 25, text: "End with tension at 25 or lower." },
+    { id: "steady", live: (R) => R.tensionHistory.every((v, i, a) => !i || v <= a[i - 1]), text: "Never let the tension go up." },
+    { id: "name", goal: 1, count: (ls, R) => ls.filter((t) => t.toLowerCase().includes(R.scenario.character.name.split(" ")[0].toLowerCase())).length, text: "Call them by name at least once." },
+    { id: "nohint", live: (R) => !(R.hints || []).length, text: "No hints and no paid help." },
+    { id: "five", end: (R) => R.ended.outcome === "resolved" && R.turns.filter((t) => t.who === "you").length <= 5, text: "Resolve it in five replies or fewer." },
+    { id: "noyou", keep: (t) => !/^\W*you\b/i.test(t), text: "Never start a reply with \"you\" or \"you're\"." },
+    { id: "noalways", keep: (t) => !/\b(always|never|every time|everyone|nobody)\b/i.test(t), text: "No \"always\", \"never\", \"everyone\" or \"nobody\"." },
+    { id: "quiet", keep: (t) => !/!/.test(t) && !/\b[A-Z]{3,}\b.*\b[A-Z]{3,}\b/.test(t) && !/\b(NO|NOT|NEVER|STOP|WHAT|WHY|LISTEN|ENOUGH|FINE|YOU|NOW)\b/.test(t), text: "No exclamation marks and no capitals for shouting." },
+    { id: "thanks", goal: 1, count: (ls) => ls.filter((t) => /\b(thank\w*|appreciat\w*|grateful)\b/i.test(t)).length, text: "Thank them for something." },
+    { id: "need", end: (R, g) => !!g.hiddenNeedFound, text: "Find out what's really bothering them." },
+    { id: "exact", goal: 1, count: (ls) => ls.filter((t) => WHENISH.test(t) && OFFER.test(t)).length, text: "Offer something with a time or a number in it." },
+  ];
+  const RULE_POINTS = 10, DAILY_XP = 40, DAILY_DIFF = [1, 0, 1, 2, 2, 3, 4]; // Sunday to Saturday
+  // true so far, false once broken, a number of steps done for counts, or null when only the end will tell
+  function ruleState(rule, R, g) {
+    const ls = R.turns.filter((t) => t.who === "you").map((t) => plainQ(t.text));
+    if (rule.keep) return ls.every(rule.keep);
+    if (rule.live) return rule.live(R);
+    if (rule.count) return rule.count(ls, R);
+    return g ? rule.end(R, g) : null;
+  }
+  const ruleKept = (rule, R, g) => { const s = ruleState(rule, R, g); return R.turns.some((t) => t.who === "you") && (rule.goal ? s >= rule.goal : !!s); };
+  // the same numbers for everyone from the same text
+  function seeded(text) { let h = 2166136261; for (const c of text) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return () => { h = (h + 0x6D2B79F5) | 0; let t = Math.imul(h ^ (h >>> 15), 1 | h); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  function withSeed(text, fn) { const old = Math.random; Math.random = seeded(text); try { return fn(); } finally { Math.random = old; } }
+  const getDaily = () => { const d = store.get("hyg.daily", null); return d && typeof d === "object" && !Array.isArray(d) ? Object.fromEntries(Object.entries(d).filter(([, v]) => v && Number.isFinite(v.o))) : {}; };
+  const dayStart = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12);
+  // shuffled in blocks, so nothing comes back until everything has had a turn. The start of a block avoids what the last one ended with.
+  function inOrder(name, n, day) {
+    const mix = (b) => withSeed(name + b, () => shuffle(Array.from({ length: n }, (_, i) => i))), b = Math.floor(day / n), l = mix(b), k = Math.floor(n / 3), late = mix(b - 1).slice(-k), free = []; // only the first two thirds ever move, so the end of a block is what mix() says
+    for (let i = k; i < n - k; i++) if (!late.includes(l[i])) free.push(i);
+    for (let i = 0; i < k; i++) if (late.includes(l[i]) && free.length) { const j = free.shift(); [l[i], l[j]] = [l[j], l[i]]; }
+    return l[day % n];
+  }
+  function dailyFor(date) {
+    const key = dayKey(date), day = Math.round(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 864e5), ids = OFF.ids, rule = RULES[inOrder("rules", RULES.length, day)], diff = INTENSITIES[Math.min(DAILY_DIFF[date.getDay()], rule.id === "five" ? 3 : 9)]; // five replies isn't enough for the angriest
+    return withSeed("day" + day, () => {
+      const start = rnd(...diff.start), sc = OFF.sceneFrom(ids[inOrder("order", ids.length, day)], { diff, start }), place = sc.setting + " " + sc.category;
+      const tw = Math.random() < 0.35 && diffIndex(diff.id) ? any(TWISTS.filter((t) => (!t.live || !REMOTE.test(place)) && !["rain", "power"].includes(t.id))) : null;
+      sc.swap = true; sc.daily = { day: key, rule: rule.id, tw: tw ? { id: tw.id, at: 2 } : null };
+      return { key, date, sc, rule, diff };
+    });
+  }
+  async function playDaily(d) {
+    if (busy || castBusy) return; castBusy = true;
+    try { const claude = await claudeHere(); if (S.screen !== "daily") return; const sc = JSON.parse(JSON.stringify(d.sc)); sc.offline = !claude; S.scenario = sc; S.endless = null; S.drill = null; renderBrief(); show("brief"); }
+    finally { castBusy = false; }
+  }
+  const lowRole = (r) => String(r).replace(/^(A|An|The|Your|One) /, (m) => m.toLowerCase());
+  const ruleOf = (sc) => RULES.find((r) => r.id === (sc.daily && sc.daily.rule));
+  // the first finished round of the day is the one that counts
+  function recordDaily(R, g) {
+    const { day } = R.scenario.daily, D = getDaily(), rule = ruleOf(R.scenario); if (!rule) return null;
+    const k = ruleKept(rule, R, g), first = !D[day] && !R.rewound && !R.xpRound;
+    if (first) { D[day] = { o: Math.min(100, g.overall + (k ? RULE_POINTS : 0)), e: R.ended.outcome, k: k ? 1 : 0, t: R.tensionHistory.slice(0, 22), r: R.turns.filter((t) => t.who === "you").length, c: R.scenario.offline ? 0 : 1, x: R.relaxed ? 1 : 0, title: R.scenario.title }; store.set("hyg.daily", D); }
+    return { day, k, first, score: Math.min(100, g.overall + (k ? RULE_POINTS : 0)) };
+  }
+  const dayText = (key, o = { month: "long", day: "numeric" }) => { const [y, m, d] = key.split("-").map(Number); return new Date(y, m - 1, d, 12).toLocaleDateString(undefined, o); };
+  function dailyShare(key, d) {
+    const sq = (v) => (v >= 75 ? "🟥" : v >= 50 ? "🟧" : v >= 25 ? "🟨" : "🟩");
+    return `Hold Your Ground, ${dayText(key)}\n${d.o} (${letterFor(d.o)}) · ${OUTCOME_LABEL[d.e] || "Finished"}${d.k ? " · kept the rule" : ""}\n${(Array.isArray(d.t) ? d.t : []).map(sq).join("")}\nhttps://synslick.github.io/hold-your-ground/`;
+  }
+  function shareDaily(key, status) {
+    return mk("Copy your result", "btn ghost sm", async () => { const d = getDaily()[key], text = dailyShare(key, d); try { await navigator.clipboard.writeText(text); status.textContent = "Copied. The squares show the tension from start to finish. Nothing gives the scene away."; } catch { const t = el("textarea"); t.rows = 4; t.readOnly = true; t.value = text; t.setAttribute("aria-label", "Your result"); status.replaceChildren(t); t.focus(); t.select(); } });
+  }
+  function dailyCard() {
+    const n = S.dailyNote, sc = S.scenario, rule = ruleOf(sc), c = el("div", "focuscard storycard"); if (!n || !rule) return c;
+    c.append(el("span", "label", `Daily challenge · ${dayText(n.day)}`), el("strong", null, n.k ? `Rule kept: +${RULE_POINTS} points` : "Rule missed this time"), el("p", null, rule.text), el("p", null, n.first ? `Your score for the day is ${n.score}.` : `This one was for practice. Your score for the day stays ${(getDaily()[n.day] || {}).o}.`));
+    const st = el("div", "muted"); st.setAttribute("role", "status"); c.append(row2(shareDaily(n.day, st), mk("See the calendar", "btn ghost sm", openDaily)), st); return c;
+  }
+  let dailyPick = "", dailyMonth = 0;
+  function openDaily() { dailyPick = ""; dailyMonth = 0; renderDaily(); show("daily"); }
+  function renderDaily() {
+    const box = $("daily-body"), D = getDaily(), now = dayStart(new Date()), today = dayKey(now), pick = dailyPick || today, [y, m, dd] = pick.split("-").map(Number), d = dailyFor(new Date(y, m - 1, dd, 12)), done = D[pick], sc = d.sc, st = el("div", "muted"); st.setAttribute("role", "status");
+    box.replaceChildren();
+    const c = el("div", "focuscard storycard"), rl = el("p", "dailyrule"); rl.append(el("b", null, "The rule: "), d.rule.text);
+    c.append(el("span", "label", pick === today ? `Today, ${dayText(pick)}` : dayText(pick, { weekday: "long", month: "long", day: "numeric" })), el("h2", null, sc.title), el("p", null, `${sc.character.name}, ${lowRole(sc.character.role)} · ${d.diff.id}`), rl, el("p", "muted", done ? `You scored ${done.o} (${letterFor(done.o)})${done.k ? ", with the rule kept" : ""}. Playing again is just for practice.` : `Keep the rule for ${RULE_POINTS} extra points. The first round you finish is the one that counts.`));
+    const r = row2(mk(done ? "Play it again" : pick === today ? "Play today's challenge" : "Play this one", "btn", () => playDaily(d))); if (done) r.append(shareDaily(pick, st)); c.append(r, st); box.append(c);
+    // the calendar: any of the last seven days can still be played
+    const first = new Date(now.getFullYear(), now.getMonth() - dailyMonth, 1, 12), n = new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate(), s = el("div", "sect"), head = el("div", "row calhead"), grid = el("div", "cal");
+    const go = (by) => { dailyMonth += by; renderDaily(); const b = $(by > 0 ? "cal-old" : "cal-new"); (b.disabled ? $(by > 0 ? "cal-new" : "cal-old") : b).focus({ preventScroll: true }); }, old = mk("‹", "btn ghost sm", () => go(1), "Earlier month"), nw = mk("›", "btn ghost sm", () => go(-1), "Later month"); old.id = "cal-old"; nw.id = "cal-new"; nw.disabled = dailyMonth < 1; old.disabled = dailyMonth > 23;
+    head.append(old, el("h3", null, first.toLocaleDateString(undefined, { month: "long", year: "numeric" })), nw);
+    for (let i = 0; i < 7; i++) { const h = el("span", "calh", new Date(2026, 1, 1 + i, 12).toLocaleDateString(undefined, { weekday: "narrow" })); h.setAttribute("aria-hidden", "true"); grid.append(h); }
+    for (let i = 0; i < first.getDay(); i++) grid.append(el("span"));
+    let played = 0;
+    for (let i = 1; i <= n; i++) {
+      const at = new Date(first.getFullYear(), first.getMonth(), i, 12), key = dayKey(at), v = D[key], ago = Math.round((now - at) / 864e5), open = ago >= 0 && (ago < 7 || v), b = mk("", "calday", () => { dailyPick = key; renderDaily(); $("cal-" + i).focus({ preventScroll: true }); box.scrollIntoView({ block: "start", behavior: reduceMotion ? "auto" : "smooth" }); }, `${dayText(key)}${v ? `, scored ${v.o}` : ago < 0 ? ", not yet" : ago < 7 ? ", still open to play" : ", not played"}`);
+      b.id = "cal-" + i; b.disabled = !open; b.append(el("span", null, String(i))); if (v) { played++; b.append(el("b", null, letterFor(v.o))); b.style.setProperty("--c", colorFor(v.o)); b.classList.add("done"); } if (key === today) b.classList.add("today"); if (key === pick) b.setAttribute("aria-current", "date"); grid.append(b);
+    }
+    s.append(head, grid, el("p", "muted", `${played ? `Played ${played} this month. ` : ""}You can still play any challenge from the last seven days.`)); box.append(s);
+  }
+
+  // the bar above the reply box: today's rule, or whose turn it is
+  function renderRuleBar() {
+    const b = $("rulebar"), sc = S.scenario, rule = sc && ruleOf(sc), who = sc && sc.party && P ? partyTurn() : ""; b.hidden = !!S.ended || (!rule && !who); if (b.hidden) return;
+    const tell = (t) => { const l = $("rulebar-live"); if (l.textContent !== t) l.textContent = t; };
+    if (who) { b.replaceChildren(el("span", "label", who.label), el("b", null, who.text)); b.className = "rulebar"; tell(who.text); return; }
+    const s = ruleState(rule, S), any1 = S.turns.some((t) => t.who === "you"), ok = rule.goal ? s >= rule.goal : s, note = rule.goal ? `${Math.min(s, rule.goal)} of ${rule.goal}` : s === null ? "Checked at the end" : !any1 ? "" : s ? "Kept so far" : "Broken";
+    b.className = "rulebar" + (any1 && ok === false && !rule.goal ? " broken" : ok && any1 ? " kept" : ""); b.replaceChildren(el("span", "label", sc.daily.day === dayKey(new Date()) ? "Today's rule" : `Rule for ${dayText(sc.daily.day)}`), el("b", null, rule.text), el("small", "muted", note)); tell(`Rule: ${rule.text} ${note}`);
+  }
+
+  // ---------- play together on one device ----------
+  // seat: everyone plays the same scene in turn. tag: one conversation, taking turns to reply. face: one of you plays the other person.
+  const MODES = [["seat", "Same scene", "Each of you plays the same conversation in private. Scores come out together at the end."], ["tag", "Tag team", "One conversation, one shared score. You take turns to reply."], ["face", "Face to face", "One of you plays the upset person, with a secret card. The other talks them down. Then you swap."]];
+  const PARTY_MAX = 4;
+  let P = null, partySet = null, faceDone = null;
+  const cleanNames = (l) => (Array.isArray(l) ? l : []).filter((x) => x && typeof x === "object").slice(0, PARTY_MAX).map((x) => ({ name: oneLine(x.name, 16), diff: INTENSITIES.some((d) => d.id === x.diff) ? x.diff : "Mild" }));
+  function openParty() { if (!partySet) { const l = cleanNames(store.get("hyg.party", [])); while (l.length < 2) l.push({ name: "", diff: "Mild" }); partySet = { mode: "seat", players: l, group: "Any" }; } renderParty(); show("party"); }
+  function partyTurn() {
+    if (P.mode === "tag") return { label: "Tag team", text: `${P.players[repliesSoFar() % P.players.length].name}'s turn to reply` };
+    if (P.mode === "face") return { label: "Face to face", text: `${P.players[P.i].name} is talking to ${P.players[1 - P.i].name}, as ${S.scenario.character.name.split(" ")[0]}` };
+    return { label: `Player ${P.i + 1} of ${P.players.length}`, text: `${P.players[P.i].name} is playing` };
+  }
+  const partyBy = () => { const sc = S.scenario; if (!sc.party || !P) return {}; return { by: P.mode === "tag" ? P.players[repliesSoFar() % P.players.length].name : P.players[P.i].name }; };
+  const placeOf = (id) => groupOf(OFF.sceneFrom(id, { diff: INTENSITIES[1], start: 40 }));
+  function partyScene() { // a new scene nobody has had in this game
+    const all = OFF.ids.filter((id) => P.group === "Any" || placeOf(id) === P.group), last = P.used[P.used.length - 1]; let pool = all.filter((id) => !P.used.includes(id));
+    if (!pool.length) { P.used = []; pool = all.filter((id) => id !== last); } const id = any(pool); // been through them all: start over
+    P.used.push(id); P.tw = null; P.base = OFF.sceneFrom(id, { diff: INTENSITIES[1], start: 40 });
+  }
+  function sceneOfParty(diffId) {
+    const diff = INTENSITIES.find((d) => d.id === diffId) || INTENSITIES[1], sc = JSON.parse(JSON.stringify(P.base));
+    return { ...sc, intensity: diff.id, stubborn: diff.stubborn, startTension: Math.round((diff.start[0] + diff.start[1]) / 2), offline: P.mode === "face" ? true : !P.claude, party: P.id, swap: true, season: null };
+  }
+  async function startParty() {
+    const pl = cleanNames(partySet.players).slice(0, partySet.mode === "face" ? 2 : PARTY_MAX), seen = new Set(), err = $("party-err");
+    for (const p of pl) { if (!p.name) { err.textContent = "Give every player a name."; return; } if (seen.has(p.name.toLowerCase())) { err.textContent = "Two players have the same name. Change one so you can tell them apart."; return; } seen.add(p.name.toLowerCase()); }
+    if (castBusy) return; castBusy = true;
+    try {
+      store.set("hyg.party", cleanNames(partySet.players)); const claude = await claudeHere(); if (S.screen !== "party") return;
+      P = { id: uid(), mode: partySet.mode, players: pl.map((p) => ({ ...p, wins: 0, total: 0 })), group: partySet.group, i: 0, round: 1, results: [], used: [], claude, stage: "pass" }; partyScene(); renderParty(); partyFocus();
+    } finally { castBusy = false; }
+  }
+  const partyFocus = () => { const h = $("party-body").querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } window.scrollTo({ top: 0 }); };
+  function partyGo() { // the player whose turn it is has the device
+    const d = P.mode === "tag" ? P.players.map((p) => p.diff).sort((a, b) => diffIndex(a) - diffIndex(b))[0] : P.players[P.i].diff;
+    P.stage = "play"; S.scenario = sceneOfParty(d); S.endless = null; S.drill = null; startTalk();
+  }
+  // a finished conversation: keep the result, then pass the device on or show the scores
+  function partyDone(R, g) {
+    if (!P || R.scenario.party !== P.id || P.stage !== "play") return; // that game is over
+    const res = { ...myResult(true, R, g), name: P.players[P.i].name, diff: R.scenario.intensity, sum: g.summary || "", need: !!g.hiddenNeedFound, turns: R.turns };
+    if (P.mode === "tag") { // who moved the tension, reply by reply
+      const mine = R.turns.filter((t) => t.who === "you"); res.name = "Your team"; res.each = P.players.map((p) => { const l = mine.map((t, i) => ({ t, d: (R.tensionHistory[i] || 0) - (R.tensionHistory[i + 1] ?? R.tensionHistory[i] ?? 0) })).filter((x) => x.t.by === p.name), top = [...l].sort((a, b) => b.d - a.d)[0]; return { name: p.name, n: l.length, sum: l.reduce((n, x) => n + x.d, 0), top: top && top.d > 0 ? { d: top.d, q: oneLine(top.t.text, 200) } : null }; });
+    }
+    P.results.push(res); const all = P.mode === "tag" ? 1 : P.players.length;
+    if (P.results.length < all) { P.i++; P.stage = "pass"; }
+    else {
+      P.stage = "scores"; const best = Math.max(...P.results.map((r) => r.o)); if (P.mode !== "tag") P.results.forEach((r) => { const p = P.players.find((x) => x.name === r.name); p.total += r.o; if (r.o === best) p.wins++; });
+      const t = getTally(); t.n.party = (Number(t.n.party) || 0) + 1; store.set("hyg.tally", t); sweepAwards();
+    }
+    renderParty(); show("party"); partyFocus();
+  }
+  function partyAgain() { P.round++; P.results = []; P.i = 0; if (P.mode !== "tag") P.players.push(P.players.shift()); partyScene(); P.stage = "pass"; renderParty(); partyFocus(); } // whoever went first goes last
+  function renderParty() {
+    const box = $("party-body"); box.replaceChildren(); if (!P) return partyForm(box);
+    if (P.stage === "play") { // they left in the middle of a round
+      box.append(el("h2", null, "Your game is on hold"), el("p", null, "Going on starts this conversation from the beginning."), row2(mk("Go on", "btn", () => { P.stage = "pass"; renderParty(); partyFocus(); }), mk("End the game", "btn ghost", endParty))); return;
+    }
+    const sc = P.base, me = P.players[P.i];
+    if (P.stage === "pass") {
+      const c = el("div", "curtain"); if (P.mode === "tag") c.append(el("span", "label", `Tag team · round ${P.round}`), el("h2", null, sc.title), el("p", null, `${P.players.map((p) => p.name).join(", then ")}. Pass the device after every reply.`));
+      else c.append(el("span", "label", `Round ${P.round} · player ${P.i + 1} of ${P.players.length}`), el("h2", null, `Pass it to ${me.name}`), el("p", null, P.mode === "face" ? `${me.name} talks first this time. ${P.players[1 - P.i].name} plays the upset person.` : P.i ? "Same scene, fresh start. No peeking at what the others wrote." : "Everyone gets the same scene. No peeking until the end."));
+      c.append(mk(P.mode === "tag" ? "Show the scene" : `I'm ${me.name}`, "btn", () => { P.stage = "brief"; renderParty(); partyFocus(); }), mk("End the game", "btn ghost sm", endParty)); box.append(c); return;
+    }
+    if (P.stage === "brief") {
+      box.append(el("span", "label", P.mode === "tag" ? "Your team" : me.name), el("h2", null, sc.title), el("p", null, sc.situation), el("p", null, `You are: ${sc.yourRole}`), el("p", null, `Your goal: ${sc.goal}`), el("p", "muted", `You'll be talking to ${sc.character.name}, ${lowRole(sc.character.role)}. ${P.mode === "tag" ? "" : `Difficulty: ${me.diff}.`}`), row2(mk("Start", "btn", partyGo))); return;
+    }
+    // scores
+    const rs = [...P.results].sort((a, b) => b.o - a.o);
+    if (P.mode === "tag") {
+      const r = rs[0]; box.append(el("span", "label", `Tag team · round ${P.round}`), el("h2", null, `${r.o} out of 100, together`), el("p", null, `${OUTCOME_LABEL[r.e] || r.e}. ${r.sum}`)); const ul = el("ul", "partylist");
+      r.each.forEach((x) => { const li = el("li"); li.append(el("strong", null, x.name), el("span", null, `${x.n} ${x.n === 1 ? "reply" : "replies"} · ${x.sum > 0 ? `calmed things by ${x.sum}` : x.sum < 0 ? `raised tension by ${-x.sum}` : "tension stayed level"}`)); if (x.top) li.append(el("small", "muted", `Best move, −${x.top.d}: "${x.top.q}"`)); ul.append(li); }); box.append(ul);
+    } else {
+      const tie = rs.length > 1 && rs[0].o === rs[1].o; box.append(el("span", "label", `Round ${P.round}`), el("h2", null, tie ? `A tie at ${rs[0].o}` : `${rs[0].name} wins with ${rs[0].o}`));
+      const ol = el("ol", "partylist"); rs.forEach((r) => { const li = el("li"); li.append(el("strong", null, `${r.name}: ${r.o} (${r.l})`), el("span", null, `${OUTCOME_LABEL[r.e] || r.e} · ${r.r} ${r.r === 1 ? "reply" : "replies"} · ${r.diff}`)); if (r.q) li.append(el("small", "muted", `Best line: "${r.q}"`)); ol.append(li); }); box.append(ol);
+      if (rs.length === 2) { const l = duelLines(rs[0], rs[1], rs[0].name, rs[1].name); if (l) box.append(l); }
+      if (P.round > 1) box.append(el("p", null, `So far: ${[...P.players].sort((a, b) => b.wins - a.wins || b.total - a.total).map((p) => `${p.name} ${p.wins} won, ${p.total} points`).join(" · ")}`));
+      if (P.mode === "face") box.append(el("p", "muted", "Scores go to the person doing the talking. The one playing the upset person sets how hard it is."));
+    }
+    P.results.forEach((r) => { const d = el("details"), l = el("div", "log"); d.append(el("summary", null, P.mode === "tag" ? "Read the conversation" : `Read ${r.name}'s conversation`)); r.turns.forEach((t, i) => l.append(renderLine(t, P.base.character.name, i, false, false))); d.append(l); box.append(d); });
+    box.append(row2(mk("Next round", "btn", partyAgain), mk("End the game", "btn ghost", endParty)), el("small", "muted", "Rounds played together don't count toward XP, stars or history. A few awards are for playing together."));
+  }
+  function endParty() { P = null; renderParty(); partyFocus(); }
+  function partyForm(box) {
+    const w = partySet, modes = el("div", "chips"), redraw = (id) => { renderParty(); if (id && $(id)) $(id).focus(); }, max = w.mode === "face" ? 2 : PARTY_MAX;
+    box.append(el("h2", null, "Play together"), el("p", "muted", "Two to four people, one device. Pass it around.")); modes.setAttribute("role", "radiogroup"); modes.setAttribute("aria-label", "Kind of game");
+    MODES.forEach(([id, n, d], i) => modes.append(chip("pmode", id, "pmode-" + i, w.mode === id, n, d, () => { w.mode = id; redraw("pmode-" + i); }).lab)); box.append(modes);
+    const list = el("div", "stack");
+    w.players.slice(0, max).forEach((p, i) => {
+      const r = el("div", "partyrow"), l = el("label", "field"), inp = el("input"), dl = el("label", "field"), sel = el("select"); inp.type = "text"; inp.maxLength = 16; inp.id = "pname-" + i; inp.value = p.name; inp.autocomplete = "off"; inp.placeholder = ["Dana", "Sam", "Ari", "Jo"][i]; inp.oninput = () => { p.name = inp.value; $("party-err").textContent = ""; }; l.htmlFor = inp.id; l.append(el("span", "label", `Player ${i + 1}`), inp);
+      sel.id = "pdiff-" + i; INTENSITIES.forEach((d) => { const o = el("option", null, d.id); o.value = d.id; o.selected = d.id === p.diff; sel.append(o); }); sel.onchange = () => { p.diff = sel.value; }; dl.htmlFor = sel.id; dl.append(el("span", "label", "Difficulty"), sel); r.append(l, dl);
+      if (i > 1) r.append(mk("Remove", "btn ghost sm", () => { w.players.splice(i, 1); redraw("pname-" + (i - 1)); }, `Remove player ${i + 1}`)); list.append(r);
+    });
+    box.append(list); if (w.players.length < max) box.append(row2(mk("Add a player", "btn ghost sm", () => { w.players.push({ name: "", diff: "Mild" }); redraw("pname-" + (w.players.length - 1)); })));
+    box.append(el("small", "muted", w.mode === "tag" ? "The team plays at the easiest difficulty on the list." : w.mode === "face" ? "Difficulty sets how upset the other person is when they start." : "Give a less experienced player an easier setting, so it's a fair match."));
+    const gl = el("label", "field"), gs = el("select"); gs.id = "pgroup"; ["Any", ...new Set(OFF.ids.map(placeOf))].forEach((g) => { const o = el("option", null, g === "Any" ? "Anywhere" : g); o.value = g; o.selected = g === w.group; gs.append(o); }); gs.onchange = () => { w.group = gs.value; }; gl.htmlFor = gs.id; gl.append(el("span", "label", "Where it happens"), gs); box.append(gl);
+    const err = el("p", "err"); err.id = "party-err"; err.setAttribute("role", "alert"); box.append(err, row2(mk("Start the game", "btn", startParty)));
+  }
+  // face to face: the second player answers in place of the computer
+  const MOOD = [["Much calmer", -18], ["A bit calmer", -8], ["No change", 0], ["Angrier", 8], ["Much angrier", 18]];
+  function faceReply(text, finalTurn) {
+    return new Promise((ok, stop) => {
+      const c = S.scenario.character, me = P.players[1 - P.i].name, them = P.players[P.i].name, d = $("facedlg"), box = $("face-body"); let mood = 0;
+      const close = (fn, v) => { faceDone = null; if (d.open) d.close(); fn(v); }; faceDone = () => close(stop, { code: "stopped" });
+      const quit = () => mk("Stop", "btn ghost sm", () => faceDone()), curtain = (who, line, label, next) => { const h = el("h2", null, `Pass it to ${who}`); h.tabIndex = -1; box.replaceChildren(h, el("p", null, line), row2(mk(label, "btn", next), quit())); h.focus(); };
+      const back = (r) => curtain(them, `${me} has answered.`, `I'm ${them}`, () => close(ok, r));
+      const act = () => {
+        const h = el("h2", null, `You are ${c.name}`), f = el("label", "field"), ta = el("textarea"), pick = el("div", "chips"), card = el("details", "secret"), err = el("p", "err"), need = (t) => { if (!t) { err.textContent = "Write what they say first."; ta.focus(); } return !!t; }; h.tabIndex = -1; err.setAttribute("role", "alert");
+        const at = `${P.round}-${P.i}`; card.open = P.seenCard !== at; P.seenCard = at; card.append(el("summary", null, "Your secret card"));
+        for (const [k, v] of [["Who you are", c.role], ["How you talk", c.speechStyle], ["What you want", c.wants], ["What's really bothering you", c.hiddenNeed], ["Makes you angrier", c.triggers], ["Calms you down", c.softeners]]) if (v) { const p = el("p"); p.append(el("b", null, k + ": "), v); card.append(p); }
+        ta.id = "face-say"; ta.rows = 3; ta.maxLength = 600; f.htmlFor = ta.id; f.append(el("span", "label", `What ${c.name.split(" ")[0]} says back`), ta); pick.setAttribute("role", "radiogroup"); pick.setAttribute("aria-label", "How did that make you feel?");
+        MOOD.forEach(([n, v], i) => pick.append(chip("mood", String(v), "mood-" + i, v === mood, n, "", () => { mood = v; }).lab));
+        const say = (extra) => { const t = ta.value.trim(); if (!need(t)) return; back({ reply: t, tension: clamp(S.tension + mood, 0, 100), open: "x", ended: false, ...extra }); }, row = el("div", "row");
+        if (!finalTurn) row.append(mk("Say it", "btn", () => say({}))); row.append(mk("Say it, and agree", finalTurn ? "btn" : "btn ghost", () => say({ ended: true, outcome: "resolved", endReason: "You reached an agreement", tension: Math.min(30, clamp(S.tension + mood, 0, 100)) })), mk("Say it, and leave", "btn ghost", () => say({ ended: true, outcome: "escalated", endReason: `${c.name.split(" ")[0]} walked away` })), quit());
+        const q = el("blockquote", "bigq", text); box.replaceChildren(h, el("p", "muted", `${them} said:`), q, card, f, el("span", "label", "How did that make you feel?"), pick, err, row); if (finalTurn) box.append(el("small", "muted", "This is the last exchange, so end it one way or the other.")); h.focus();
+      };
+      if (!d.open) d.showModal(); curtain(me, `${them} has said something. ${me}, you play ${c.name}.`, `I'm ${me}`, act);
+    });
   }
 
   // ---------- prep sheets: one page to bring to a real conversation ----------
@@ -8144,22 +8541,31 @@ Reply with only this JSON, every value a string (use \\n between questions):
     if (got > old) { stars[sk] = got; store.set("hyg.stars", stars); const n = (got - old) * STAR_XP; parts.push([`${got - old} new star${got - old === 1 ? "" : "s"}`, n]); gain += n; }
     const story = sc.story ? recordStory(R, g) : null;
     if (sc.duel) recordDuel(R, g);
+    if (sc.daily) { R.dailyNote = recordDaily({ ...R, xpRound: given }, g); if (R.dailyNote && R.dailyNote.first) { parts.push(["Daily challenge", DAILY_XP]); gain += DAILY_XP; } }
     if (sc.boss) recordBoss({ ...R, xpRound: given }, g);
     const people = recordPeople({ ...R, xpRound: given }, g);
     for (const x of people.xp) { parts.push(x); gain += x[1]; }
     if (story && story.xp) { parts.push([`Chapter ${story.ch + 1} finished`, story.xp]); gain += story.xp; }
     const steps = markFirst(["round", combo >= 2 && "combo", g.hiddenNeedFound && "need", R.ended.outcome === "resolved" && "resolve"].filter(Boolean));
     if (steps.length) { parts.push([`First steps ×${steps.length}`, steps.length * FIRST_XP]); gain += steps.length * FIRST_XP; }
-    const q = countQuests({
+    const mine = R.turns.filter((t) => t.who === "you").map((t) => t.text), rr = {
       overall: g.overall, outcome: R.ended.outcome, intensity: id, diffIdx: diffIndex(id), group: groupOf(sc), hints: g.hintsUsed, rewound: !!R.rewound,
       engine: sc.offline ? "offline" : "claude", voice: !!R.voiceUsed, voiceOnly: !!(R.voiceOnly && R.voiceUsed), maxCombo: combo, clutch,
       factors: Object.fromEntries(FACTORS.map((f) => [f.name, factorMap(g)[f.name]]).filter(([, v]) => Number.isFinite(v))),
       needFound: !!g.hiddenNeedFound, drill: sc.drill || null, real: !!sc.real, endless: !!R.endless, season: sc.seasonKey || null, replies,
       startT: hist[0], endT: hist[hist.length - 1], peakT: Math.max(...hist), day: new Date().toDateString(),
-    }, (R.questHits ||= []));
+      steady: hist.every((v, i) => !i || v <= hist[i - 1]), longest: Math.max(0, ...mine.map(nWords)), questions: mine.reduce((n, t) => n + qs(t), 0),
+    }, q = countQuests(rr, (R.questHits ||= []));
     for (const x of q.news) if (x.done) { parts.push([`Quest: ${x.q.text}`, x.q.xp]); gain += x.q.xp; }
     if (q.bonus) { parts.push(["All three quests done", q.bonus]); gain += q.bonus; }
     store.set("hyg.xp", before + gain);
+    const seeded1 = !store.get("hyg.tally", null), tally = getTally(); // the first count already includes this round, from the history
+    if (!given && !seeded1) tallyRound(tally, rr);
+    if (q.bonus) tally.n.allquests = (Number(tally.n.allquests) || 0) + 1;
+    if (R.rewound && g.overall - R.rewound.prev >= 30) tally.odd.redo = 1;
+    store.set("hyg.tally", tally);
+    const won = checkAwards(tally); for (const a of won) { parts.push([`Award: ${a.name}`, AW_XP[a.tier]]); gain += AW_XP[a.tier]; }
+    if (won.length) store.set("hyg.xp", before + gain);
     const open = newlyOpen(had);
     R.xpNote = {
       story,
@@ -8331,6 +8737,7 @@ overall is 0-100.`;
       g.rawOverall = g.overall;
       g.overall -= g.hintPenalty;
       g.letter = letterFor(g.overall);
+      if (sc.party) { if (!movedOn() && S.screen === "talk") partyDone(R, g); return; }
       if (!movedOn()) S.report = g;
       if (!R.tutorial) {
         const hist = store.get("hyg.history", []);
@@ -8341,7 +8748,7 @@ overall is 0-100.`;
         });
         store.set("hyg.history", hist.slice(0, HISTORY_MAX));
         awardXP(R, g);
-        if (!movedOn()) { S.xpRound = R.xpRound; S.xpNote = R.xpNote; S.questHits = R.questHits; }
+        if (!movedOn()) { S.xpRound = R.xpRound; S.dailyNote = R.dailyNote || null; S.xpNote = R.xpNote; S.questHits = R.questHits; }
         S.seasonNote = null;
         if (sc.seasonKey && SEASONS[sc.season] && !R.rewound) { // live-event rounds count once per conversation
           const key = sc.seasonKey, prog = store.get("hyg.seasonProg", {});
@@ -8454,6 +8861,7 @@ overall is 0-100.`;
     if (!S.tutorial && S.tech) box.append(techCard());
     if (!S.tutorial && sc.duel) box.append(duelCard(sc.duel, myResult(false)));
     if (!S.tutorial && sc.boss) box.append(bossCard());
+    if (!S.tutorial && sc.daily) box.append(dailyCard());
     if (canWatch(sc)) { const c = el("div", "focuscard storycard"); c.append(el("span", "label", "Compare notes"), el("p", null, "See how an expert handles the same scene, move by move."), row2(mk("Watch an expert", "btn ghost sm", () => openWatch("results")))); box.append(c); }
     if (!S.tutorial) box.append(shareCard());
     const xc = S.tutorial ? null : xpCard();
@@ -8712,7 +9120,7 @@ overall is 0-100.`;
   function renderProgress() {
     const list = store.get("hyg.history", []).filter((h) => h && Number.isFinite(h.overall));
     const body = $("p-body"); body.replaceChildren();
-    body.append(rankPanel(), questPanel(), mapPanel(), peoplePanel());
+    body.append(rankPanel(), questPanel(), awardsPanel(), mapPanel(), peoplePanel());
     if (!list.length) {
       const empty = el("div", "sect");
       empty.append(el("p", "muted", "No graded rounds yet. Play a round and your scores, trends and weakest skill will show up here."));
@@ -9891,7 +10299,7 @@ Reply with only this JSON:
   // ---------- wiring ----------
   function boot(saved) {
     // count rounds from before ranks, stars, streaks and first steps existed, before any new round is added
-    getXP(); getStars(); practiceDays(); firstSteps();
+    getXP(); getStars(); practiceDays(); firstSteps(); const old = getAwards() ? 0 : checkAwards().before; if (old) setTimeout(() => FX.toast(`${old} ${old === 1 ? "award" : "awards"} for what you've already done. See Your progress.`), 1500);
     applySeason(); // before the saved choices, so a saved seasonal group is still valid
     const prefs = store.get("hyg.prefs", null);
     if (!prefs && !firstSteps().finished) { S.intensity = "Mild"; savePrefs(); } // a gentler start for someone new
@@ -9902,6 +10310,7 @@ Reply with only this JSON:
       if (ENGINES.some((t) => t.id === prefs.engine)) S.engine = prefs.engine;
     }
     if (saved && saved.screen) { S = Object.assign(S, saved); if (S.tutorial) Object.assign(S, { tutorial: false, screen: "setup", scenario: null, ended: null, report: null }); } // a tutorial can't resume halfway
+    if (saved && saved.party0) P = saved.party0; delete S.party0;
     if (!Array.isArray(S.hints)) S.hints = []; // state saved before hints existed
     if (S.report && S.xpRound === undefined) S.xpRound = Math.round((20 + S.report.overall * 0.6) * (DIFF_XP[(S.scenario && S.scenario.intensity) || S.intensity] || 1)); // graded before XP existed: already counted by getXP
     if (sampleDead) S.engine = "builtin";
@@ -9919,7 +10328,7 @@ Reply with only this JSON:
     $("gen-endless").onclick = startEndless;
     // a different scenario for the same drill keeps the drill
     $("reroll").onclick = () => { const t = S.scenario && S.scenario.tech; S.drill = (S.scenario && S.scenario.drill) || null; show("setup"); if (t) techRound(t); else generate(); };
-    $("back1").onclick = () => { S.endless = null; if (S.scenario && S.scenario.real) openCustom(); else if (S.scenario && S.scenario.boss) openBoss(); else if (S.scenario && S.scenario.duel) openDuels(); else if (S.scenario && S.scenario.lib) openBuild(); else if (S.scenario && S.scenario.story) openStory(); else show("setup"); };
+    $("back1").onclick = () => { S.endless = null; if (S.scenario && S.scenario.real) openCustom(); else if (S.scenario && S.scenario.boss) openBoss(); else if (S.scenario && S.scenario.daily) openDaily(); else if (S.scenario && S.scenario.duel) openDuels(); else if (S.scenario && S.scenario.lib) openBuild(); else if (S.scenario && S.scenario.story) openStory(); else show("setup"); };
     $("t-story").onclick = () => openStory();
     $("s-back").onclick = () => { if (storyEnd) { openStory(); storyFocus(); } else show("title"); };
     $("c-prep").onclick = () => { const v = readReal(); if (v) makePrep(v, null); };
@@ -9937,7 +10346,9 @@ Reply with only this JSON:
     $("watch-back").onclick = () => closeWatch();
     $("boss-back").onclick = () => show("title");
     $("bolt-back").onclick = () => { if (B || !$("bolt-calm")) openBolt(); else show("title"); };
-    $("t-duel").onclick = () => openDuels();
+    $("t-duel").onclick = () => openDuels(); $("t-daily").onclick = openDaily; $("t-party").onclick = openParty;
+    $("awards-back").onclick = () => openProgress(); $("daily-back").onclick = () => show("title"); $("party-back").onclick = () => show("title");
+    $("facedlg").addEventListener("cancel", (e) => e.preventDefault()); $("facedlg").addEventListener("close", () => { if (faceDone) faceDone(); });
     $("build-back").onclick = buildBack;
     $("duel-back").onclick = () => { dropLink(); show("title"); };
     $("cards-back").onclick = () => { if (S.report) { renderResults(); show("results"); } else show("title"); };
@@ -10027,6 +10438,9 @@ Reply with only this JSON:
     else if (S.screen === "cards" && S.report) { renderResults(); show("results"); }
     else if (S.screen === "build") openBuild();
     else if (S.screen === "duel") openDuels();
+    else if (S.screen === "party") openParty();
+    else if (S.screen === "daily") openDaily();
+    else if (S.screen === "awards") openAwards();
     else if (S.screen === "watch" && S.scenario) { if (S.report) { renderResults(); show("results"); } else { renderBrief(); show("brief"); } }
     else if (S.screen === "boss") openBoss();
     else if (S.screen === "bolt") openBolt();
@@ -10038,7 +10452,7 @@ Reply with only this JSON:
     try { localStorage.removeItem("hyg.restored"); } catch {} // it started, so what was restored is fine
     if (restoreNews) { FX.toast(restoreNews); restoreNews = ""; }
     readHash(true);
-    window.claude?.hot?.snapshot?.(() => S);
+    window.claude?.hot?.snapshot?.(() => (P ? { ...S, party0: P } : S));
   }
   window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 })();

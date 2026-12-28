@@ -6,7 +6,7 @@ Practice difficult conversations. Someone is upset with you, and you talk your w
 
 ## Features
 
-- **213 settings in 15 groups**, from work and family to travel and online, with search
+- **228 settings in 15 groups**, from work and family to travel and online, with search
 - **6 difficulties**, from Easygoing to Nightmare
 - **Graded on 12 skills**: composure, empathy, active listening, curiosity, clarity, assertiveness, respect, accountability, problem-solving, persuasion, de-escalation and resolution
 - **Report card** with your best line, a better version of your weakest one, and what the other person really needed
@@ -17,6 +17,9 @@ Practice difficult conversations. Someone is upset with you, and you talk your w
 - **Story mode**, a year in a new city where people remember what you said
 - **A practice room, boss conversations and lightning drills** for building one skill at a time
 - **Challenge links** to send a friend the scene you just played
+- **A daily challenge**: the same scene and rule for everyone each day, with a calendar
+- **Play together on one device**: take turns, team up, or have one person play the other side
+- **105 awards**, a few of them hidden
 - **Prep sheets** for a real conversation you have coming up
 - **Comfort settings**: text size, easier lettering, high contrast, reduced motion, and a relaxed mode with no timers
 - **Backups** of your progress in one file, without your API keys
